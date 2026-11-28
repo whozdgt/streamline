@@ -45,7 +45,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             text: library.filterName
-            font.pixelSize: 24
+            font.pixelSize: Math.round(24 * fonts.scale)
             font.weight: Font.Black
             font.letterSpacing: -0.5
             color: settings.ink
@@ -61,7 +61,7 @@ Item {
             text: root.kind === "album" && root.entry ? root.entry.sub
                 : root.kind === "artist" ? "Artist"
                 : root.kind === "playlist" ? "Playlist" : ""
-            font.pixelSize: 15
+            font.pixelSize: Math.round(15 * fonts.scale)
             color: settings.inkSoft
         }
         Item { width: 1; height: 18 }
@@ -86,7 +86,7 @@ Item {
                     anchors.centerIn: parent
                     spacing: 8
                     Icon { anchors.verticalCenter: parent.verticalCenter; name: "play"; size: 18; color: "black" }
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: "Play"; font.pixelSize: 17; font.weight: Font.Black; color: "black" }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: "Play"; font.pixelSize: Math.round(17 * fonts.scale); font.weight: Font.Black; color: "black" }
                 }
                 Rectangle { anchors.fill: parent; radius: parent.radius; color: "black"; opacity: playMa.pressed ? 0.12 : 0 }
                 MouseArea { id: playMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: player.playRow(0) }

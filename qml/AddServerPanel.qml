@@ -45,7 +45,7 @@ Item {
             x: 20; y: 28
             width: parent.width - 40
             spacing: 12
-            Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Add a server"; font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Add a server"; font.pixelSize: Math.round(18 * fonts.scale); font.weight: Font.DemiBold; color: root.pri }
             Item {
                 width: parent.width; height: 40
                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.15) }
@@ -61,7 +61,7 @@ Item {
                             Accessible.role: Accessible.PageTab
                             Accessible.name: modelData.t
                             Accessible.selected: sel
-                            Text { font.family: fonts.family; textFormat: Text.PlainText; id: tabName; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 14; font.weight: parent.sel ? Font.DemiBold : Font.Normal; color: root.pri }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; id: tabName; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: Math.round(14 * fonts.scale); font.weight: parent.sel ? Font.DemiBold : Font.Normal; color: root.pri }
                             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 3; visible: parent.sel; color: settings.accent }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.kind = parent.modelData.k }
                         }
@@ -75,7 +75,7 @@ Item {
                 Text {
                     font.family: fonts.family
                     textFormat: Text.PlainText
-                    width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 11
+                    width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(11 * fonts.scale)
                     color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                     text: root.jelly ? "For example https://jellyfin.example.com or http://192.168.1.20:8096"
                                      : "For example http://192.168.1.20:4533"
@@ -95,7 +95,7 @@ Item {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: root.resultText !== ""
-                width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 12
+                width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale)
                 color: root.resultOk ? settings.accent : "#b91c1c"
                 text: root.resultText
             }
@@ -103,7 +103,7 @@ Item {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: servers.testing
-                width: parent.width; font.pixelSize: 12; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
+                width: parent.width; font.pixelSize: Math.round(12 * fonts.scale); color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                 text: "Connecting…"
             }
             Flow {
@@ -116,7 +116,7 @@ Item {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                width: parent.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 11; lineHeight: 1.4
+                width: parent.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Math.round(11 * fonts.scale); lineHeight: 1.4
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                 text: "Songs play as the original files, never re-encoded.\nSign-in details are kept in a private file on this " + (settings.mobile ? "phone." : "computer.")
             }

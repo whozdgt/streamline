@@ -45,14 +45,14 @@ Rectangle {
                             textFormat: Text.PlainText
                             width: 140; elide: Text.ElideRight
                             text: account.signedIn ? (account.displayName || account.username) : "Guest"
-                            font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri
+                            font.pixelSize: Math.round(14 * fonts.scale); font.weight: Font.DemiBold; color: root.pri
                         }
                         Text {
                             font.family: fonts.family
                             textFormat: Text.PlainText
                             width: 140; elide: Text.ElideRight
                             text: account.signedIn ? "@" + account.username : "Not signed in"
-                            font.pixelSize: 10; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
+                            font.pixelSize: Math.round(10 * fonts.scale); color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                         }
                     }
                 }
@@ -67,7 +67,7 @@ Rectangle {
                     anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                     width: Math.max(18, cnt.implicitWidth + 10); height: 18
                     color: settings.accent
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; id: cnt; anchors.centerIn: parent; text: social.requestCount; font.pixelSize: 11; color: settings.onInk }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; id: cnt; anchors.centerIn: parent; text: social.requestCount; font.pixelSize: Math.round(11 * fonts.scale); color: settings.onInk }
                 }
             }
             NavItem { width: parent.width; sub: true; text: "Songs"; active: root.view === "songs"; onClicked: root.select("songs") }
@@ -78,7 +78,7 @@ Rectangle {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 text: "STUDY"
-                font.pixelSize: 11
+                font.pixelSize: Math.round(11 * fonts.scale)
                 font.letterSpacing: 1
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                 leftPadding: 12
@@ -96,7 +96,7 @@ Rectangle {
                     width: Math.max(18, todoText.implicitWidth + 10); height: 18
                     radius: settings.round ? 9 : 0
                     color: settings.accent
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; id: todoText; anchors.centerIn: parent; text: parent.todo; font.pixelSize: 11; color: settings.onInk }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; id: todoText; anchors.centerIn: parent; text: parent.todo; font.pixelSize: Math.round(11 * fonts.scale); color: settings.onInk }
                 }
             }
             NavItem { width: parent.width; text: "Pods"; active: root.view === "pods"; onClicked: root.select("pods") }
@@ -111,14 +111,14 @@ Rectangle {
                     width: Math.max(18, dueText.implicitWidth + 10); height: 18
                     radius: settings.round ? 9 : 0
                     color: settings.accent
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; id: dueText; anchors.centerIn: parent; text: parent.due; font.pixelSize: 11; color: settings.onInk }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; id: dueText; anchors.centerIn: parent; text: parent.due; font.pixelSize: Math.round(11 * fonts.scale); color: settings.onInk }
                 }
             }
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 text: "SOURCES"
-                font.pixelSize: 11
+                font.pixelSize: Math.round(11 * fonts.scale)
                 font.letterSpacing: 1
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                 leftPadding: 12
@@ -182,7 +182,7 @@ Rectangle {
                 anchors { left: parent.left; leftMargin: 12; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                 text: "Update available · v" + updater.latest
                 elide: Text.ElideRight
-                font.pixelSize: 13
+                font.pixelSize: Math.round(13 * fonts.scale)
                 color: settings.onInk
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.updateClicked() }

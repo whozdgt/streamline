@@ -358,7 +358,7 @@ Window {
                             : win.view === "pods" ? "Pods"
                             : win.view === "todos" ? "To-dos"
                             : (win.view === "albums" ? "Albums" : win.view === "artists" ? "Artists" : win.view === "playlists" ? "Playlists" : win.view === "profile" ? "Profile" : "Songs")
-                        font.pixelSize: win.phone ? (topLevel ? 32 : 24) : (settings.round ? 34 : 28)
+                        font.pixelSize: Math.round((win.phone ? (topLevel ? 32 : 24) : (settings.round ? 34 : 28)) * fonts.scale)
                         font.weight: settings.round ? Font.Black : Font.DemiBold
                         font.letterSpacing: settings.round ? -1 : 0
                         color: win.pri
@@ -396,7 +396,7 @@ Window {
                                 textFormat: Text.PlainText
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: library.sortMode === "newest" ? "Latest to oldest" : library.sortMode === "oldest" ? "Oldest to latest" : "A–Z"
-                                font.pixelSize: 13
+                                font.pixelSize: Math.round(13 * fonts.scale)
                                 color: win.pri
                             }
                         }
@@ -417,7 +417,7 @@ Window {
                                 textFormat: Text.PlainText
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "New playlist"
-                                font.pixelSize: 13
+                                font.pixelSize: Math.round(13 * fonts.scale)
                                 color: win.pri
                             }
                         }
@@ -434,7 +434,7 @@ Window {
                             id: gridText
                             anchors.centerIn: parent
                             text: settings.phoneGrid ? "Show as flow" : "Show as grid"
-                            font.pixelSize: 13
+                            font.pixelSize: Math.round(13 * fonts.scale)
                             color: win.pri
                         }
                         MouseArea { anchors.fill: parent; onClicked: settings.phoneGrid = !settings.phoneGrid }
@@ -453,7 +453,7 @@ Window {
                                 color: sel ? win.pri : settings.boxFill
                                 border.width: settings.round ? 0 : 1
                                 border.color: sel ? win.pri : settings.boxLine
-                                Text { font.family: fonts.family; textFormat: Text.PlainText; id: stTxt; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 13; color: parent.sel ? settings.onInk : win.pri }
+                                Text { font.family: fonts.family; textFormat: Text.PlainText; id: stTxt; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: Math.round(13 * fonts.scale); color: parent.sel ? settings.onInk : win.pri }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.navigate(parent.modelData.k) }
                             }
                         }
@@ -470,7 +470,7 @@ Window {
                                 color: sel ? win.pri : "transparent"
                                 border.width: 1
                                 border.color: win.pri
-                                Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 13; color: parent.sel ? settings.onInk : win.pri }
+                                Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: Math.round(13 * fonts.scale); color: parent.sel ? settings.onInk : win.pri }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.profileMode = parent.modelData.k }
                             }
                         }
@@ -490,7 +490,7 @@ Window {
                                 textFormat: Text.PlainText
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: { playlists.revision; return playlists.isShared(win.currentPlaylist) ? "Shared on your profile" : "Share on your profile" }
-                                font.pixelSize: 13
+                                font.pixelSize: Math.round(13 * fonts.scale)
                                 color: win.pri
                             }
                         }
@@ -516,7 +516,7 @@ Window {
                                 textFormat: Text.PlainText
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: { servers.revision; return servers.sourceName(library.source) }
-                                font.pixelSize: 13
+                                font.pixelSize: Math.round(13 * fonts.scale)
                                 color: win.pri
                             }
                         }
@@ -727,7 +727,7 @@ Window {
                                 font.family: fonts.family
                                 textFormat: Text.PlainText
                                 anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-                                text: parent.modelData.t; font.pixelSize: 13; color: win.pri
+                                text: parent.modelData.t; font.pixelSize: Math.round(13 * fonts.scale); color: win.pri
                             }
                             Text {
                                 font.family: fonts.family
@@ -768,7 +768,7 @@ Window {
                                 font.family: fonts.family
                                 textFormat: Text.PlainText
                                 anchors { left: parent.left; leftMargin: 14; right: parent.right; rightMargin: 36; verticalCenter: parent.verticalCenter }
-                                text: parent.modelData.name; elide: Text.ElideRight; font.pixelSize: 13; color: win.pri
+                                text: parent.modelData.name; elide: Text.ElideRight; font.pixelSize: Math.round(13 * fonts.scale); color: win.pri
                             }
                             Text {
                                 font.family: fonts.family
@@ -1006,28 +1006,28 @@ Window {
             Column {
                 id: mcol
                 width: parent.width
-                Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Add to playlist"; font.pixelSize: 11; font.letterSpacing: 1; color: win.muted; leftPadding: 14; topPadding: 12; bottomPadding: 6 }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Add to playlist"; font.pixelSize: Math.round(11 * fonts.scale); font.letterSpacing: 1; color: win.muted; leftPadding: 14; topPadding: 12; bottomPadding: 6 }
                 Repeater {
                     model: { playlists.revision; return playlists.list() }
                     Rectangle {
                         required property var modelData
                         width: mcol.width; height: 38
                         color: pma.containsMouse ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; anchors { left: parent.left; leftMargin: 14; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: parent.modelData.name; elide: Text.ElideRight; font.pixelSize: 13; color: win.pri }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; anchors { left: parent.left; leftMargin: 14; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: parent.modelData.name; elide: Text.ElideRight; font.pixelSize: Math.round(13 * fonts.scale); color: win.pri }
                         MouseArea { id: pma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { playlists.addTrack(parent.modelData.key, win.menuPath); win.menuPath = "" } }
                     }
                 }
                 Rectangle {
                     width: mcol.width; height: 38
                     color: nma.containsMouse ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } text: "+ New playlist…"; font.pixelSize: 13; color: win.pri }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } text: "+ New playlist…"; font.pixelSize: Math.round(13 * fonts.scale); color: win.pri }
                     MouseArea { id: nma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.promptPath = win.menuPath; win.menuPath = ""; prompt.visible = true } }
                 }
                 Rectangle {
                     visible: library.filterKind === "playlist"
                     width: mcol.width; height: 38
                     color: rma.containsMouse ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } text: "Remove from this playlist"; font.pixelSize: 13; color: win.pri }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } text: "Remove from this playlist"; font.pixelSize: Math.round(13 * fonts.scale); color: win.pri }
                     MouseArea {
                         id: rma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: {

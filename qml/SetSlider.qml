@@ -60,7 +60,7 @@ Item {
             id: bubbleText
             anchors.centerIn: parent
             text: root.valueText !== "" ? root.valueText : String(root.value)
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * fonts.scale)
             color: settings.solid ? settings.ground : "white"
         }
     }

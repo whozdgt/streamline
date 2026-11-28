@@ -39,14 +39,14 @@ Item {
                 visible: root.resetting
                 width: parent.width; wrapMode: Text.Wrap
                 text: "Reset your password"
-                font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri
+                font.pixelSize: Math.round(18 * fonts.scale); font.weight: Font.DemiBold; color: root.pri
             }
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: root.resetting
                 width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.35
-                font.pixelSize: 12; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
+                font.pixelSize: Math.round(12 * fonts.scale); color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                 text: "Use the recovery code you saved when you made your account (or last made on your profile page). You'll be signed out on your other devices, and get a new code."
             }
             Row {
@@ -57,7 +57,7 @@ Item {
                     Rectangle {
                         required property var modelData
                         width: parent.width / 2; height: 40; color: "transparent"
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 14; font.weight: root.creating === parent.modelData.c ? Font.DemiBold : Font.Normal; color: root.pri }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: Math.round(14 * fonts.scale); font.weight: root.creating === parent.modelData.c ? Font.DemiBold : Font.Normal; color: root.pri }
                         Rectangle {
                             anchors.bottom: parent.bottom; width: parent.width
                             height: root.creating === parent.modelData.c ? 3 : 1
@@ -69,36 +69,36 @@ Item {
             }
             Rectangle {
                 width: parent.width; height: 44; color: root.fieldFill; border.width: 1; border.color: root.fieldLine
-                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: userIn.text.length === 0; x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Username"; font.pixelSize: 14; color: root.hint }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: userIn.text.length === 0; x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Username"; font.pixelSize: Math.round(14 * fonts.scale); color: root.hint }
                 TextInput {
                     font.family: fonts.family
                     id: userIn
                     anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
-                    verticalAlignment: TextInput.AlignVCenter; font.pixelSize: 14; color: root.pri; clip: true; maximumLength: 20
+                    verticalAlignment: TextInput.AlignVCenter; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri; clip: true; maximumLength: 20
                     onAccepted: root.resetting ? codeIn.forceActiveFocus() : passIn.forceActiveFocus()
                 }
             }
             Rectangle {
                 visible: root.resetting
                 width: parent.width; height: 44; color: root.fieldFill; border.width: 1; border.color: root.fieldLine
-                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: codeIn.text.length === 0; x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Recovery code (XXXX-XXXX-XXXX-XXXX)"; font.pixelSize: 14; color: root.hint }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: codeIn.text.length === 0; x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Recovery code (XXXX-XXXX-XXXX-XXXX)"; font.pixelSize: Math.round(14 * fonts.scale); color: root.hint }
                 TextInput {
                     font.family: fonts.family
                     id: codeIn
                     anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
-                    verticalAlignment: TextInput.AlignVCenter; font.pixelSize: 14; color: root.pri; clip: true; maximumLength: 40
+                    verticalAlignment: TextInput.AlignVCenter; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri; clip: true; maximumLength: 40
                     inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhPreferUppercase
                     onAccepted: passIn.forceActiveFocus()
                 }
             }
             Rectangle {
                 width: parent.width; height: 44; color: root.fieldFill; border.width: 1; border.color: root.fieldLine
-                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: passIn.text.length === 0; x: 14; anchors.verticalCenter: parent.verticalCenter; text: root.resetting ? "New password (8 characters or more)" : "Password"; font.pixelSize: 14; color: root.hint }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: passIn.text.length === 0; x: 14; anchors.verticalCenter: parent.verticalCenter; text: root.resetting ? "New password (8 characters or more)" : "Password"; font.pixelSize: Math.round(14 * fonts.scale); color: root.hint }
                 TextInput {
                     font.family: fonts.family
                     id: passIn
                     anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
-                    verticalAlignment: TextInput.AlignVCenter; font.pixelSize: 14; color: root.pri; clip: true
+                    verticalAlignment: TextInput.AlignVCenter; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri; clip: true
                     echoMode: TextInput.Password
                     onAccepted: root.submit()
                 }
@@ -107,7 +107,7 @@ Item {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: text !== ""
-                width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 12; color: root.pri
+                width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); color: root.pri
                 text: account.signedIn ? "" : account.message
             }
             Btn { width: parent.width; label: root.resetting ? "Reset password" : root.creating ? "Create account" : "Sign in"; enabled: !account.busy; onClicked: root.submit() }
@@ -117,7 +117,7 @@ Item {
                 visible: !root.creating
                 width: parent.width; horizontalAlignment: Text.AlignHCenter
                 text: root.resetting ? "Back to sign in" : "Forgot your password?"
-                font.pixelSize: 13; font.underline: true; color: root.pri
+                font.pixelSize: Math.round(13 * fonts.scale); font.underline: true; color: root.pri
                 Accessible.role: Accessible.Link
                 Accessible.name: text
                 MouseArea { anchors { fill: parent; margins: -6 } cursorShape: Qt.PointingHandCursor; onClicked: { root.resetting = !root.resetting; passIn.text = ""; codeIn.text = "" } }
@@ -126,12 +126,12 @@ Item {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                width: parent.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 11; lineHeight: 1.4
+                width: parent.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Math.round(11 * fonts.scale); lineHeight: 1.4
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                 text: "Your music files never leave this " + (settings.mobile ? "phone" : "computer") + ".\nWhen you make an account you get a recovery code: keep it safe, it's the only way to reset a forgotten password."
             }
             Text { font.family: fonts.family;      // the app stores require people to agree to the rules before they can post anything others see
-                width: parent.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 11; lineHeight: 1.4
+                width: parent.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Math.round(11 * fonts.scale); lineHeight: 1.4
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                 linkColor: root.pri
                 textFormat: Text.StyledText

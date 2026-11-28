@@ -93,6 +93,7 @@ jobs:
           # signing in, resetting a password with a recovery code, and a new code being shown (made up for the picture)
           shot reset 393x852 "--mobile --set startPanel=reset"
           shot recovery 393x852 "--mobile --set startPanel=recovery"
+          shot text-130 393x852 "--mobile --set startSettings=look --set fontScale=130"
 
       - uses: actions/upload-artifact@v4
         with:

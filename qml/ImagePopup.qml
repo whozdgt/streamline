@@ -65,7 +65,7 @@ Item {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 text: root.isBanner ? "Change banner" : "Change profile picture"
-                font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri
+                font.pixelSize: Math.round(18 * fonts.scale); font.weight: Font.DemiBold; color: root.pri
             }
 
             // What it will look like (the middle of the picture is shown).
@@ -103,14 +103,14 @@ Item {
                     anchors.centerIn: parent
                     visible: root.isBanner && root.shown === ""
                     text: "No banner yet"
-                    font.pixelSize: 12; color: root.muted
+                    font.pixelSize: Math.round(12 * fonts.scale); color: root.muted
                 }
             }
 
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 11; color: root.muted
+                width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(11 * fonts.scale); color: root.muted
                 readonly property string how: settings.mobile ? "Tap “Choose picture” to pick one from your phone."
                                                                           : "Drop a picture onto this window, or paste its file path below and press Enter."
                 text: root.isBanner
@@ -134,7 +134,7 @@ Item {
                     id: pathIn
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                     verticalAlignment: TextInput.AlignVCenter
-                    font.pixelSize: 13; color: root.pri; clip: true; selectByMouse: true
+                    font.pixelSize: Math.round(13 * fonts.scale); color: root.pri; clip: true; selectByMouse: true
                     onAccepted: root.pickFile(text)
                     Keys.onEscapePressed: root.visible = false
                 }
@@ -144,14 +144,14 @@ Item {
                     anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
                     visible: pathIn.text === ""
                     text: "/home/you/Pictures/me.png"
-                    font.pixelSize: 13; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.35)
+                    font.pixelSize: Math.round(13 * fonts.scale); color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.35)
                 }
             }
 
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 12
+                width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale)
                 visible: text !== ""
                 color: account.uploading ? root.muted : Qt.rgba(0.7, 0.15, 0.15, 1)
                 text: account.uploading ? "Uploading…" : root.note
@@ -172,7 +172,7 @@ Item {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 10; color: root.muted
+                width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(10 * fonts.scale); color: root.muted
                 text: "Only use pictures you are allowed to share. Other people can see them, depending on your privacy settings."
             }
         }

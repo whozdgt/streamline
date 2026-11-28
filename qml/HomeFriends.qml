@@ -75,7 +75,7 @@ Item {
             width: parent.width
             wrapMode: Text.Wrap
             lineHeight: 1.35
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * fonts.scale)
             color: Qt.rgba(settings.ink.r, settings.ink.g, settings.ink.b, 0.72)
             text: "You aren't following anyone yet. Tap the person with a plus at the top right to find people."
         }

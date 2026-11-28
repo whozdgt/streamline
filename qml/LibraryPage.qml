@@ -38,7 +38,7 @@ Flickable {
             x: 44; anchors.verticalCenter: parent.verticalCenter
             width: parent.width - x - 80
             text: row.label; elide: Text.ElideRight
-            font.pixelSize: 17
+            font.pixelSize: Math.round(17 * fonts.scale)
             color: settings.ink
         }
         Text {
@@ -46,7 +46,7 @@ Flickable {
             textFormat: Text.PlainText
             anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
             text: row.ticked ? "✓" : row.detail
-            font.pixelSize: row.ticked ? 17 : 13
+            font.pixelSize: Math.round((row.ticked ? 17 : 13) * fonts.scale)
             color: row.ticked ? settings.accent : settings.inkSoft
         }
         MouseArea { id: ma; anchors.fill: parent; onClicked: row.picked() }
@@ -73,7 +73,7 @@ Flickable {
             textFormat: Text.PlainText
             topPadding: 30; bottomPadding: 6; leftPadding: 4
             text: "SOURCES"
-            font.pixelSize: 12; font.weight: Font.Bold; font.letterSpacing: 1
+            font.pixelSize: Math.round(12 * fonts.scale); font.weight: Font.Bold; font.letterSpacing: 1
             color: settings.inkSoft
         }
         Repeater {
@@ -97,7 +97,7 @@ Flickable {
             textFormat: Text.PlainText
             topPadding: 30; bottomPadding: 6; leftPadding: 4
             text: "MORE"
-            font.pixelSize: 12; font.weight: Font.Bold; font.letterSpacing: 1
+            font.pixelSize: Math.round(12 * fonts.scale); font.weight: Font.Bold; font.letterSpacing: 1
             color: settings.inkSoft
         }
         LibRow { icon: "folder"; label: "Music folder"; detail: ""; onPicked: root.openSettings("library") }

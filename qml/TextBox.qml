@@ -26,14 +26,14 @@ Rectangle {
         width: parent.width - 28
         wrapMode: Text.Wrap
         text: root.placeholder
-        font.pixelSize: 14
+        font.pixelSize: Math.round(14 * fonts.scale)
         color: settings.round ? settings.inkSoft : Qt.rgba(0, 0, 0, 0.5)
     }
     TextEdit {
         font.family: fonts.family
         id: edit
         anchors { fill: parent; leftMargin: 14; rightMargin: 14; topMargin: 12; bottomMargin: 12 }
-        font.pixelSize: 14
+        font.pixelSize: Math.round(14 * fonts.scale)
         color: root.pri
         wrapMode: TextEdit.Wrap
         selectByMouse: true

@@ -27,7 +27,7 @@ Item {
             textFormat: Text.PlainText
             width: parent.width
             wrapMode: Text.Wrap
-            font.pixelSize: 14
+            font.pixelSize: Math.round(14 * fonts.scale)
             lineHeight: 1.3
             color: root.pri
             text: "Sign in to find people, follow friends and share playlists. Friends only ever see song names, never your files."
@@ -59,7 +59,7 @@ Item {
                         textFormat: Text.PlainText
                         anchors.centerIn: parent
                         text: parent.modelData.t
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * fonts.scale)
                         font.weight: parent.on ? Font.DemiBold : Font.Normal
                         color: root.pri
                     }
@@ -115,7 +115,7 @@ Item {
                         person: modelData
                         sub: "Last played · " + modelData.title + " · " + modelData.artist
                         onOpened: root.openUser(modelData.username)
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; text: modelData.when; font.pixelSize: 11; color: root.muted }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; text: modelData.when; font.pixelSize: Math.round(11 * fonts.scale); color: root.muted }
                     }
                 }
                 Text {
@@ -126,7 +126,7 @@ Item {
                     topPadding: 8
                     wrapMode: Text.Wrap
                     lineHeight: 1.35
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * fonts.scale)
                     color: root.muted
                     text: social.following.length === 0
                         ? "You aren't following anyone yet. Use Find people to follow someone."
@@ -152,8 +152,8 @@ Item {
                             }
                             Column {
                                 anchors { left: sq.right; leftMargin: 12; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                                Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: parent.parent.modelData.name; elide: Text.ElideRight; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.pri }
-                                Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: parent.parent.modelData.ownerName + " · " + parent.parent.modelData.sub; elide: Text.ElideRight; font.pixelSize: 11; color: root.muted }
+                                Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: parent.parent.modelData.name; elide: Text.ElideRight; font.pixelSize: Math.round(13 * fonts.scale); font.weight: Font.DemiBold; color: root.pri }
+                                Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: parent.parent.modelData.ownerName + " · " + parent.parent.modelData.sub; elide: Text.ElideRight; font.pixelSize: Math.round(11 * fonts.scale); color: root.muted }
                             }
                             MouseArea {
                                 id: pma
@@ -172,7 +172,7 @@ Item {
                         topPadding: 8
                         wrapMode: Text.Wrap
                         lineHeight: 1.35
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * fonts.scale)
                         color: root.muted
                         text: "Playlists the people you follow choose to share show up here."
                     }
@@ -221,7 +221,7 @@ Item {
                             topPadding: 6
                             wrapMode: Text.Wrap
                             lineHeight: 1.35
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * fonts.scale)
                             color: root.muted
                             text: searchBox.text.trim().length < 2 ? "Type at least 2 letters. Only people who turned on “Appear in search” are listed."
                                 : social.searching ? "Searching…"
@@ -259,7 +259,7 @@ Item {
                     topPadding: 8
                     wrapMode: Text.Wrap
                     lineHeight: 1.35
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * fonts.scale)
                     color: root.muted
                     text: reqRep.count === 0
                         ? "No requests right now. Requests only appear while your profile is Private; on a Public profile people follow you straight away."
@@ -302,7 +302,7 @@ Item {
             width: msg.implicitWidth + 28
             height: 34
             color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.92)
-            Text { font.family: fonts.family; textFormat: Text.PlainText; id: msg; anchors.centerIn: parent; text: social.message; font.pixelSize: 12; color: settings.onInk }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; id: msg; anchors.centerIn: parent; text: social.message; font.pixelSize: Math.round(12 * fonts.scale); color: settings.onInk }
         }
     }
 }

@@ -117,7 +117,7 @@ Item {
                     anchors.centerIn: parent
                     spacing: 8
                     Icon { name: "camera"; size: 16; color: "white" }
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Change photo"; color: "white"; font.pixelSize: 12 }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Change photo"; color: "white"; font.pixelSize: Math.round(12 * fonts.scale) }
                 }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editName = d.modelData.name }
             }
@@ -165,14 +165,14 @@ Item {
             textFormat: Text.PlainText
             width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
             text: root.cur ? root.cur.name : ""
-            font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri
+            font.pixelSize: Math.round(18 * fonts.scale); font.weight: Font.DemiBold; color: root.pri
         }
         Text {
             font.family: fonts.family
             textFormat: Text.PlainText
             width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
             text: root.cur ? root.cur.sub : ""
-            font.pixelSize: 14; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
+            font.pixelSize: Math.round(14 * fonts.scale); color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
         }
     }
 
@@ -205,8 +205,8 @@ Item {
         Column {
             anchors { fill: parent; margins: 20 }
             spacing: 12
-            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: "Photo for " + root.editName; font.pixelSize: 16; font.weight: Font.DemiBold; color: root.pri }
-            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 12; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72); text: "Drop an image file onto this box, or paste its path here." }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: "Photo for " + root.editName; font.pixelSize: Math.round(16 * fonts.scale); font.weight: Font.DemiBold; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72); text: "Drop an image file onto this box, or paste its path here." }
             Rectangle {
                 width: parent.width; height: 38
                 color: settings.field; radius: settings.round ? 10 : 0; border.width: 1; border.color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.3)
@@ -214,7 +214,7 @@ Item {
                     font.family: fonts.family
                     id: pathIn
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
-                    verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true; font.pixelSize: 13; color: root.pri
+                    verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true; font.pixelSize: Math.round(13 * fonts.scale); color: root.pri
                     onAccepted: { artistImages.setCustom(root.editName, text); text = ""; root.editName = "" }
                 }
             }
@@ -222,17 +222,17 @@ Item {
                 spacing: 8
                 Rectangle {
                     width: 90; height: 38; color: root.pri
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: "Apply"; color: settings.onInk; font.pixelSize: 13 }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: "Apply"; color: settings.onInk; font.pixelSize: Math.round(13 * fonts.scale) }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { artistImages.setCustom(root.editName, pathIn.text); pathIn.text = ""; root.editName = "" } }
                 }
                 Rectangle {
                     width: 150; height: 38; color: "transparent"; border.width: 1; border.color: root.pri
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: "Use online photo"; color: root.pri; font.pixelSize: 13 }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: "Use online photo"; color: root.pri; font.pixelSize: Math.round(13 * fonts.scale) }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { artistImages.clearCustom(root.editName); root.editName = "" } }
                 }
                 Rectangle {
                     width: 80; height: 38; color: "transparent"; border.width: 1; border.color: root.pri
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: "Close"; color: root.pri; font.pixelSize: 13 }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: "Close"; color: root.pri; font.pixelSize: Math.round(13 * fonts.scale) }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editName = "" }
                 }
             }

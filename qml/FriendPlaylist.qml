@@ -36,7 +36,7 @@ Item {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: 12; color: root.muted
+                font.pixelSize: Math.round(12 * fonts.scale); color: root.muted
                 text: "by " + (root.knownOwner ? root.prof.name + " · " : "") + "@" + root.pl.owner + " · " + root.pl.total + (root.pl.total === 1 ? " song" : " songs")
             }
         }
@@ -46,7 +46,7 @@ Item {
             textFormat: Text.PlainText
             visible: root.pl.loading === true
             text: "Loading…"
-            font.pixelSize: 14; color: root.muted
+            font.pixelSize: Math.round(14 * fonts.scale); color: root.muted
         }
         Text {
             font.family: fonts.family
@@ -55,7 +55,7 @@ Item {
             width: parent.width
             wrapMode: Text.Wrap
             lineHeight: 1.35
-            font.pixelSize: 14; color: root.muted
+            font.pixelSize: Math.round(14 * fonts.scale); color: root.muted
             text: "This playlist isn't available. It may have been made private or deleted."
         }
 
@@ -71,7 +71,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 32 - btns.width - 16
                 spacing: 8
-                Text { font.family: fonts.family; textFormat: Text.PlainText; text: "You have " + root.pl.have + " of " + root.pl.total + " songs"; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.pri }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; text: "You have " + root.pl.have + " of " + root.pl.total + " songs"; font.pixelSize: Math.round(13 * fonts.scale); font.weight: Font.DemiBold; color: root.pri }
                 Rectangle {
                     width: parent.width; height: 6
                     color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.12)
@@ -112,17 +112,17 @@ Item {
                 RowLayout {
                     anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
                     spacing: 12
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; Layout.preferredWidth: 100; text: row.modelData.title; elide: Text.ElideRight; font.pixelSize: 13; font.weight: Font.Medium; color: root.pri }
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; Layout.preferredWidth: 80; text: row.modelData.artist; elide: Text.ElideRight; font.pixelSize: 12; color: root.muted }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; Layout.preferredWidth: 100; text: row.modelData.title; elide: Text.ElideRight; font.pixelSize: Math.round(13 * fonts.scale); font.weight: Font.Medium; color: root.pri }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; Layout.preferredWidth: 80; text: row.modelData.artist; elide: Text.ElideRight; font.pixelSize: Math.round(12 * fonts.scale); color: root.muted }
                     Text {
                         font.family: fonts.family
                         textFormat: Text.PlainText
                         Layout.preferredWidth: 200
                         text: row.modelData.matched ? row.modelData.badge + " · " + row.modelData.where : "Not in your library"
                         elide: Text.ElideRight
-                        font.pixelSize: 11; color: root.muted
+                        font.pixelSize: Math.round(11 * fonts.scale); color: root.muted
                     }
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.preferredWidth: 44; horizontalAlignment: Text.AlignRight; text: row.modelData.time; font.pixelSize: 12; color: root.muted }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.preferredWidth: 44; horizontalAlignment: Text.AlignRight; text: row.modelData.time; font.pixelSize: Math.round(12 * fonts.scale); color: root.muted }
                 }
                 MouseArea {
                     id: ma
@@ -143,7 +143,7 @@ Item {
             visible: root.ready
             wrapMode: Text.Wrap
             lineHeight: 1.35
-            font.pixelSize: 11; color: root.muted
+            font.pixelSize: Math.round(11 * fonts.scale); color: root.muted
             text: "Songs are matched by title, artist, album and length. Your own copy plays, at its own quality. @" + root.pl.owner + "'s files are never sent."
         }
     }

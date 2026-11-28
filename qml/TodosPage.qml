@@ -83,7 +83,7 @@ Item {
         textFormat: Text.PlainText
         id: link
         signal clicked()
-        font.pixelSize: 13
+        font.pixelSize: Math.round(13 * fonts.scale)
         color: settings.ink
         MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: link.clicked() }
     }
@@ -102,7 +102,7 @@ Item {
         Accessible.name: label
         Accessible.checked: selected
         Accessible.onPressAction: pill.clicked()
-        Text { font.family: fonts.family; textFormat: Text.PlainText; id: pillText; anchors.centerIn: parent; text: pill.label; font.pixelSize: 13; color: pill.selected ? settings.onInk : settings.ink }
+        Text { font.family: fonts.family; textFormat: Text.PlainText; id: pillText; anchors.centerIn: parent; text: pill.label; font.pixelSize: Math.round(13 * fonts.scale); color: pill.selected ? settings.onInk : settings.ink }
         MouseArea { id: pillMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pill.clicked() }
     }
     component TodoRow: Rectangle {
@@ -133,7 +133,7 @@ Item {
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: tr.modelData.title
-                font.pixelSize: 14
+                font.pixelSize: Math.round(14 * fonts.scale)
                 font.strikeout: tr.modelData.done
                 color: tr.modelData.done ? settings.inkSoft : settings.ink
             }
@@ -151,7 +151,7 @@ Item {
                 width: parent.width
                 elide: Text.ElideRight
                 text: parts.join("  ·  ")
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * fonts.scale)
                 color: tr.modelData.overdue ? root.warn : settings.inkSoft
             }
         }
@@ -175,7 +175,7 @@ Item {
             Accessible.name: (tr.modelData.done ? "Mark as not done: " : "Mark as done: ") + tr.modelData.title
             Accessible.onToggleAction: todos.toggle(tr.modelData.id)
             Accessible.onPressAction: todos.toggle(tr.modelData.id)
-            Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; visible: tr.modelData.done; text: "✓"; font.pixelSize: 14; font.bold: true; color: "#12131a" }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; visible: tr.modelData.done; text: "✓"; font.pixelSize: Math.round(14 * fonts.scale); font.bold: true; color: "#12131a" }
             MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: todos.toggle(tr.modelData.id) }
         }
     }
@@ -205,7 +205,7 @@ Item {
                     textFormat: Text.PlainText
                     width: parent.width
                     wrapMode: Text.Wrap
-                    font.pixelSize: 14
+                    font.pixelSize: Math.round(14 * fonts.scale)
                     color: settings.inkSoft
                     text: {
                         todos.revision
@@ -268,7 +268,7 @@ Item {
                     visible: root.openList.length === 0
                     width: parent.width
                     wrapMode: Text.Wrap
-                    font.pixelSize: 14
+                    font.pixelSize: Math.round(14 * fonts.scale)
                     color: settings.inkSoft
                     text: root.emptyText()
                 }
@@ -305,13 +305,13 @@ Item {
                         textFormat: Text.PlainText
                         width: Math.min(implicitWidth, parent.width)
                         wrapMode: Text.Wrap
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * fonts.scale)
                         color: settings.inkSoft
                         text: account.signedIn ? "Synced with Dayline as @" + account.username + ". " + todos.syncLine
                                                : "Saved on this device. Sign in to share this list with Dayline on your phone."
                     }
                     Link {
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * fonts.scale)
                         text: account.signedIn ? (todos.syncing ? "Syncing…" : "Sync now") : "Sign in"
                         onClicked: { if (account.signedIn) { if (!todos.syncing) todos.syncNow() } else root.signInRequested() }
                     }
@@ -353,7 +353,7 @@ Item {
                     visible: root.dueError || dueField.text.trim() !== ""
                     width: parent.width
                     wrapMode: Text.Wrap
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * fonts.scale)
                     color: root.dueError ? root.warn : settings.inkSoft
                     text: root.dueError ? "Write the date as year-month-day, for example " + todos.dayFromToday(7) + "."
                                         : todos.dueLabel(dueField.text.trim())
@@ -377,7 +377,7 @@ Item {
                             Accessible.name: modelData.name
                             Accessible.checked: chosen
                             Accessible.onPressAction: root.editColor = modelData.key
-                            Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; visible: swatch.chosen; text: "✓"; font.pixelSize: 14; font.bold: true; color: "#12131a" }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; visible: swatch.chosen; text: "✓"; font.pixelSize: Math.round(14 * fonts.scale); font.bold: true; color: "#12131a" }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editColor = swatch.modelData.key }
                         }
                     }

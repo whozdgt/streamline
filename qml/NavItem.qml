@@ -22,7 +22,7 @@ Rectangle {
         anchors { left: parent.left; leftMargin: root.sub ? 28 : 12; right: parent.right; rightMargin: 36; verticalCenter: parent.verticalCenter }
         text: root.text
         elide: Text.ElideRight
-        font.pixelSize: root.sub ? 13 : 14
+        font.pixelSize: Math.round((root.sub ? 13 : 14) * fonts.scale)
         font.weight: settings.round && root.active ? Font.Bold : Font.Normal
         color: root.active || settings.round ? root.pri : Qt.rgba(root.pri.r, root.pri.g, root.pri.b, root.dim ? 0.5 : 0.78)
         opacity: settings.round && root.dim ? 0.5 : 1

@@ -45,7 +45,7 @@ Flickable {
             visible: !account.signedIn
             Layout.fillWidth: true
             spacing: 14
-            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 14; color: root.pri; text: "You're using the app as a guest. Your playlists stay on this computer." }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri; text: "You're using the app as a guest. Your playlists stay on this computer." }
             Btn { label: "Sign in or create an account"; onClicked: root.signInRequested() }
         }
 
@@ -93,7 +93,7 @@ Flickable {
                         anchors.centerIn: parent
                         visible: !bannerBox.has
                         text: "No banner yet"
-                        font.pixelSize: 12; color: root.muted
+                        font.pixelSize: Math.round(12 * fonts.scale); color: root.muted
                     }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.imageRequested("banner") }
                     Rectangle {
@@ -105,7 +105,7 @@ Flickable {
                             anchors.centerIn: parent
                             spacing: 8
                             Icon { anchors.verticalCenter: parent.verticalCenter; name: "camera"; size: 16; color: root.pri }
-                            Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: "Change banner"; font.pixelSize: 12; color: root.pri }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: "Change banner"; font.pixelSize: Math.round(12 * fonts.scale); color: root.pri }
                         }
                     }
                 }
@@ -132,9 +132,9 @@ Flickable {
                         textFormat: Text.PlainText
                         width: Math.min(implicitWidth, head.width - 120); elide: Text.ElideRight
                         text: account.displayName || account.username
-                        font.pixelSize: 22; font.weight: Font.DemiBold; color: root.pri
+                        font.pixelSize: Math.round(22 * fonts.scale); font.weight: Font.DemiBold; color: root.pri
                     }
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "@" + account.username; font.pixelSize: 13; color: root.muted }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "@" + account.username; font.pixelSize: Math.round(13 * fonts.scale); color: root.muted }
                 }
             }
 
@@ -142,13 +142,13 @@ Flickable {
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 40
                 color: (settings.solid ? settings.boxFill : Qt.rgba(1, 1, 1, 0.6)); border.width: 1; border.color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.3)
-                TextInput { font.family: fonts.family; id: nameIn; anchors { fill: parent; leftMargin: 10; rightMargin: 10 } verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true; maximumLength: 40; font.pixelSize: 14; color: root.pri }
+                TextInput { font.family: fonts.family; id: nameIn; anchors { fill: parent; leftMargin: 10; rightMargin: 10 } verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true; maximumLength: 40; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri }
             }
             SectionLabel { text: "BIO" }
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 40
                 color: (settings.solid ? settings.boxFill : Qt.rgba(1, 1, 1, 0.6)); border.width: 1; border.color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.3)
-                TextInput { font.family: fonts.family; id: bioIn; anchors { fill: parent; leftMargin: 10; rightMargin: 10 } verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true; maximumLength: 160; font.pixelSize: 14; color: root.pri }
+                TextInput { font.family: fonts.family; id: bioIn; anchors { fill: parent; leftMargin: 10; rightMargin: 10 } verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true; maximumLength: 160; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri }
             }
 
             SectionLabel { text: "WHO CAN SEE WHAT" }
@@ -161,7 +161,7 @@ Flickable {
                         width: 130; height: 36
                         color: sel ? root.pri : "transparent"
                         border.width: 1; border.color: sel ? root.pri : Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.3)
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 13; color: parent.sel ? settings.onInk : root.pri }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: Math.round(13 * fonts.scale); color: parent.sel ? settings.onInk : root.pri }
                         MouseArea {
                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                             onClicked: { root.vis = parent.modelData.k; if (root.vis === "public") root.disc = true }
@@ -172,7 +172,7 @@ Flickable {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.topMargin: 6; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 11; lineHeight: 1.3; color: root.muted
+                Layout.topMargin: 6; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(11 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: root.vis === "public"
                     ? "Anyone can open your profile and follow you."
                     : "Private hides your bio, banner, playlists and listening. People must ask to follow you, and you choose who to accept. Your name, @username and picture can still be seen. New accounts start Private."
@@ -196,7 +196,7 @@ Flickable {
                         Accessible.role: Accessible.RadioButton
                         Accessible.name: modelData.t
                         Accessible.checked: sel
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 13; color: parent.sel ? settings.onInk : root.pri }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: Math.round(13 * fonts.scale); color: parent.sel ? settings.onInk : root.pri }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.tops = parent.modelData.k }
                     }
                 }
@@ -204,7 +204,7 @@ Flickable {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.topMargin: 6; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 11; lineHeight: 1.3; color: root.muted
+                Layout.topMargin: 6; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(11 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: (root.tops === "everyone"
                         ? "Anyone on Streamline can see the artists you play most on your profile, even while it's Private."
                         : root.tops === "friends"
@@ -233,7 +233,7 @@ Flickable {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.topMargin: 10; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; color: root.muted
+                Layout.topMargin: 10; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); color: root.muted
                 text: account.message + (account.lastSync !== "" ? "   Last synced " + account.lastSync : "")
             }
             // A recovery code resets a forgotten password (supabase/recovery.sql). Making one needs the password, so
@@ -242,7 +242,7 @@ Flickable {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: account.recoveryMade === "?"
                     ? "A recovery code resets your password if you forget it. Make one here and keep it somewhere safe."
                     : account.recoveryMade === ""
@@ -256,12 +256,12 @@ Flickable {
                 Rectangle {
                     Layout.fillWidth: true; Layout.preferredHeight: 40
                     color: (settings.solid ? settings.boxFill : Qt.rgba(1, 1, 1, 0.6)); border.width: 1; border.color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.3)
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; visible: recPass.text.length === 0; x: 10; anchors.verticalCenter: parent.verticalCenter; text: "Your password"; font.pixelSize: 14; color: root.muted }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; visible: recPass.text.length === 0; x: 10; anchors.verticalCenter: parent.verticalCenter; text: "Your password"; font.pixelSize: Math.round(14 * fonts.scale); color: root.muted }
                     TextInput {
                         font.family: fonts.family
                         id: recPass
                         anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
-                        verticalAlignment: TextInput.AlignVCenter; clip: true; echoMode: TextInput.Password; font.pixelSize: 14; color: root.pri
+                        verticalAlignment: TextInput.AlignVCenter; clip: true; echoMode: TextInput.Password; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri
                         onAccepted: { account.makeRecoveryCode(text); text = "" }
                     }
                 }

@@ -36,7 +36,7 @@ Rectangle {
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: "Welcome to Streamline"
-                font.pixelSize: root.narrow ? 30 : 36
+                font.pixelSize: Math.round((root.narrow ? 30 : 36) * fonts.scale)
                 font.weight: settings.round ? Font.Black : Font.DemiBold
                 font.letterSpacing: settings.round ? -1 : 0
                 color: settings.ink
@@ -47,7 +47,7 @@ Rectangle {
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: "Your music, flashcards, to-dos and Pods in one place."
-                font.pixelSize: 15; lineHeight: 1.2; color: settings.inkSoft
+                font.pixelSize: Math.round(15 * fonts.scale); lineHeight: 1.2; color: settings.inkSoft
             }
 
             Rectangle {
@@ -62,14 +62,14 @@ Rectangle {
                     x: 18; y: 18
                     width: parent.width - 36
                     spacing: 16
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "On-device AI for Pods"; font.pixelSize: 18; font.weight: Font.DemiBold; color: settings.ink }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "On-device AI for Pods"; font.pixelSize: Math.round(18 * fonts.scale); font.weight: Font.DemiBold; color: settings.ink }
                     Text {
                         font.family: fonts.family
                         textFormat: Text.PlainText
                         width: parent.width
                         wrapMode: Text.Wrap
                         lineHeight: 1.2
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * fonts.scale)
                         color: settings.inkSoft
                         text: "Pods sort a folder of documents into topics. These two free AI models read your documents and sort them by what they're about. "
                             + "They run on this device, so your documents never leave it, there's nothing to pay, and once downloaded they work offline."
@@ -93,7 +93,7 @@ Rectangle {
                         textFormat: Text.PlainText
                         width: parent.width
                         wrapMode: Text.Wrap
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * fonts.scale)
                         color: settings.inkSoft
                         text: root.total > 0 ? "Download: " + ai.sizeLabel(root.total) + (settings.mobile ? ". Best on Wi-Fi." : ".") + " It carries on in the background while you use the app."
                                              : "Without the models, Pods sort by key words."
@@ -127,7 +127,7 @@ Rectangle {
                 textFormat: Text.PlainText
                 width: parent.width
                 wrapMode: Text.Wrap
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * fonts.scale)
                 color: settings.inkSoft
                 text: "You can download or remove them any time on the Pods page (Study › Pods on a phone)."
             }

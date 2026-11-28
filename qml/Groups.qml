@@ -37,8 +37,8 @@ GridView {
             anchors { fill: parent; margins: 8 }
             spacing: 6
             CoverTile { width: parent.width; height: width; entry: cell.modelData; kind: grid.kind }
-            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.name; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.Medium; color: grid.pri }
-            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.sub; elide: Text.ElideRight; font.pixelSize: 12; color: Qt.rgba(grid.pri.r, grid.pri.g, grid.pri.b, 0.72) }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.name; elide: Text.ElideRight; font.pixelSize: Math.round(14 * fonts.scale); font.weight: Font.Medium; color: grid.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.sub; elide: Text.ElideRight; font.pixelSize: Math.round(12 * fonts.scale); color: Qt.rgba(grid.pri.r, grid.pri.g, grid.pri.b, 0.72) }
         }
         MouseArea { anchors.fill: parent; onClicked: grid.picked(cell.modelData.key, cell.modelData.name) }
     }

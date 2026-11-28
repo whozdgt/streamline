@@ -25,8 +25,8 @@ SettingItem {
         spacing: 0
         RowLayout {
             Layout.fillWidth: true
-            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; text: root.label; elide: Text.ElideRight; font.pixelSize: 14; color: root.pri }
-            Text { font.family: fonts.family; textFormat: Text.PlainText; text: root.valueText !== "" ? root.valueText : String(root.value); font.pixelSize: 13; color: root.muted }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; text: root.label; elide: Text.ElideRight; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; text: root.valueText !== "" ? root.valueText : String(root.value); font.pixelSize: Math.round(13 * fonts.scale); color: root.muted }
         }
         Text {
             font.family: fonts.family
@@ -35,7 +35,7 @@ SettingItem {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             text: root.note
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * fonts.scale)
             lineHeight: 1.25
             color: root.muted
         }

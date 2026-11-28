@@ -15,6 +15,8 @@ class QQmlPropertyMap;
 class Fonts : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString family READ family NOTIFY changed)
+    // Settings › Look › Text size ("fontScale", in percent): every Text's font.pixelSize is multiplied by this.
+    Q_PROPERTY(qreal scale READ scale NOTIFY changed)
     Q_PROPERTY(QString defaultFamily READ defaultFamily CONSTANT)
     Q_PROPERTY(QString systemFamily READ systemFamily CONSTANT)
     Q_PROPERTY(QVariantList custom READ custom NOTIFY changed)      // [{ key: "file:NAME", family }]
@@ -23,6 +25,7 @@ public:
     explicit Fonts(QQmlPropertyMap *settings, QObject *parent = nullptr);
 
     QString family() const { return m_family; }
+    qreal scale() const { return m_scale; }
     QString defaultFamily() const { return m_default; }
     QString systemFamily() const { return m_system; }
     QVariantList custom() const;
@@ -45,4 +48,5 @@ private:
     QQmlPropertyMap *m_settings;
     QHash<QString, Loaded> m_files;     // by file name in dir()
     QString m_default, m_system, m_family, m_message;
+    qreal m_scale = 1.0;
 };

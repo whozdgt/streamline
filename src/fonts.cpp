@@ -35,7 +35,9 @@ Fonts::Fonts(QQmlPropertyMap *settings, QObject *parent) : QObject(parent), m_se
     if (m_default.isEmpty()) m_default = QFontDatabase::systemFont(QFontDatabase::FixedFont).family();
     m_system = QFontDatabase::systemFont(QFontDatabase::GeneralFont).family();
     loadAll();
-    connect(m_settings, &QQmlPropertyMap::valueChanged, this, [this](const QString &k) { if (k == QLatin1String("uiFont")) apply(); });
+    connect(m_settings, &QQmlPropertyMap::valueChanged, this, [this](const QString &k) {
+        if (k == QLatin1String("uiFont") || k == QLatin1String("fontScale")) apply();
+    });
     apply();
 }
 
@@ -72,11 +74,14 @@ void Fonts::apply()
     if (choice == QLatin1String("system")) fam = m_system;
     else if (choice.startsWith(QLatin1String("file:")) && m_files.contains(choice.mid(5))) fam = m_files.value(choice.mid(5)).family;
     // Dialogs and anything not bound to fonts.family follow the application font.
+    const qreal scale = std::clamp(m_settings->value(QStringLiteral("fontScale"), 100).toInt(), 85, 130) / 100.0;
     QFont f = QGuiApplication::font();
     f.setFamilies({fam, m_default, QStringLiteral("monospace")});
+    f.setPixelSize(qRound(14 * scale));
     QGuiApplication::setFont(f);
-    if (fam == m_family) return;
+    if (fam == m_family && qFuzzyCompare(scale, m_scale)) return;
     m_family = fam;
+    m_scale = scale;
     emit changed();
 }
 

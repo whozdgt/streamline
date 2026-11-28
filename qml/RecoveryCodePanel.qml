@@ -34,14 +34,14 @@ Item {
                 textFormat: Text.PlainText
                 width: parent.width; wrapMode: Text.Wrap
                 text: "Your recovery code"
-                font.pixelSize: 20; font.weight: Font.DemiBold; color: root.pri
+                font.pixelSize: Math.round(20 * fonts.scale); font.weight: Font.DemiBold; color: root.pri
             }
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: account.recoveryPending
                 text: "Making your code…"
-                font.pixelSize: 14; color: root.muted
+                font.pixelSize: Math.round(14 * fonts.scale); color: root.muted
             }
             Rectangle {
                 visible: root.code !== ""
@@ -70,16 +70,16 @@ Item {
                 textFormat: Text.PlainText
                 visible: root.code !== ""
                 width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.35
-                font.pixelSize: 13; color: root.pri
-                text: "If you ever forget your password, this code is the only way back into @" + account.username
-                      + ". Write it down or keep it in a password manager. Streamline can't show it to you again."
+                font.pixelSize: Math.round(13 * fonts.scale); color: root.pri
+                text: "If you ever forget your password, this code is the only way back into "
+                      + (account.username ? "@" + account.username : "your account") + ". Write it down or keep it in a password manager. Streamline can't show it to you again."
             }
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: root.code !== ""
                 width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.35
-                font.pixelSize: 12; color: root.muted
+                font.pixelSize: Math.round(12 * fonts.scale); color: root.muted
                 text: "It works once: when you use it, you get a new one. Making a new code on your profile page replaces this one. Keep it to yourself; anyone with it and your username can change your password."
             }
             Flow {

@@ -82,7 +82,7 @@ Item {
         textFormat: Text.PlainText
         id: link
         signal clicked()
-        font.pixelSize: 13
+        font.pixelSize: Math.round(13 * fonts.scale)
         color: settings.ink
         MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: link.clicked() }
     }
@@ -118,7 +118,7 @@ Item {
                     textFormat: Text.PlainText
                     width: parent.width
                     wrapMode: Text.Wrap
-                    font.pixelSize: 14
+                    font.pixelSize: Math.round(14 * fonts.scale)
                     color: settings.inkSoft
                     text: root.deckList.length === 0 ? "Make a deck for each module, add cards, and study a little every day."
                         : root.todoAll > 0 ? root.plural(root.todoAll, "card") + " to study today."
@@ -141,12 +141,12 @@ Item {
                         Column {
                             anchors { left: parent.left; leftMargin: 18; right: studyBtn.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                             spacing: 3
-                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: deckRow.modelData.name; font.pixelSize: 15; font.weight: Font.DemiBold; color: settings.ink }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: deckRow.modelData.name; font.pixelSize: Math.round(15 * fonts.scale); font.weight: Font.DemiBold; color: settings.ink }
                             Text {
                                 font.family: fonts.family
                                 textFormat: Text.PlainText
                                 width: parent.width; elide: Text.ElideRight
-                                font.pixelSize: 12; color: settings.inkSoft
+                                font.pixelSize: Math.round(12 * fonts.scale); color: settings.inkSoft
                                 text: root.plural(deckRow.modelData.total, "card") + " · " + (deckRow.modelData.todo > 0 ? deckRow.modelData.todo + " to study" : "caught up")
                             }
                         }
@@ -213,7 +213,7 @@ Item {
                         textFormat: Text.PlainText
                         height: 44
                         verticalAlignment: Text.AlignVCenter
-                        font.pixelSize: 12; color: settings.inkSoft
+                        font.pixelSize: Math.round(12 * fonts.scale); color: settings.inkSoft
                         text: root.plural(root.deckInfo.total || 0, "card") + " · " + (root.deckInfo.due || 0) + " due · " + (root.deckInfo.fresh || 0) + " new"
                     }
                 }
@@ -264,10 +264,10 @@ Item {
                     font.family: fonts.family
                     textFormat: Text.PlainText
                     visible: !settings.mobile && root.tool === "" && root.note === ""
-                    font.pixelSize: 12; color: settings.inkSoft
+                    font.pixelSize: Math.round(12 * fonts.scale); color: settings.inkSoft
                     text: "Ctrl+Enter adds the card. Tab moves between the two boxes."
                 }
-                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: root.note !== ""; width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 13; color: settings.ink; text: root.note }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: root.note !== ""; width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(13 * fonts.scale); color: settings.ink; text: root.note }
 
                 Column {
                     visible: root.tool === "import"
@@ -314,8 +314,8 @@ Item {
                             visible: !cardRow.editing
                             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12; leftMargin: 16; rightMargin: 16 }
                             spacing: 6
-                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; text: cardRow.modelData.front; font.pixelSize: 14; font.weight: Font.DemiBold; color: settings.ink }
-                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; text: cardRow.modelData.back; font.pixelSize: 14; color: settings.inkSoft }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; text: cardRow.modelData.front; font.pixelSize: Math.round(14 * fonts.scale); font.weight: Font.DemiBold; color: settings.ink }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; text: cardRow.modelData.back; font.pixelSize: Math.round(14 * fonts.scale); color: settings.inkSoft }
                             Row {
                                 spacing: 22
                                 topPadding: 4
@@ -366,7 +366,7 @@ Item {
                     font.family: fonts.family
                     textFormat: Text.PlainText
                     visible: root.cardList.length === 0
-                    font.pixelSize: 14; color: settings.inkSoft
+                    font.pixelSize: Math.round(14 * fonts.scale); color: settings.inkSoft
                     text: "This deck has no cards yet. Add your first one above."
                 }
 
@@ -405,12 +405,12 @@ Item {
                     Item {
                         width: parent.width
                         height: 18
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; text: root.practice ? "PRACTICE" : "REVIEW"; font.pixelSize: 11; font.letterSpacing: 1; color: settings.inkSoft }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; text: root.practice ? "PRACTICE" : "REVIEW"; font.pixelSize: Math.round(11 * fonts.scale); font.letterSpacing: 1; color: settings.inkSoft }
                         Text {
                             font.family: fonts.family
                             textFormat: Text.PlainText
                             anchors.right: parent.right
-                            font.pixelSize: 12; color: settings.inkSoft
+                            font.pixelSize: Math.round(12 * fonts.scale); color: settings.inkSoft
                             text: root.sessionDone + " of " + root.sessionTotal + " done · " + root.queue.length + " left"
                         }
                     }
@@ -442,7 +442,7 @@ Item {
                             textFormat: Text.PlainText
                             x: 24; y: 18
                             text: root.shown ? "ANSWER" : "QUESTION"
-                            font.pixelSize: 11; font.letterSpacing: 1; color: settings.inkSoft
+                            font.pixelSize: Math.round(11 * fonts.scale); font.letterSpacing: 1; color: settings.inkSoft
                         }
                         Rectangle { x: 0; y: 46; width: parent.width; height: 1; color: settings.boxLine }      // an index card's top rule
                         Column {
@@ -457,7 +457,7 @@ Item {
                                 wrapMode: Text.Wrap
                                 horizontalAlignment: Text.AlignHCenter
                                 text: root.current.front || ""
-                                font.pixelSize: 13; color: settings.inkSoft
+                                font.pixelSize: Math.round(13 * fonts.scale); color: settings.inkSoft
                             }
                             Text {
                                 font.family: fonts.family
@@ -466,7 +466,7 @@ Item {
                                 wrapMode: Text.Wrap
                                 horizontalAlignment: Text.AlignHCenter
                                 text: (root.shown ? root.current.back : root.current.front) || ""
-                                font.pixelSize: 21; color: settings.ink
+                                font.pixelSize: Math.round(21 * fonts.scale); color: settings.ink
                             }
                         }
                         MouseArea { anchors.fill: parent; enabled: !root.shown; cursorShape: Qt.PointingHandCursor; onClicked: root.shown = true }
@@ -477,7 +477,7 @@ Item {
                         width: parent.width
                         spacing: 14
                         Btn { label: "Show answer"; onClicked: root.shown = true }
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; visible: !settings.mobile; height: 40; verticalAlignment: Text.AlignVCenter; font.pixelSize: 12; color: settings.inkSoft; text: "or press Space" }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; visible: !settings.mobile; height: 40; verticalAlignment: Text.AlignVCenter; font.pixelSize: Math.round(12 * fonts.scale); color: settings.inkSoft; text: "or press Space" }
                     }
                     Row {
                         id: rates
@@ -504,7 +504,7 @@ Item {
                                     width: parent.width
                                     horizontalAlignment: Text.AlignHCenter
                                     elide: Text.ElideRight
-                                    font.pixelSize: 11; color: settings.inkSoft
+                                    font.pixelSize: Math.round(11 * fonts.scale); color: settings.inkSoft
                                     text: { flashcards.revision; return root.currentId !== "" ? flashcards.intervalLabel(root.deckId, root.currentId, rateItem.modelData.k) : "" }
                                 }
                             }
@@ -516,7 +516,7 @@ Item {
                         visible: root.shown
                         width: parent.width
                         wrapMode: Text.Wrap
-                        font.pixelSize: 12; color: settings.inkSoft
+                        font.pixelSize: Math.round(12 * fonts.scale); color: settings.inkSoft
                         text: "How well did you know it? The time under each button is when the card comes back."
                             + (settings.mobile ? "" : " Keys 1 to 4, or Space for Good.")
                     }
@@ -527,11 +527,11 @@ Item {
                     visible: root.mode === "study" && root.currentId === ""
                     width: parent.width
                     spacing: 12
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Session complete"; font.pixelSize: 26; font.weight: Font.DemiBold; color: settings.ink }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Session complete"; font.pixelSize: Math.round(26 * fonts.scale); font.weight: Font.DemiBold; color: settings.ink }
                     Text {
                         font.family: fonts.family
                         textFormat: Text.PlainText
-                        font.pixelSize: 14; color: settings.ink
+                        font.pixelSize: Math.round(14 * fonts.scale); color: settings.ink
                         text: root.plural(root.sessionTotal, "card") + " reviewed · " + root.sessionAgain + " repeated"
                     }
                     Text {
@@ -539,7 +539,7 @@ Item {
                         textFormat: Text.PlainText
                         width: parent.width
                         wrapMode: Text.Wrap
-                        font.pixelSize: 14; color: settings.inkSoft
+                        font.pixelSize: Math.round(14 * fonts.scale); color: settings.inkSoft
                         text: {
                             flashcards.revision
                             const next = root.deckId !== "" ? flashcards.nextDueLabel(root.deckId) : ""

@@ -18,7 +18,7 @@ Rectangle {
         visible: input.text.length === 0
         anchors { left: parent.left; leftMargin: 38; verticalCenter: parent.verticalCenter }
         text: "Search settings"
-        font.pixelSize: 14
+        font.pixelSize: Math.round(14 * fonts.scale)
         color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.6)
     }
     TextInput {
@@ -26,7 +26,7 @@ Rectangle {
         id: input
         anchors { fill: parent; leftMargin: 38; rightMargin: 40 }
         verticalAlignment: TextInput.AlignVCenter
-        font.pixelSize: 14
+        font.pixelSize: Math.round(14 * fonts.scale)
         color: root.pri
         clip: true
         selectByMouse: true

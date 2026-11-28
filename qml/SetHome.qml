@@ -21,7 +21,7 @@ ColumnLayout {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: "Switch sections on or off, and use the arrows to move them up or down. Changes show straight away."
             }
         }
@@ -55,7 +55,7 @@ ColumnLayout {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: !account.signedIn
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: "Your friends and follow requests join this list once you sign in."
             }
             Btn {
@@ -78,7 +78,7 @@ ColumnLayout {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: (account.signedIn && stats.syncOn && !stats.needsSetup
                        ? "Your top artists come from what you play on all your devices. Your account keeps how many times you played each artist, by day for the last four weeks and in total before that; never song titles or times of day. Who else can see them is on your profile page. "
                        : "Your top artists come from what you play. It is counted and kept on this device only. ")

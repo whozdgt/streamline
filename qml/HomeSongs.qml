@@ -36,11 +36,11 @@ Item {
                 Column {
                     anchors { left: parent.left; leftMargin: 14; right: dur.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                     spacing: 2
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: row.title; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.Medium; color: root.pri }
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: row.artist; elide: Text.ElideRight; font.pixelSize: 12; color: root.muted }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: row.title; elide: Text.ElideRight; font.pixelSize: Math.round(14 * fonts.scale); font.weight: Font.Medium; color: root.pri }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: row.artist; elide: Text.ElideRight; font.pixelSize: Math.round(12 * fonts.scale); color: root.muted }
                 }
                 Icon { visible: row.remote; anchors { right: dur.left; rightMargin: 10; verticalCenter: parent.verticalCenter } name: "cloud"; size: 14; color: root.muted }
-                Text { font.family: fonts.family; textFormat: Text.PlainText; id: dur; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: row.duration; font.pixelSize: 13; color: root.muted }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; id: dur; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: row.duration; font.pixelSize: Math.round(13 * fonts.scale); color: root.muted }
                 MouseArea {
                     id: ma
                     anchors.fill: parent
@@ -62,7 +62,7 @@ Item {
             width: parent.width
             wrapMode: Text.Wrap
             lineHeight: 1.35
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * fonts.scale)
             color: root.muted
             text: library.scanning ? "Scanning your music…" : "No music found. Set your music folder in Settings, or add a server."
         }
