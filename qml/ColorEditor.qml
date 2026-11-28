@@ -26,8 +26,8 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 10
         Rectangle { Layout.preferredWidth: 18; Layout.preferredHeight: 18; color: root.value; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.25) }
-        Text { Layout.fillWidth: true; text: root.title; font.pixelSize: 14; color: root.pri }
-        Text { text: root.value.toString(); font.pixelSize: 13; color: root.muted }
+        Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: root.title; font.pixelSize: 14; color: root.pri }
+        Text { textFormat: Text.PlainText; text: root.value.toString(); font.pixelSize: 13; color: root.muted }
     }
     Repeater {
         model: root.channels
@@ -37,7 +37,7 @@ ColumnLayout {
             required property var modelData
             Layout.fillWidth: true
             spacing: 10
-            Text { Layout.preferredWidth: 12; text: line.modelData.n; font.pixelSize: 13; color: root.muted }
+            Text { textFormat: Text.PlainText; Layout.preferredWidth: 12; text: line.modelData.n; font.pixelSize: 13; color: root.muted }
             SetSlider {
                 Layout.fillWidth: true
                 maxValue: 255
@@ -45,7 +45,7 @@ ColumnLayout {
                 fill: line.modelData.c
                 onMoved: (v) => root.channel(line.index, v)
             }
-            Text { Layout.preferredWidth: 30; horizontalAlignment: Text.AlignRight; text: root.part(line.index); font.pixelSize: 13; color: root.muted }
+            Text { textFormat: Text.PlainText; Layout.preferredWidth: 30; horizontalAlignment: Text.AlignRight; text: root.part(line.index); font.pixelSize: 13; color: root.muted }
         }
     }
 }

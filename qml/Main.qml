@@ -338,6 +338,7 @@ Window {
                 anchors { left: win.phone ? parent.left : side.right; leftMargin: !win.phone && settings.round ? 8 : 0; right: parent.right; top: parent.top; bottom: win.phone ? parent.bottom : bar.top; bottomMargin: win.phone ? 0 : 12 }
 
                 Text {
+                    textFormat: Text.PlainText
                     id: title
                     z: 5
                     readonly property bool topLevel: library.filterKind === "" && win.view !== "user" && win.view !== "friendpl"
@@ -389,6 +390,7 @@ Window {
                             spacing: 8
                             Icon { name: "sort"; size: 18; color: win.pri }
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: library.sortMode === "newest" ? "Latest to oldest" : library.sortMode === "oldest" ? "Oldest to latest" : "A–Z"
                                 font.pixelSize: 13
@@ -408,6 +410,7 @@ Window {
                             spacing: 8
                             Icon { name: "plus"; size: 18; color: win.pri }
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "New playlist"
                                 font.pixelSize: 13
@@ -422,6 +425,7 @@ Window {
                         width: gridText.implicitWidth + 24
                         anchors.verticalCenter: parent.verticalCenter
                         Text {
+                            textFormat: Text.PlainText
                             id: gridText
                             anchors.centerIn: parent
                             text: settings.phoneGrid ? "Show as flow" : "Show as grid"
@@ -444,7 +448,7 @@ Window {
                                 color: sel ? win.pri : settings.boxFill
                                 border.width: settings.round ? 0 : 1
                                 border.color: sel ? win.pri : settings.boxLine
-                                Text { id: stTxt; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 13; color: parent.sel ? settings.onInk : win.pri }
+                                Text { textFormat: Text.PlainText; id: stTxt; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 13; color: parent.sel ? settings.onInk : win.pri }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.navigate(parent.modelData.k) }
                             }
                         }
@@ -461,7 +465,7 @@ Window {
                                 color: sel ? win.pri : "transparent"
                                 border.width: 1
                                 border.color: win.pri
-                                Text { anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 13; color: parent.sel ? settings.onInk : win.pri }
+                                Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 13; color: parent.sel ? settings.onInk : win.pri }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.profileMode = parent.modelData.k }
                             }
                         }
@@ -477,6 +481,7 @@ Window {
                             spacing: 8
                             Icon { name: "cloud"; size: 18; color: win.pri }
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: { playlists.revision; return playlists.isShared(win.currentPlaylist) ? "Shared on your profile" : "Share on your profile" }
                                 font.pixelSize: 13
@@ -501,6 +506,7 @@ Window {
                             spacing: 8
                             Icon { name: "cloud"; size: 18; color: win.pri }
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: { servers.revision; return servers.sourceName(library.source) }
                                 font.pixelSize: 13
@@ -711,10 +717,12 @@ Window {
                             width: 210; height: 40
                             color: ma.containsMouse ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
                             Text {
+                                textFormat: Text.PlainText
                                 anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
                                 text: parent.modelData.t; font.pixelSize: 13; color: win.pri
                             }
                             Text {
+                                textFormat: Text.PlainText
                                 anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                                 visible: library.sortMode === parent.modelData.k; text: "✓"; color: settings.accent
                             }
@@ -748,10 +756,12 @@ Window {
                             width: 240; height: 40
                             color: sma.containsMouse ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
                             Text {
+                                textFormat: Text.PlainText
                                 anchors { left: parent.left; leftMargin: 14; right: parent.right; rightMargin: 36; verticalCenter: parent.verticalCenter }
                                 text: parent.modelData.name; elide: Text.ElideRight; font.pixelSize: 13; color: win.pri
                             }
                             Text {
+                                textFormat: Text.PlainText
                                 anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                                 visible: library.source === parent.modelData.id; text: "✓"; color: settings.accent
                             }
@@ -979,28 +989,28 @@ Window {
             Column {
                 id: mcol
                 width: parent.width
-                Text { text: "Add to playlist"; font.pixelSize: 11; font.letterSpacing: 1; color: win.muted; leftPadding: 14; topPadding: 12; bottomPadding: 6 }
+                Text { textFormat: Text.PlainText; text: "Add to playlist"; font.pixelSize: 11; font.letterSpacing: 1; color: win.muted; leftPadding: 14; topPadding: 12; bottomPadding: 6 }
                 Repeater {
                     model: { playlists.revision; return playlists.list() }
                     Rectangle {
                         required property var modelData
                         width: mcol.width; height: 38
                         color: pma.containsMouse ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
-                        Text { anchors { left: parent.left; leftMargin: 14; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: parent.modelData.name; elide: Text.ElideRight; font.pixelSize: 13; color: win.pri }
+                        Text { textFormat: Text.PlainText; anchors { left: parent.left; leftMargin: 14; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: parent.modelData.name; elide: Text.ElideRight; font.pixelSize: 13; color: win.pri }
                         MouseArea { id: pma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { playlists.addTrack(parent.modelData.key, win.menuPath); win.menuPath = "" } }
                     }
                 }
                 Rectangle {
                     width: mcol.width; height: 38
                     color: nma.containsMouse ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
-                    Text { anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } text: "+ New playlist…"; font.pixelSize: 13; color: win.pri }
+                    Text { textFormat: Text.PlainText; anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } text: "+ New playlist…"; font.pixelSize: 13; color: win.pri }
                     MouseArea { id: nma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.promptPath = win.menuPath; win.menuPath = ""; prompt.visible = true } }
                 }
                 Rectangle {
                     visible: library.filterKind === "playlist"
                     width: mcol.width; height: 38
                     color: rma.containsMouse ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
-                    Text { anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } text: "Remove from this playlist"; font.pixelSize: 13; color: win.pri }
+                    Text { textFormat: Text.PlainText; anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } text: "Remove from this playlist"; font.pixelSize: 13; color: win.pri }
                     MouseArea {
                         id: rma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: {

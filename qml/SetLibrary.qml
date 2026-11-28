@@ -18,8 +18,9 @@ ColumnLayout {
         SetBlock {
             label: "Music folder"
             keywords: "directory folder path scan rescan choose files"
-            Text { text: "Music folder"; font.pixelSize: 14; color: root.pri }
+            Text { textFormat: Text.PlainText; text: "Music folder"; font.pixelSize: 14; color: root.pri }
             Text {      // phones: just show where it points; changing it is done with the button below
+                textFormat: Text.PlainText
                 visible: settings.mobile
                 Layout.fillWidth: true
                 wrapMode: Text.WrapAnywhere; font.pixelSize: 13; color: root.muted
@@ -48,6 +49,7 @@ ColumnLayout {
                 Btn { large: true; primary: false; label: "Scan again"; enabled: !library.scanning; onClicked: library.scan(settings.musicDir) }
             }
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.25; color: root.muted
                 text: library.scanning ? "Scanning…" : (Qt.platform.os === "ios" ? "Copy your music into Files › On My iPhone › Streamline (or drag it there in Finder on a Mac), then tap Scan again."
                                      : settings.mobile ? "Tap Choose folder to pick where your music is. It is scanned right away." : "Choose a folder, or type its path and press Enter.")
@@ -62,6 +64,7 @@ ColumnLayout {
             label: "Servers"
             keywords: "navidrome subsonic jellyfin stream streaming server add remove sync"
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
                 text: "Stream from your own Navidrome, Subsonic or Jellyfin server. Songs play as the original files, never re-encoded."
             }
@@ -81,11 +84,12 @@ ColumnLayout {
                         spacing: 2
                         RowLayout {
                             Layout.fillWidth: true
-                            Text { Layout.fillWidth: true; text: card.modelData.name; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri }
-                            Text { text: card.modelData.kind === "jellyfin" ? "Jellyfin" : "Navidrome / Subsonic"; font.pixelSize: 11; color: root.muted }
+                            Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: card.modelData.name; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri }
+                            Text { textFormat: Text.PlainText; text: card.modelData.kind === "jellyfin" ? "Jellyfin" : "Navidrome / Subsonic"; font.pixelSize: 11; color: root.muted }
                         }
-                        Text { Layout.fillWidth: true; elide: Text.ElideMiddle; font.pixelSize: 12; color: root.muted; text: card.modelData.url + " · " + card.modelData.user }
+                        Text { textFormat: Text.PlainText; Layout.fillWidth: true; elide: Text.ElideMiddle; font.pixelSize: 12; color: root.muted; text: card.modelData.url + " · " + card.modelData.user }
                         Text {
+                            textFormat: Text.PlainText
                             Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12
                             color: card.modelData.state === "error" ? "#b91c1c" : root.pri
                             text: root.panel.statusLine(card.modelData)
@@ -113,6 +117,7 @@ ColumnLayout {
             }
             Btn { Layout.topMargin: 8; large: true; label: "Add a server…"; onClicked: root.panel.addServerRequested() }
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true; Layout.topMargin: 4; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
                 text: "Your password itself is never saved. Navidrome/Subsonic keeps a one-way sign-in token and Jellyfin keeps an access token, in a private file only your user can read."
             }
@@ -132,7 +137,7 @@ ColumnLayout {
         SetBlock {
             label: "Keep together"
             keywords: "artist names exceptions together one per line"
-            Text { Layout.fillWidth: true; font.pixelSize: 13; color: root.muted; wrapMode: Text.Wrap; text: "Keep together (one name per line):" }
+            Text { textFormat: Text.PlainText; Layout.fillWidth: true; font.pixelSize: 13; color: root.muted; wrapMode: Text.Wrap; text: "Keep together (one name per line):" }
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 110
                 color: root.boxFill

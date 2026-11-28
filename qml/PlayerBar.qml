@@ -41,6 +41,7 @@ Rectangle {
             Layout.fillWidth: root.compact
             spacing: 0
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: player.hasTrack ? player.title : "Nothing playing"
                 elide: Text.ElideRight
@@ -49,6 +50,7 @@ Rectangle {
                 color: root.pri
             }
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: player.source !== "" ? player.artist + "  ·  " + player.source : player.artist
                 elide: Text.ElideRight; font.pixelSize: 12; color: root.muted

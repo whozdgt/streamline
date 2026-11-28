@@ -26,6 +26,7 @@ Rectangle {
         spacing: 10
         Icon { anchors.verticalCenter: parent.verticalCenter; name: root.icon; size: 18; color: root.pri }
         Text {
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             text: root.text
             font.pixelSize: 14

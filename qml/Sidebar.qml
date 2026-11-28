@@ -41,11 +41,13 @@ Rectangle {
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         Text {
+                            textFormat: Text.PlainText
                             width: 140; elide: Text.ElideRight
                             text: account.signedIn ? (account.displayName || account.username) : "Guest"
                             font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri
                         }
                         Text {
+                            textFormat: Text.PlainText
                             width: 140; elide: Text.ElideRight
                             text: account.signedIn ? "@" + account.username : "Not signed in"
                             font.pixelSize: 10; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
@@ -63,7 +65,7 @@ Rectangle {
                     anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                     width: Math.max(18, cnt.implicitWidth + 10); height: 18
                     color: settings.accent
-                    Text { id: cnt; anchors.centerIn: parent; text: social.requestCount; font.pixelSize: 11; color: settings.onInk }
+                    Text { textFormat: Text.PlainText; id: cnt; anchors.centerIn: parent; text: social.requestCount; font.pixelSize: 11; color: settings.onInk }
                 }
             }
             NavItem { width: parent.width; sub: true; text: "Songs"; active: root.view === "songs"; onClicked: root.select("songs") }
@@ -71,6 +73,7 @@ Rectangle {
             NavItem { width: parent.width; sub: true; text: "Artists"; active: root.view === "artists"; onClicked: root.select("artists") }
             NavItem { width: parent.width; sub: true; text: "Playlists"; active: root.view === "playlists"; onClicked: root.select("playlists") }
             Text {
+                textFormat: Text.PlainText
                 text: "STUDY"
                 font.pixelSize: 11
                 font.letterSpacing: 1
@@ -90,7 +93,7 @@ Rectangle {
                     width: Math.max(18, todoText.implicitWidth + 10); height: 18
                     radius: settings.round ? 9 : 0
                     color: settings.accent
-                    Text { id: todoText; anchors.centerIn: parent; text: parent.todo; font.pixelSize: 11; color: settings.onInk }
+                    Text { textFormat: Text.PlainText; id: todoText; anchors.centerIn: parent; text: parent.todo; font.pixelSize: 11; color: settings.onInk }
                 }
             }
             NavItem { width: parent.width; text: "Pods"; active: root.view === "pods"; onClicked: root.select("pods") }
@@ -105,10 +108,11 @@ Rectangle {
                     width: Math.max(18, dueText.implicitWidth + 10); height: 18
                     radius: settings.round ? 9 : 0
                     color: settings.accent
-                    Text { id: dueText; anchors.centerIn: parent; text: parent.due; font.pixelSize: 11; color: settings.onInk }
+                    Text { textFormat: Text.PlainText; id: dueText; anchors.centerIn: parent; text: parent.due; font.pixelSize: 11; color: settings.onInk }
                 }
             }
             Text {
+                textFormat: Text.PlainText
                 text: "SOURCES"
                 font.pixelSize: 11
                 font.letterSpacing: 1
@@ -169,6 +173,7 @@ Rectangle {
             anchors { fill: parent; leftMargin: 16; rightMargin: 16; topMargin: 8; bottomMargin: 8 }
             color: settings.accent
             Text {
+                textFormat: Text.PlainText
                 anchors { left: parent.left; leftMargin: 12; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                 text: "Update available · v" + updater.latest
                 elide: Text.ElideRight

@@ -49,8 +49,8 @@ Item {
         ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
             spacing: 6
-            Text { Layout.alignment: Qt.AlignHCenter; Layout.maximumWidth: root.availW - 40; elide: Text.ElideRight; text: player.hasTrack ? player.title : "Nothing playing"; font.pixelSize: root.phone ? 22 : 26; font.weight: settings.round ? Font.Black : Font.DemiBold; color: root.pri }
-            Text { Layout.alignment: Qt.AlignHCenter; Layout.maximumWidth: root.availW - 40; elide: Text.ElideRight; text: player.artist; font.pixelSize: 15; color: settings.round ? settings.inkSoft : root.muted }
+            Text { textFormat: Text.PlainText; Layout.alignment: Qt.AlignHCenter; Layout.maximumWidth: root.availW - 40; elide: Text.ElideRight; text: player.hasTrack ? player.title : "Nothing playing"; font.pixelSize: root.phone ? 22 : 26; font.weight: settings.round ? Font.Black : Font.DemiBold; color: root.pri }
+            Text { textFormat: Text.PlainText; Layout.alignment: Qt.AlignHCenter; Layout.maximumWidth: root.availW - 40; elide: Text.ElideRight; text: player.artist; font.pixelSize: 15; color: settings.round ? settings.inkSoft : root.muted }
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: 6
@@ -61,6 +61,7 @@ Item {
                 color: settings.round ? settings.chipFill : root.boxBg
                 Rectangle { visible: !settings.round; width: 3; height: parent.height; color: settings.accent }
                 Text {
+                    textFormat: Text.PlainText
                     id: chip
                     anchors.centerIn: parent
                     text: (player.hires ? player.codec + " · " + player.quality + " · HI-RES" : player.codec + " · " + player.quality)
@@ -91,7 +92,7 @@ Item {
                 anchors.centerIn: parent
                 spacing: 10
                 Icon { anchors.verticalCenter: parent.verticalCenter; name: "lyrics"; size: 18; color: root.lyricsMode ? settings.onInk : root.pri }
-                Text { anchors.verticalCenter: parent.verticalCenter; text: "Lyrics"; font.pixelSize: 14; font.weight: settings.round ? Font.Bold : Font.Normal; color: root.lyricsMode ? settings.onInk : root.pri }
+                Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: "Lyrics"; font.pixelSize: 14; font.weight: settings.round ? Font.Bold : Font.Normal; color: root.lyricsMode ? settings.onInk : root.pri }
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.lyricsOpen = !root.lyricsOpen }
         }
@@ -101,7 +102,7 @@ Item {
             spacing: 10
             Icon { name: "volume"; size: 20; color: root.pri }
             Slider255 { Layout.preferredWidth: 180; maxValue: 100; value: settings.volume; onMoved: (v) => settings.volume = v }
-            Text { text: settings.volume + "%"; font.pixelSize: 12; color: root.muted }
+            Text { textFormat: Text.PlainText; text: settings.volume + "%"; font.pixelSize: 12; color: root.muted }
         }
     }
 
@@ -110,7 +111,7 @@ Item {
         visible: settings.lyrics && !root.phone
         width: 340
         anchors { right: parent.right; rightMargin: 48; top: parent.top; topMargin: 88; bottom: parent.bottom; bottomMargin: 72 }
-        Text { id: lyrLabel; text: "LYRICS"; font.pixelSize: 11; font.letterSpacing: 1; color: root.muted }
+        Text { textFormat: Text.PlainText; id: lyrLabel; text: "LYRICS"; font.pixelSize: 11; font.letterSpacing: 1; color: root.muted }
         LyricsView {
             anchors { top: lyrLabel.bottom; topMargin: 14; left: parent.left; right: parent.right; bottom: parent.bottom }
             fontSize: 16

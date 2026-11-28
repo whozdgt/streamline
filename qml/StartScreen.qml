@@ -31,6 +31,7 @@ Rectangle {
 
             Icon { name: "pod"; size: 44; color: settings.accent }
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: "Welcome to Streamline"
@@ -40,6 +41,7 @@ Rectangle {
                 color: settings.ink
             }
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: "Your music, flashcards, to-dos and Pods in one place."
@@ -58,8 +60,9 @@ Rectangle {
                     x: 18; y: 18
                     width: parent.width - 36
                     spacing: 16
-                    Text { text: "On-device AI for Pods"; font.pixelSize: 18; font.weight: Font.DemiBold; color: settings.ink }
+                    Text { textFormat: Text.PlainText; text: "On-device AI for Pods"; font.pixelSize: 18; font.weight: Font.DemiBold; color: settings.ink }
                     Text {
+                        textFormat: Text.PlainText
                         width: parent.width
                         wrapMode: Text.Wrap
                         lineHeight: 1.2
@@ -83,6 +86,7 @@ Rectangle {
                         onToggled: root.wantWriter = !root.wantWriter
                     }
                     Text {
+                        textFormat: Text.PlainText
                         width: parent.width
                         wrapMode: Text.Wrap
                         font.pixelSize: 12
@@ -115,6 +119,7 @@ Rectangle {
                 }
             }
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 wrapMode: Text.Wrap
                 font.pixelSize: 12

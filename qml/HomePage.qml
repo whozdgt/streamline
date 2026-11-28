@@ -39,6 +39,7 @@ Flickable {
             width: parent.width
             spacing: 2
             Text {
+                textFormat: Text.PlainText
                 height: 44
                 verticalAlignment: Text.AlignVCenter
                 text: "Home"
@@ -48,6 +49,7 @@ Flickable {
                 color: root.pri
             }
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 elide: Text.ElideRight
                 text: (root.hour < 12 ? "Good morning" : root.hour < 18 ? "Good afternoon" : "Good evening")
@@ -78,6 +80,7 @@ Flickable {
                         Accessible.checked: on
                         Accessible.onPressAction: library.source = modelData.id
                         Text {
+                            textFormat: Text.PlainText
                             id: pillText
                             anchors.centerIn: parent
                             text: srcPill.modelData.name
@@ -108,6 +111,7 @@ Flickable {
                 width: Math.max(0, parent.width - head.pic - head.spacing - (root.compact ? 0 : 190))
                 spacing: 4
                 Text {
+                    textFormat: Text.PlainText
                     text: root.hour < 12 ? "Good morning" : root.hour < 18 ? "Good afternoon" : "Good evening"
                     font.pixelSize: root.compact ? 13 : 14
                     color: root.muted
@@ -116,6 +120,7 @@ Flickable {
                     width: parent.width
                     spacing: 16
                     Text {
+                        textFormat: Text.PlainText
                         width: Math.min(implicitWidth, parent.width)
                         text: account.signedIn ? (account.displayName || account.username) : "Guest"
                         elide: Text.ElideRight
@@ -133,6 +138,7 @@ Flickable {
                     }
                 }
                 Text {
+                    textFormat: Text.PlainText
                     visible: account.signedIn
                     text: "@" + account.username
                     font.pixelSize: 12

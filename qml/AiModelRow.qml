@@ -22,20 +22,21 @@ Column {
             color: root.selected ? settings.ink : "transparent"
             border.width: 2
             border.color: settings.ink
-            Text { anchors.centerIn: parent; visible: root.selected; text: "✓"; font.pixelSize: 15; font.bold: true; color: settings.onInk }
+            Text { textFormat: Text.PlainText; anchors.centerIn: parent; visible: root.selected; text: "✓"; font.pixelSize: 15; font.bold: true; color: settings.onInk }
         }
         Column {
             id: nameCol
             anchors { left: tick.right; leftMargin: root.selectable ? 12 : 0; right: parent.right }
             spacing: 3
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: (root.info.name || "") + "  ·  " + (root.info.sizeLabel || "")
                 font.pixelSize: 15; font.weight: Font.DemiBold
                 color: settings.ink
             }
-            Text { width: parent.width; wrapMode: Text.Wrap; text: root.info.about || ""; font.pixelSize: 13; lineHeight: 1.15; color: settings.inkSoft }
+            Text { textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; text: root.info.about || ""; font.pixelSize: 13; lineHeight: 1.15; color: settings.inkSoft }
         }
         MouseArea { enabled: root.selectable; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggled() }
     }
@@ -54,11 +55,13 @@ Column {
         Row {
             spacing: 16
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.info.checking ? "Checking the download…" : (root.info.received || "0 MB") + " of " + (root.info.sizeLabel || "")
                 font.pixelSize: 12; color: settings.inkSoft
             }
             Text {
+                textFormat: Text.PlainText
                 visible: !root.info.checking
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Cancel"; font.pixelSize: 12; font.underline: true; color: settings.ink
@@ -67,6 +70,7 @@ Column {
         }
     }
     Text {
+        textFormat: Text.PlainText
         visible: !root.selectable && !!root.info.error
         width: parent.width
         wrapMode: Text.Wrap
@@ -83,11 +87,13 @@ Column {
             onClicked: ai.download(root.info.id)
         }
         Text {
+            textFormat: Text.PlainText
             visible: root.info.installed === true
             anchors.verticalCenter: parent.verticalCenter
             text: "✓ Downloaded"; font.pixelSize: 13; color: settings.accent
         }
         Text {
+            textFormat: Text.PlainText
             visible: root.info.installed === true
             anchors.verticalCenter: parent.verticalCenter
             text: "Remove"; font.pixelSize: 13; font.underline: true; color: settings.ink

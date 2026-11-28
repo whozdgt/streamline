@@ -24,6 +24,6 @@ Rectangle {
         opacity: ma.pressed ? 0.22 : (ma.containsMouse ? 0.10 : 0)
         Behavior on opacity { NumberAnimation { duration: 120 } }
     }
-    Text { id: lbl; anchors.centerIn: parent; text: root.label; font.pixelSize: 14; font.weight: settings.round ? Font.DemiBold : Font.Normal; color: root.primary ? settings.onInk : settings.ink }
+    Text { textFormat: Text.PlainText; id: lbl; anchors.centerIn: parent; text: root.label; font.pixelSize: 14; font.weight: settings.round ? Font.DemiBold : Font.Normal; color: root.primary ? settings.onInk : settings.ink }
     MouseArea { id: ma; anchors.fill: parent; enabled: root.enabled; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
 }

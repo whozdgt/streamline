@@ -36,11 +36,11 @@ Item {
                 Column {
                     anchors { left: parent.left; leftMargin: 14; right: dur.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                     spacing: 2
-                    Text { width: parent.width; text: row.title; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.Medium; color: root.pri }
-                    Text { width: parent.width; text: row.artist; elide: Text.ElideRight; font.pixelSize: 12; color: root.muted }
+                    Text { textFormat: Text.PlainText; width: parent.width; text: row.title; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.Medium; color: root.pri }
+                    Text { textFormat: Text.PlainText; width: parent.width; text: row.artist; elide: Text.ElideRight; font.pixelSize: 12; color: root.muted }
                 }
                 Icon { visible: row.remote; anchors { right: dur.left; rightMargin: 10; verticalCenter: parent.verticalCenter } name: "cloud"; size: 14; color: root.muted }
-                Text { id: dur; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: row.duration; font.pixelSize: 13; color: root.muted }
+                Text { textFormat: Text.PlainText; id: dur; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: row.duration; font.pixelSize: 13; color: root.muted }
                 MouseArea {
                     id: ma
                     anchors.fill: parent
@@ -56,6 +56,7 @@ Item {
             }
         }
         Text {
+            textFormat: Text.PlainText
             visible: list.count === 0
             width: parent.width
             wrapMode: Text.Wrap

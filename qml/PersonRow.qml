@@ -25,12 +25,14 @@ Rectangle {
     Column {
         anchors { left: av.right; leftMargin: 12; right: acts.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
         Text {
+            textFormat: Text.PlainText
             width: parent.width
             text: root.person.name || ""
             elide: Text.ElideRight
             font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri
         }
         Text {
+            textFormat: Text.PlainText
             width: parent.width
             visible: root.sub !== ""
             text: root.sub

@@ -79,6 +79,7 @@ Item {
     }
 
     component Link: Text {
+        textFormat: Text.PlainText
         id: link
         signal clicked()
         font.pixelSize: 13
@@ -100,7 +101,7 @@ Item {
         Accessible.name: label
         Accessible.checked: selected
         Accessible.onPressAction: pill.clicked()
-        Text { id: pillText; anchors.centerIn: parent; text: pill.label; font.pixelSize: 13; color: pill.selected ? settings.onInk : settings.ink }
+        Text { textFormat: Text.PlainText; id: pillText; anchors.centerIn: parent; text: pill.label; font.pixelSize: 13; color: pill.selected ? settings.onInk : settings.ink }
         MouseArea { id: pillMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pill.clicked() }
     }
     component TodoRow: Rectangle {
@@ -126,6 +127,7 @@ Item {
             anchors { left: parent.left; leftMargin: 18; right: flagMark.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
             spacing: 4
             Text {
+                textFormat: Text.PlainText
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: tr.modelData.title
@@ -134,6 +136,7 @@ Item {
                 color: tr.modelData.done ? settings.inkSoft : settings.ink
             }
             Text {
+                textFormat: Text.PlainText
                 readonly property var parts: {
                     const m = []
                     if (tr.modelData.due) m.push((tr.modelData.overdue ? "Overdue · " : "Due ") + tr.modelData.dueLabel)
@@ -169,7 +172,7 @@ Item {
             Accessible.name: (tr.modelData.done ? "Mark as not done: " : "Mark as done: ") + tr.modelData.title
             Accessible.onToggleAction: todos.toggle(tr.modelData.id)
             Accessible.onPressAction: todos.toggle(tr.modelData.id)
-            Text { anchors.centerIn: parent; visible: tr.modelData.done; text: "✓"; font.pixelSize: 14; font.bold: true; color: "#12131a" }
+            Text { textFormat: Text.PlainText; anchors.centerIn: parent; visible: tr.modelData.done; text: "✓"; font.pixelSize: 14; font.bold: true; color: "#12131a" }
             MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: todos.toggle(tr.modelData.id) }
         }
     }
@@ -195,6 +198,7 @@ Item {
                 spacing: 14
 
                 Text {
+                    textFormat: Text.PlainText
                     width: parent.width
                     wrapMode: Text.Wrap
                     font.pixelSize: 14
@@ -255,6 +259,7 @@ Item {
 
                 Repeater { model: root.openList; TodoRow {} }
                 Text {
+                    textFormat: Text.PlainText
                     visible: root.openList.length === 0
                     width: parent.width
                     wrapMode: Text.Wrap
@@ -291,6 +296,7 @@ Item {
                     spacing: 18
                     topPadding: 10
                     Text {
+                        textFormat: Text.PlainText
                         width: Math.min(implicitWidth, parent.width)
                         wrapMode: Text.Wrap
                         font.pixelSize: 12
@@ -336,6 +342,7 @@ Item {
                     Pill { label: "In a week"; selected: dueField.text === todos.dayFromToday(7); onClicked: dueField.text = todos.dayFromToday(7) }
                 }
                 Text {
+                    textFormat: Text.PlainText
                     visible: root.dueError || dueField.text.trim() !== ""
                     width: parent.width
                     wrapMode: Text.Wrap
@@ -363,7 +370,7 @@ Item {
                             Accessible.name: modelData.name
                             Accessible.checked: chosen
                             Accessible.onPressAction: root.editColor = modelData.key
-                            Text { anchors.centerIn: parent; visible: swatch.chosen; text: "✓"; font.pixelSize: 14; font.bold: true; color: "#12131a" }
+                            Text { textFormat: Text.PlainText; anchors.centerIn: parent; visible: swatch.chosen; text: "✓"; font.pixelSize: 14; font.bold: true; color: "#12131a" }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editColor = swatch.modelData.key }
                         }
                     }

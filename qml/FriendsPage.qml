@@ -23,6 +23,7 @@ Item {
         width: Math.min(480, root.width - 2 * root.gut)
         spacing: 14
         Text {
+            textFormat: Text.PlainText
             width: parent.width
             wrapMode: Text.Wrap
             font.pixelSize: 14
@@ -53,6 +54,7 @@ Item {
                     width: tabs.width / 3
                     height: 38
                     Text {
+                        textFormat: Text.PlainText
                         anchors.centerIn: parent
                         text: parent.modelData.t
                         font.pixelSize: 13
@@ -111,10 +113,11 @@ Item {
                         person: modelData
                         sub: "Last played · " + modelData.title + " · " + modelData.artist
                         onOpened: root.openUser(modelData.username)
-                        Text { text: modelData.when; font.pixelSize: 11; color: root.muted }
+                        Text { textFormat: Text.PlainText; text: modelData.when; font.pixelSize: 11; color: root.muted }
                     }
                 }
                 Text {
+                    textFormat: Text.PlainText
                     width: parent.width
                     visible: liveRep.count === 0 && earlierRep.count === 0
                     topPadding: 8
@@ -146,8 +149,8 @@ Item {
                             }
                             Column {
                                 anchors { left: sq.right; leftMargin: 12; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                                Text { width: parent.width; text: parent.parent.modelData.name; elide: Text.ElideRight; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.pri }
-                                Text { width: parent.width; text: parent.parent.modelData.ownerName + " · " + parent.parent.modelData.sub; elide: Text.ElideRight; font.pixelSize: 11; color: root.muted }
+                                Text { textFormat: Text.PlainText; width: parent.width; text: parent.parent.modelData.name; elide: Text.ElideRight; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.pri }
+                                Text { textFormat: Text.PlainText; width: parent.width; text: parent.parent.modelData.ownerName + " · " + parent.parent.modelData.sub; elide: Text.ElideRight; font.pixelSize: 11; color: root.muted }
                             }
                             MouseArea {
                                 id: pma
@@ -159,6 +162,7 @@ Item {
                         }
                     },
                     Text {
+                        textFormat: Text.PlainText
                         width: parent.width
                         visible: plRep.count === 0
                         topPadding: 8
@@ -207,6 +211,7 @@ Item {
                             }
                         }
                         Text {
+                            textFormat: Text.PlainText
                             width: parent.width
                             topPadding: 6
                             wrapMode: Text.Wrap
@@ -243,6 +248,7 @@ Item {
                     }
                 }
                 Text {
+                    textFormat: Text.PlainText
                     width: parent.width
                     topPadding: 8
                     wrapMode: Text.Wrap
@@ -290,7 +296,7 @@ Item {
             width: msg.implicitWidth + 28
             height: 34
             color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.92)
-            Text { id: msg; anchors.centerIn: parent; text: social.message; font.pixelSize: 12; color: settings.onInk }
+            Text { textFormat: Text.PlainText; id: msg; anchors.centerIn: parent; text: social.message; font.pixelSize: 12; color: settings.onInk }
         }
     }
 }
