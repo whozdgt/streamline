@@ -1,0 +1,692 @@
+==> Making package: streamline 0.0.0-1 (Sat Nov 28 23:40:33 2026)
+==> Checking runtime dependencies...
+==> Checking buildtime dependencies...
+==> Retrieving sources...
+==> Extracting sources...
+==> Starting pkgver()...
+==> Updated version: streamline 0.8.4.89-1
+==> Starting build()...
+-- The C compiler identification is GNU 16.2.1
+-- The CXX compiler identification is GNU 16.2.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/sbin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/sbin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Found OpenGL: /usr/lib/libOpenGL.so
+-- Found WrapOpenGL: TRUE
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Found PkgConfig: /usr/sbin/pkg-config (found version "3.0.11")
+-- Checking for module 'mpv'
+--   Found mpv, version 2.6.0
+-- Checking for module 'taglib'
+--   Found taglib, version 2.3.2
+CMake Warning (author) at /usr/lib/cmake/Qt6Core/Qt6CoreMacros.cmake:3670 (message):
+  Qt policy QTP0004 is not set: You need qmldir files for each extra
+  directory that contains .qml files for your module.  Check
+  https://doc.qt.io/qt-6/qt-cmake-policy-qtp0004.html for policy details.
+  Use the qt_policy command to set the policy and suppress this warning.
+
+Call Stack (most recent call first):
+  /usr/lib/cmake/Qt6Qml/Qt6QmlMacros.cmake:4162 (__qt_internal_setup_policy)
+  /usr/lib/cmake/Qt6Qml/Qt6QmlMacros.cmake:1039 (qt6_target_qml_sources)
+  /usr/lib/cmake/Qt6Qml/Qt6QmlMacros.cmake:1492 (qt6_add_qml_module)
+  CMakeLists.txt:86 (qt_add_qml_module)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+CMake Warning at /usr/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:339 (message):
+  This project is using headers of the CorePrivate module and will therefore
+  be tied to this specific Qt module build version.  Running this project
+  against other versions of the Qt modules may crash at any arbitrary point.
+  This is not a bug, but a result of using Qt internals.  You have been
+  warned!
+
+  You can disable this warning by setting QT_NO_PRIVATE_MODULE_WARNING to ON.
+Call Stack (most recent call first):
+  /usr/lib/cmake/Qt6CorePrivate/Qt6CorePrivateConfig.cmake:58 (_qt_internal_show_private_module_warning)
+  /usr/lib/cmake/Qt6/Qt6Config.cmake:225 (find_package)
+  CMakeLists.txt:110 (find_package)
+
+
+CMake Warning at /usr/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:339 (message):
+  This project is using headers of the GuiPrivate module and will therefore
+  be tied to this specific Qt module build version.  Running this project
+  against other versions of the Qt modules may crash at any arbitrary point.
+  This is not a bug, but a result of using Qt internals.  You have been
+  warned!
+
+  You can disable this warning by setting QT_NO_PRIVATE_MODULE_WARNING to ON.
+Call Stack (most recent call first):
+  /usr/lib/cmake/Qt6GuiPrivate/Qt6GuiPrivateConfig.cmake:58 (_qt_internal_show_private_module_warning)
+  /usr/lib/cmake/Qt6/Qt6Config.cmake:225 (find_package)
+  CMakeLists.txt:110 (find_package)
+
+
+-- llama.cpp version: 0.8.0-dev
+CMAKE_BUILD_TYPE=Release
+-- Found Git: /usr/sbin/git (found version "2.56.1")
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/sbin/cc
+-- Setting GGML_NATIVE_DEFAULT to OFF
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+-- CMAKE_SYSTEM_PROCESSOR: x86_64
+-- GGML_SYSTEM_ARCH: x86
+-- Including CPU backend
+-- x86 detected
+-- Adding CPU backend variant ggml-cpu: -msse4.2;-mf16c;-mfma;-mavx;-mavx2 GGML_SSE42;GGML_F16C;GGML_FMA;GGML_AVX;GGML_AVX2
+-- ggml version: 0.28.0
+-- ggml commit:  4b29d0262
+-- Configuring done (20.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: /__w/streamline/streamline/packaging/arch/src/build
+[1/664] Scanning /usr/include/c++/16/bits/std.compat.cc for CXX dependencies
+[2/664] Copying musicplayer qml resources into build dir
+[3/664] Copying musicplayer qml sources into build dir
+[4/664] Automatic MOC and UIC for target ggml-base
+[5/664] Populating .qmlls.build.ini file at /__w/streamline/streamline/packaging/arch/src/build/.qt/.qmlls.build.ini
+[6/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-base_autogen/mocs_compilation.cpp.o
+[7/664] Running qmlimportscanner for musicplayer
+[8/664] Scanning /usr/include/c++/16/bits/std.cc for CXX dependencies
+[9/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml.cpp.o
+[10/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-threading.cpp.o
+[11/664] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-alloc.c.o
+[12/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-opt.cpp.o
+[13/664] Generating CXX dyndep file '_deps/llama-build/src/CMakeFiles/@cmake_cxx_std@synth_0.dir/CXX.dd'
+[14/664] Generating qt.conf part for musicplayer
+[15/664] Generating qt.conf file
+[16/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-backend.cpp.o
+[17/664] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml.c.o
+[18/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-backend-meta.cpp.o
+[19/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.o
+[20/664] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.o
+[21/664] Linking CXX static library _deps/llama-build/ggml/src/libggml-base.a
+[22/664] Automatic MOC and UIC for target ggml-cpu
+[23/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu_autogen/mocs_compilation.cpp.o
+[24/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o
+[25/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o
+[26/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o
+[27/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
+[28/664] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
+[29/664] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o
+[30/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o
+[31/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled-kernel.cpp.o
+[32/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o
+[33/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o
+[34/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o
+[35/664] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/quants.c.o
+[36/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled.cpp.o
+[37/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o
+[38/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/repack.cpp.o
+[39/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o
+[40/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o
+[41/664] Linking CXX static library _deps/llama-build/ggml/src/libggml-cpu.a
+[42/664] Automatic MOC and UIC for target ggml
+[43/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml.dir/ggml_autogen/mocs_compilation.cpp.o
+[44/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml.dir/ggml-backend-dl.cpp.o
+[45/664] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml.dir/ggml-backend-reg.cpp.o
+[46/664] Linking CXX static library _deps/llama-build/ggml/src/libggml.a
+[47/664] Automatic MOC and UIC for target llama
+[48/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-build/src/llama_autogen/mocs_compilation.cpp for CXX dependencies
+[49/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-chat.cpp for CXX dependencies
+[50/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-adapter.cpp for CXX dependencies
+[51/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-cparams.cpp for CXX dependencies
+[52/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-arch.cpp for CXX dependencies
+[53/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama.cpp for CXX dependencies
+[54/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-grammar.cpp for CXX dependencies
+[55/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-context.cpp for CXX dependencies
+[56/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-batch.cpp for CXX dependencies
+[57/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-graph.cpp for CXX dependencies
+[58/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-hparams.cpp for CXX dependencies
+[59/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-io.cpp for CXX dependencies
+[60/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-kv-cache-iswa.cpp for CXX dependencies
+[61/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-impl.cpp for CXX dependencies
+[62/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-kv-cache-dsa-iswa.cpp for CXX dependencies
+[63/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-kv-cache.cpp for CXX dependencies
+[64/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-kv-cache-dsa.cpp for CXX dependencies
+[65/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-kv-cache-msa.cpp for CXX dependencies
+[66/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-moe-cache.cpp for CXX dependencies
+[67/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-kv-cache-dsv4.cpp for CXX dependencies
+[68/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-memory.cpp for CXX dependencies
+[69/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-memory-hybrid-iswa.cpp for CXX dependencies
+[70/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-memory-hybrid.cpp for CXX dependencies
+[71/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-memory-hybrid-idx.cpp for CXX dependencies
+[72/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-mmap.cpp for CXX dependencies
+[73/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-model-loader.cpp for CXX dependencies
+[74/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-memory-recurrent.cpp for CXX dependencies
+[75/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-model-saver.cpp for CXX dependencies
+[76/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/unicode-data.cpp for CXX dependencies
+[77/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/unicode.cpp for CXX dependencies
+[78/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-model.cpp for CXX dependencies
+[79/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-vocab.cpp for CXX dependencies
+[80/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-sampler.cpp for CXX dependencies
+[81/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/afmoe.cpp for CXX dependencies
+[82/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/llama-quant.cpp for CXX dependencies
+[83/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/arctic.cpp for CXX dependencies
+[84/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/apertus.cpp for CXX dependencies
+[85/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/bailingmoe.cpp for CXX dependencies
+[86/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/arcee.cpp for CXX dependencies
+[87/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/arwkv7.cpp for CXX dependencies
+[88/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/baichuan.cpp for CXX dependencies
+[89/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/bert.cpp for CXX dependencies
+[90/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/bloom.cpp for CXX dependencies
+[91/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/bitnet.cpp for CXX dependencies
+[92/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/bailingmoe3.cpp for CXX dependencies
+[93/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/bailingmoe2.cpp for CXX dependencies
+[94/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/beam.cpp for CXX dependencies
+[95/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/chameleon.cpp for CXX dependencies
+[96/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/clover-moe.cpp for CXX dependencies
+[97/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/chatglm.cpp for CXX dependencies
+[98/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/clip.cpp for CXX dependencies
+[99/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/clef.cpp for CXX dependencies
+[100/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/cogvlm.cpp for CXX dependencies
+[101/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/codeshell.cpp for CXX dependencies
+[102/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/command-r.cpp for CXX dependencies
+[103/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/cohere2.cpp for CXX dependencies
+[104/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/deepseek.cpp for CXX dependencies
+[105/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/dbrx.cpp for CXX dependencies
+[106/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/cohere2moe.cpp for CXX dependencies
+[107/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/deepseek2.cpp for CXX dependencies
+[108/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/deci.cpp for CXX dependencies
+[109/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/deepseek2ocr.cpp for CXX dependencies
+[110/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/deepseek32.cpp for CXX dependencies
+[111/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/deepseek41.cpp for CXX dependencies
+[112/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/delta-net-base.cpp for CXX dependencies
+[113/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/dots1.cpp for CXX dependencies
+[114/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/deepseek4.cpp for CXX dependencies
+[115/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/dflash.cpp for CXX dependencies
+[116/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/dots3note.cpp for CXX dependencies
+[117/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/dream.cpp for CXX dependencies
+[118/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/eagle3.cpp for CXX dependencies
+[119/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/ernie4-5-moe.cpp for CXX dependencies
+[120/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/eurobert.cpp for CXX dependencies
+[121/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/ernie4-5.cpp for CXX dependencies
+[122/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/exaone.cpp for CXX dependencies
+[123/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/exaone-moe.cpp for CXX dependencies
+[124/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/exaone4.cpp for CXX dependencies
+[125/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/falcon-h1.cpp for CXX dependencies
+[126/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/falcon.cpp for CXX dependencies
+[127/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/flint.cpp for CXX dependencies
+[128/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/gemma-embedding.cpp for CXX dependencies
+[129/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/gemma-embedding2.cpp for CXX dependencies
+[130/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/gemma2.cpp for CXX dependencies
+[131/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/gemma.cpp for CXX dependencies
+[132/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/gemma3.cpp for CXX dependencies
+[133/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/gemma4-assistant.cpp for CXX dependencies
+[134/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/gemma3n.cpp for CXX dependencies
+[135/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/gemma4.cpp for CXX dependencies
+[136/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/gpt2.cpp for CXX dependencies
+[137/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/glm4.cpp for CXX dependencies
+[138/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/glm-dsa.cpp for CXX dependencies
+[139/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/glm4-moe.cpp for CXX dependencies
+[140/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/glm5-next.cpp for CXX dependencies
+[141/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/gptneox.cpp for CXX dependencies
+[142/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/granite-hybrid.cpp for CXX dependencies
+[143/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/granite-swa.cpp for CXX dependencies
+[144/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/granite-moe.cpp for CXX dependencies
+[145/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/granite-switch.cpp for CXX dependencies
+[146/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/granite.cpp for CXX dependencies
+[147/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/grok.cpp for CXX dependencies
+[148/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/hunyuan-dense.cpp for CXX dependencies
+[149/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/hrm-text.cpp for CXX dependencies
+[150/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/grovemoe.cpp for CXX dependencies
+[151/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/hunyuan-moe.cpp for CXX dependencies
+[152/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/hunyuan-vl.cpp for CXX dependencies
+[153/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/hy-v4.cpp for CXX dependencies
+[154/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/internlm2.cpp for CXX dependencies
+[155/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/jais.cpp for CXX dependencies
+[156/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/hy-v3.cpp for CXX dependencies
+[157/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/jais2.cpp for CXX dependencies
+[158/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/jina-bert-v3.cpp for CXX dependencies
+[159/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/kimi-linear.cpp for CXX dependencies
+[160/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/kimi-k3.cpp for CXX dependencies
+[161/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/jamba.cpp for CXX dependencies
+[162/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/jina-bert-v2.cpp for CXX dependencies
+[163/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/k2-horizon.cpp for CXX dependencies
+[164/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/kolibri1.cpp for CXX dependencies
+[165/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/limite.cpp for CXX dependencies
+[166/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/lfm-base.cpp for CXX dependencies
+[167/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/lfm3.cpp for CXX dependencies
+[168/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/lfm2moe.cpp for CXX dependencies
+[169/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/laguna.cpp for CXX dependencies
+[170/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/lfm2.cpp for CXX dependencies
+[171/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/llama-embed.cpp for CXX dependencies
+[172/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/llada-moe.cpp for CXX dependencies
+[173/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/llama.cpp for CXX dependencies
+[174/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/maincoder.cpp for CXX dependencies
+[175/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/llama4.cpp for CXX dependencies
+[176/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/llada.cpp for CXX dependencies
+[177/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/maple.cpp for CXX dependencies
+[178/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/mamba.cpp for CXX dependencies
+[179/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/maion-coder.cpp for CXX dependencies
+[180/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/mellum.cpp for CXX dependencies
+[181/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/mamba2.cpp for CXX dependencies
+[182/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/mamba-base.cpp for CXX dependencies
+[183/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/metis16.cpp for CXX dependencies
+[184/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/mimo2.cpp for CXX dependencies
+[185/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/minimax-m2.cpp for CXX dependencies
+[186/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/minicpm.cpp for CXX dependencies
+[187/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/minimax-01.cpp for CXX dependencies
+[188/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/minicpm3.cpp for CXX dependencies
+[189/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/minimax-m3.cpp for CXX dependencies
+[190/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/mistral-large4.cpp for CXX dependencies
+[191/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/modern-bert.cpp for CXX dependencies
+[192/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/mistral4.cpp for CXX dependencies
+[193/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/mistral3.cpp for CXX dependencies
+[194/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/nanbeige.cpp for CXX dependencies
+[195/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/mpt.cpp for CXX dependencies
+[196/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/nemotron-h-moe.cpp for CXX dependencies
+[197/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/nemotron-h.cpp for CXX dependencies
+[198/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/muse-glimmer.cpp for CXX dependencies
+[199/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/muse-spark.cpp for CXX dependencies
+[200/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/nemotron.cpp for CXX dependencies
+[201/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/neo-bert.cpp for CXX dependencies
+[202/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/nomic-bert.cpp for CXX dependencies
+[203/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/nomic-bert-moe.cpp for CXX dependencies
+[204/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/olmoe.cpp for CXX dependencies
+[205/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/olmo2.cpp for CXX dependencies
+[206/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/olmo.cpp for CXX dependencies
+[207/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/openai-moe.cpp for CXX dependencies
+[208/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/openelm.cpp for CXX dependencies
+[209/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/paddleocr.cpp for CXX dependencies
+[210/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/phi2.cpp for CXX dependencies
+[211/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/pangu-embed.cpp for CXX dependencies
+[212/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/orion.cpp for CXX dependencies
+[213/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/phi3.cpp for CXX dependencies
+[214/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/phimoe.cpp for CXX dependencies
+[215/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/plamo.cpp for CXX dependencies
+[216/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/plamo2.cpp for CXX dependencies
+[217/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/plamo3.cpp for CXX dependencies
+[218/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/plm.cpp for CXX dependencies
+[219/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/qwen2.cpp for CXX dependencies
+[220/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/pockettts.cpp for CXX dependencies
+[221/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/qwen.cpp for CXX dependencies
+[222/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/qwen2moe.cpp for CXX dependencies
+[223/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/qwen2vl.cpp for CXX dependencies
+[224/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/qwen3moe.cpp for CXX dependencies
+[225/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/qwen3.cpp for CXX dependencies
+[226/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/qwen35.cpp for CXX dependencies
+[227/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/qwen3tts.cpp for CXX dependencies
+[228/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/qwen35moe.cpp for CXX dependencies
+[229/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/qwen3next.cpp for CXX dependencies
+[230/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/qwen4exp.cpp for CXX dependencies
+[231/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/rwkv6-base.cpp for CXX dependencies
+[232/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/qwen3vl.cpp for CXX dependencies
+[233/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/qwen3vlmoe.cpp for CXX dependencies
+[234/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/refact.cpp for CXX dependencies
+[235/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/rnd1.cpp for CXX dependencies
+[236/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/rwkv6.cpp for CXX dependencies
+[237/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/rwkv6qwen2.cpp for CXX dependencies
+[238/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/rwkv7-base.cpp for CXX dependencies
+[239/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/seed-oss.cpp for CXX dependencies
+[240/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/rwkv7.cpp for CXX dependencies
+[241/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/smallthinker.cpp for CXX dependencies
+[242/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/sensenova-u1.cpp for CXX dependencies
+[243/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/stablelm.cpp for CXX dependencies
+[244/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/spark2-5.cpp for CXX dependencies
+[245/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/smollm3.cpp for CXX dependencies
+[246/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/starcoder.cpp for CXX dependencies
+[247/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/starcoder2.cpp for CXX dependencies
+[248/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/step35.cpp for CXX dependencies
+[249/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/t5.cpp for CXX dependencies
+[250/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/t5encoder.cpp for CXX dependencies
+[251/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/talkie.cpp for CXX dependencies
+[252/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/xverse.cpp for CXX dependencies
+[253/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/vllm-decision2.cpp for CXX dependencies
+[254/664] Scanning /__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/models/wavtokenizer-dec.cpp for CXX dependencies
+[255/664] Generating CXX dyndep file _deps/llama-build/src/CMakeFiles/llama.dir/CXX.dd
+[256/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama_autogen/mocs_compilation.cpp.o
+[257/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-arch.cpp.o
+[258/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-cparams.cpp.o
+[259/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama.cpp.o
+[260/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-adapter.cpp.o
+[261/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-chat.cpp.o
+[262/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-hparams.cpp.o
+[263/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-io.cpp.o
+[264/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-batch.cpp.o
+[265/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-impl.cpp.o
+[266/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-dsa.cpp.o
+[267/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-iswa.cpp.o
+[268/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-context.cpp.o
+[269/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-msa.cpp.o
+[270/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-dsa-iswa.cpp.o
+[271/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-graph.cpp.o
+[272/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory.cpp.o
+[273/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-grammar.cpp.o
+[274/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory-hybrid.cpp.o
+[275/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-moe-cache.cpp.o
+[276/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory-hybrid-iswa.cpp.o
+[277/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache.cpp.o
+[278/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-mmap.cpp.o
+[279/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory-recurrent.cpp.o
+[280/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory-hybrid-idx.cpp.o
+[281/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-dsv4.cpp.o
+[282/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-model-saver.cpp.o
+[283/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/unicode-data.cpp.o
+[284/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-quant.cpp.o
+[285/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-model-loader.cpp.o
+[286/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-vocab.cpp.o
+[287/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/afmoe.cpp.o
+[288/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-sampler.cpp.o
+[289/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/apertus.cpp.o
+[290/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/arcee.cpp.o
+[291/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/arctic.cpp.o
+[292/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/baichuan.cpp.o
+[293/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/arwkv7.cpp.o
+[294/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bailingmoe.cpp.o
+[295/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bailingmoe2.cpp.o
+[296/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/beam.cpp.o
+[297/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/unicode.cpp.o
+[298/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bailingmoe3.cpp.o
+[299/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bert.cpp.o
+[300/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bitnet.cpp.o
+[301/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bloom.cpp.o
+[302/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-model.cpp.o
+[303/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/chameleon.cpp.o
+[304/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/chatglm.cpp.o
+[305/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/clip.cpp.o
+[306/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/clover-moe.cpp.o
+[307/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/codeshell.cpp.o
+[308/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/cogvlm.cpp.o
+[309/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/clef.cpp.o
+[310/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/cohere2.cpp.o
+[311/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/command-r.cpp.o
+[312/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/cohere2moe.cpp.o
+[313/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dbrx.cpp.o
+[314/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deci.cpp.o
+[315/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek.cpp.o
+[316/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek2.cpp.o
+[317/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek2ocr.cpp.o
+[318/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/delta-net-base.cpp.o
+[319/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek32.cpp.o
+[320/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek4.cpp.o
+[321/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dots1.cpp.o
+[322/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dream.cpp.o
+[323/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dots3note.cpp.o
+[324/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek41.cpp.o
+[325/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/ernie4-5-moe.cpp.o
+[326/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/eagle3.cpp.o
+[327/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dflash.cpp.o
+[328/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/ernie4-5.cpp.o
+[329/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/eurobert.cpp.o
+[330/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/exaone-moe.cpp.o
+[331/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/exaone.cpp.o
+[332/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/exaone4.cpp.o
+[333/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/falcon-h1.cpp.o
+[334/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/falcon.cpp.o
+[335/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/flint.cpp.o
+[336/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma-embedding.cpp.o
+[337/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma.cpp.o
+[338/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma-embedding2.cpp.o
+[339/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma2.cpp.o
+[340/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma3.cpp.o
+[341/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma3n.cpp.o
+[342/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma4-assistant.cpp.o
+[343/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/glm4-moe.cpp.o
+[344/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma4.cpp.o
+[345/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/glm4.cpp.o
+[346/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/glm-dsa.cpp.o
+[347/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gpt2.cpp.o
+[348/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gptneox.cpp.o
+[349/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite-hybrid.cpp.o
+[350/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/glm5-next.cpp.o
+[351/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite-moe.cpp.o
+[352/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite-swa.cpp.o
+[353/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite-switch.cpp.o
+[354/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/grok.cpp.o
+[355/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/grovemoe.cpp.o
+[356/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hunyuan-dense.cpp.o
+[357/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite.cpp.o
+[358/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hrm-text.cpp.o
+[359/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hunyuan-moe.cpp.o
+[360/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/internlm2.cpp.o
+[361/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hunyuan-vl.cpp.o
+[362/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hy-v3.cpp.o
+[363/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jais.cpp.o
+[364/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hy-v4.cpp.o
+[365/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jais2.cpp.o
+[366/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jina-bert-v2.cpp.o
+[367/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jamba.cpp.o
+[368/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jina-bert-v3.cpp.o
+[369/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/k2-horizon.cpp.o
+[370/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/kimi-k3.cpp.o
+[371/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/kolibri1.cpp.o
+[372/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/laguna.cpp.o
+[373/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/kimi-linear.cpp.o
+[374/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/lfm-base.cpp.o
+[375/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/lfm2moe.cpp.o
+[376/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/lfm2.cpp.o
+[377/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/limite.cpp.o
+[378/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llada-moe.cpp.o
+[379/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/lfm3.cpp.o
+[380/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llada.cpp.o
+[381/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llama-embed.cpp.o
+[382/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llama.cpp.o
+[383/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/maincoder.cpp.o
+[384/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/maion-coder.cpp.o
+[385/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llama4.cpp.o
+[386/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mamba-base.cpp.o
+[387/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mamba.cpp.o
+[388/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mamba2.cpp.o
+[389/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/maple.cpp.o
+[390/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mellum.cpp.o
+[391/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/metis16.cpp.o
+[392/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mimo2.cpp.o
+[393/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minicpm.cpp.o
+[394/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minicpm3.cpp.o
+[395/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minimax-01.cpp.o
+[396/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minimax-m2.cpp.o
+[397/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mistral3.cpp.o
+[398/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minimax-m3.cpp.o
+[399/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mistral4.cpp.o
+[400/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mistral-large4.cpp.o
+[401/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/modern-bert.cpp.o
+[402/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mpt.cpp.o
+[403/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/muse-glimmer.cpp.o
+[404/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/muse-spark.cpp.o
+[405/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nanbeige.cpp.o
+[406/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nemotron-h-moe.cpp.o
+[407/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nemotron-h.cpp.o
+[408/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nemotron.cpp.o
+[409/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/neo-bert.cpp.o
+[410/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nomic-bert.cpp.o
+[411/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nomic-bert-moe.cpp.o
+[412/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/olmo.cpp.o
+[413/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/olmo2.cpp.o
+[414/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/olmoe.cpp.o
+[415/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/openelm.cpp.o
+[416/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/openai-moe.cpp.o
+[417/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/paddleocr.cpp.o
+[418/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/orion.cpp.o
+[419/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/pangu-embed.cpp.o
+[420/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/phi2.cpp.o
+[421/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/phimoe.cpp.o
+[422/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/phi3.cpp.o
+[423/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/plamo.cpp.o
+[424/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/plamo2.cpp.o
+[425/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/plamo3.cpp.o
+[426/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/plm.cpp.o
+[427/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/pockettts.cpp.o
+[428/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen2.cpp.o
+[429/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen.cpp.o
+[430/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen2moe.cpp.o
+[431/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen2vl.cpp.o
+[432/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3.cpp.o
+[433/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3moe.cpp.o
+[434/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen35.cpp.o
+[435/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen35moe.cpp.o
+[436/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3tts.cpp.o
+[437/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3next.cpp.o
+[438/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3vl.cpp.o
+[439/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3vlmoe.cpp.o
+[440/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/refact.cpp.o
+[441/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rnd1.cpp.o
+[442/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv6-base.cpp.o
+[443/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv6.cpp.o
+[444/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv6qwen2.cpp.o
+[445/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen4exp.cpp.o
+[446/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv7-base.cpp.o
+[447/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv7.cpp.o
+[448/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/seed-oss.cpp.o
+[449/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/smallthinker.cpp.o
+[450/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/sensenova-u1.cpp.o
+[451/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/smollm3.cpp.o
+[452/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/spark2-5.cpp.o
+[453/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/stablelm.cpp.o
+[454/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/starcoder.cpp.o
+[455/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/starcoder2.cpp.o
+[456/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/step35.cpp.o
+[457/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/t5encoder.cpp.o
+[458/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/t5.cpp.o
+[459/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/talkie.cpp.o
+[460/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/vllm-decision2.cpp.o
+[461/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/wavtokenizer-dec.cpp.o
+[462/664] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/xverse.cpp.o
+[463/664] Linking CXX static library _deps/llama-build/src/libllama.a
+[464/664] Automatic MOC and UIC for target musicplayer
+[465/664] Running AUTOMOC file extraction for target musicplayer
+[466/664] Running rcc for resource qmake_Music
+[467/664] Running moc --collect-json for target musicplayer
+[468/664] Generating .rcc/qmlcache/musicplayer_qmlcache_loader.cpp
+[469/664] Automatic QML type registration for target musicplayer
+[470/664] Running rcc for resource speccatalog
+[471/664] Running rcc for resource musicplayer_raw_qml_0
+[472/664] Generating .rcc/qmlcache/musicplayer_qml_Icon_qml.cpp, .rcc/qmlcache/musicplayer_qml_Icon_qml.cpp.aotstats
+[473/664] Generating .rcc/qmlcache/musicplayer_qml_StartScreen_qml.cpp, .rcc/qmlcache/musicplayer_qml_StartScreen_qml.cpp.aotstats
+[474/664] Generating .rcc/qmlcache/musicplayer_qml_AiModelRow_qml.cpp, .rcc/qmlcache/musicplayer_qml_AiModelRow_qml.cpp.aotstats
+[475/664] Generating .rcc/qmlcache/musicplayer_qml_QualityChip_qml.cpp, .rcc/qmlcache/musicplayer_qml_QualityChip_qml.cpp.aotstats
+[476/664] Generating .rcc/qmlcache/musicplayer_qml_IconButton_qml.cpp, .rcc/qmlcache/musicplayer_qml_IconButton_qml.cpp.aotstats
+[477/664] Generating .rcc/qmlcache/musicplayer_qml_Progress_qml.cpp, .rcc/qmlcache/musicplayer_qml_Progress_qml.cpp.aotstats
+[478/664] Generating .rcc/qmlcache/musicplayer_qml_Cover_qml.cpp, .rcc/qmlcache/musicplayer_qml_Cover_qml.cpp.aotstats
+[479/664] Generating .rcc/qmlcache/musicplayer_qml_NavItem_qml.cpp, .rcc/qmlcache/musicplayer_qml_NavItem_qml.cpp.aotstats
+[480/664] Generating .rcc/qmlcache/musicplayer_qml_RoundImage_qml.cpp, .rcc/qmlcache/musicplayer_qml_RoundImage_qml.cpp.aotstats
+[481/664] Generating .rcc/qmlcache/musicplayer_qml_PodsPage_qml.cpp, .rcc/qmlcache/musicplayer_qml_PodsPage_qml.cpp.aotstats
+[482/664] Generating .rcc/qmlcache/musicplayer_qml_Sidebar_qml.cpp, .rcc/qmlcache/musicplayer_qml_Sidebar_qml.cpp.aotstats
+[483/664] Generating .rcc/qmlcache/musicplayer_qml_SongList_qml.cpp, .rcc/qmlcache/musicplayer_qml_SongList_qml.cpp.aotstats
+[484/664] Generating .rcc/qmlcache/musicplayer_qml_AlbumHeader_qml.cpp, .rcc/qmlcache/musicplayer_qml_AlbumHeader_qml.cpp.aotstats
+[485/664] Generating .rcc/qmlcache/musicplayer_qml_LibraryPage_qml.cpp, .rcc/qmlcache/musicplayer_qml_LibraryPage_qml.cpp.aotstats
+[486/664] Generating .rcc/qmlcache/musicplayer_qml_Dock_qml.cpp, .rcc/qmlcache/musicplayer_qml_Dock_qml.cpp.aotstats
+[487/664] Generating .rcc/qmlcache/musicplayer_qml_PlayerBar_qml.cpp, .rcc/qmlcache/musicplayer_qml_PlayerBar_qml.cpp.aotstats
+[488/664] Generating .rcc/qmlcache/musicplayer_qml_Groups_qml.cpp, .rcc/qmlcache/musicplayer_qml_Groups_qml.cpp.aotstats
+[489/664] Generating .rcc/qmlcache/musicplayer_qml_Carousel_qml.cpp, .rcc/qmlcache/musicplayer_qml_Carousel_qml.cpp.aotstats
+[490/664] Generating .rcc/qmlcache/musicplayer_qml_ToggleRow_qml.cpp, .rcc/qmlcache/musicplayer_qml_ToggleRow_qml.cpp.aotstats
+[491/664] Generating .rcc/qmlcache/musicplayer_qml_SectionLabel_qml.cpp, .rcc/qmlcache/musicplayer_qml_SectionLabel_qml.cpp.aotstats
+[492/664] Generating .rcc/qmlcache/musicplayer_qml_ExpandedPlayer_qml.cpp, .rcc/qmlcache/musicplayer_qml_ExpandedPlayer_qml.cpp.aotstats
+[493/664] Generating .rcc/qmlcache/musicplayer_qml_SettingsPanel_qml.cpp, .rcc/qmlcache/musicplayer_qml_SettingsPanel_qml.cpp.aotstats
+[494/664] Generating .rcc/qmlcache/musicplayer_qml_Slider255_qml.cpp, .rcc/qmlcache/musicplayer_qml_Slider255_qml.cpp.aotstats
+[495/664] Generating .rcc/qmlcache/musicplayer_qml_SettingItem_qml.cpp, .rcc/qmlcache/musicplayer_qml_SettingItem_qml.cpp.aotstats
+[496/664] Generating .rcc/qmlcache/musicplayer_qml_ColorEditor_qml.cpp, .rcc/qmlcache/musicplayer_qml_ColorEditor_qml.cpp.aotstats
+[497/664] Generating .rcc/qmlcache/musicplayer_qml_SetGroup_qml.cpp, .rcc/qmlcache/musicplayer_qml_SetGroup_qml.cpp.aotstats
+[498/664] Generating .rcc/qmlcache/musicplayer_qml_SetBlock_qml.cpp, .rcc/qmlcache/musicplayer_qml_SetBlock_qml.cpp.aotstats
+[499/664] Generating .rcc/qmlcache/musicplayer_qml_SetSlider_qml.cpp, .rcc/qmlcache/musicplayer_qml_SetSlider_qml.cpp.aotstats
+[500/664] Generating .rcc/qmlcache/musicplayer_qml_SetAccordion_qml.cpp, .rcc/qmlcache/musicplayer_qml_SetAccordion_qml.cpp.aotstats
+[501/664] Generating .rcc/qmlcache/musicplayer_qml_SliderRow_qml.cpp, .rcc/qmlcache/musicplayer_qml_SliderRow_qml.cpp.aotstats
+[502/664] Generating .rcc/qmlcache/musicplayer_qml_ValueRow_qml.cpp, .rcc/qmlcache/musicplayer_qml_ValueRow_qml.cpp.aotstats
+[503/664] Generating .rcc/qmlcache/musicplayer_qml_HexField_qml.cpp, .rcc/qmlcache/musicplayer_qml_HexField_qml.cpp.aotstats
+[504/664] Generating .rcc/qmlcache/musicplayer_qml_SetSearch_qml.cpp, .rcc/qmlcache/musicplayer_qml_SetSearch_qml.cpp.aotstats
+[505/664] Generating .rcc/qmlcache/musicplayer_qml_SetNavItem_qml.cpp, .rcc/qmlcache/musicplayer_qml_SetNavItem_qml.cpp.aotstats
+[506/664] Generating .rcc/qmlcache/musicplayer_qml_Swatch_qml.cpp, .rcc/qmlcache/musicplayer_qml_Swatch_qml.cpp.aotstats
+[507/664] Generating .rcc/qmlcache/musicplayer_qml_Main_qml.cpp, .rcc/qmlcache/musicplayer_qml_Main_qml.cpp.aotstats
+[508/664] Generating .rcc/qmlcache/musicplayer_qml_SetSound_qml.cpp, .rcc/qmlcache/musicplayer_qml_SetSound_qml.cpp.aotstats
+[509/664] Generating .rcc/qmlcache/musicplayer_qml_SetLibrary_qml.cpp, .rcc/qmlcache/musicplayer_qml_SetLibrary_qml.cpp.aotstats
+[510/664] Generating .rcc/qmlcache/musicplayer_qml_ThemeEditor_qml.cpp, .rcc/qmlcache/musicplayer_qml_ThemeEditor_qml.cpp.aotstats
+[511/664] Generating .rcc/qmlcache/musicplayer_qml_SetHome_qml.cpp, .rcc/qmlcache/musicplayer_qml_SetHome_qml.cpp.aotstats
+[512/664] Generating .rcc/qmlcache/musicplayer_qml_SetAI_qml.cpp, .rcc/qmlcache/musicplayer_qml_SetAI_qml.cpp.aotstats
+[513/664] Generating .rcc/qmlcache/musicplayer_qml_SetLook_qml.cpp, .rcc/qmlcache/musicplayer_qml_SetLook_qml.cpp.aotstats
+[514/664] Generating .rcc/qmlcache/musicplayer_qml_RecoveryCodePanel_qml.cpp, .rcc/qmlcache/musicplayer_qml_RecoveryCodePanel_qml.cpp.aotstats
+[515/664] Generating .rcc/qmlcache/musicplayer_qml_NamePrompt_qml.cpp, .rcc/qmlcache/musicplayer_qml_NamePrompt_qml.cpp.aotstats
+[516/664] Generating .rcc/qmlcache/musicplayer_qml_SetAbout_qml.cpp, .rcc/qmlcache/musicplayer_qml_SetAbout_qml.cpp.aotstats
+[517/664] Generating .rcc/qmlcache/musicplayer_qml_SearchBar_qml.cpp, .rcc/qmlcache/musicplayer_qml_SearchBar_qml.cpp.aotstats
+[518/664] Generating .rcc/qmlcache/musicplayer_qml_ArtistPhoto_qml.cpp, .rcc/qmlcache/musicplayer_qml_ArtistPhoto_qml.cpp.aotstats
+[519/664] Generating .rcc/qmlcache/musicplayer_qml_Btn_qml.cpp, .rcc/qmlcache/musicplayer_qml_Btn_qml.cpp.aotstats
+[520/664] Generating .rcc/qmlcache/musicplayer_qml_CoverTile_qml.cpp, .rcc/qmlcache/musicplayer_qml_CoverTile_qml.cpp.aotstats
+[521/664] Generating .rcc/qmlcache/musicplayer_qml_AuthPanel_qml.cpp, .rcc/qmlcache/musicplayer_qml_AuthPanel_qml.cpp.aotstats
+[522/664] Generating .rcc/qmlcache/musicplayer_qml_ProfilePage_qml.cpp, .rcc/qmlcache/musicplayer_qml_ProfilePage_qml.cpp.aotstats
+[523/664] Generating .rcc/qmlcache/musicplayer_qml_Avatar_qml.cpp, .rcc/qmlcache/musicplayer_qml_Avatar_qml.cpp.aotstats
+[524/664] Generating .rcc/qmlcache/musicplayer_qml_ImagePopup_qml.cpp, .rcc/qmlcache/musicplayer_qml_ImagePopup_qml.cpp.aotstats
+[525/664] Generating .rcc/qmlcache/musicplayer_qml_Field_qml.cpp, .rcc/qmlcache/musicplayer_qml_Field_qml.cpp.aotstats
+[526/664] Generating .rcc/qmlcache/musicplayer_qml_Chip_qml.cpp, .rcc/qmlcache/musicplayer_qml_Chip_qml.cpp.aotstats
+[527/664] Generating .rcc/qmlcache/musicplayer_qml_AddServerPanel_qml.cpp, .rcc/qmlcache/musicplayer_qml_AddServerPanel_qml.cpp.aotstats
+[528/664] Generating .rcc/qmlcache/musicplayer_qml_FollowButton_qml.cpp, .rcc/qmlcache/musicplayer_qml_FollowButton_qml.cpp.aotstats
+[529/664] Generating .rcc/qmlcache/musicplayer_qml_PersonRow_qml.cpp, .rcc/qmlcache/musicplayer_qml_PersonRow_qml.cpp.aotstats
+[530/664] Generating .rcc/qmlcache/musicplayer_qml_TwoColumns_qml.cpp, .rcc/qmlcache/musicplayer_qml_TwoColumns_qml.cpp.aotstats
+[531/664] Generating .rcc/qmlcache/musicplayer_qml_FolderPicker_qml.cpp, .rcc/qmlcache/musicplayer_qml_FolderPicker_qml.cpp.aotstats
+[532/664] Generating .rcc/qmlcache/musicplayer_qml_FriendsPage_qml.cpp, .rcc/qmlcache/musicplayer_qml_FriendsPage_qml.cpp.aotstats
+[533/664] Generating .rcc/qmlcache/musicplayer_qml_ProfilePreview_qml.cpp, .rcc/qmlcache/musicplayer_qml_ProfilePreview_qml.cpp.aotstats
+[534/664] Generating .rcc/qmlcache/musicplayer_qml_FriendPlaylist_qml.cpp, .rcc/qmlcache/musicplayer_qml_FriendPlaylist_qml.cpp.aotstats
+[535/664] Generating .rcc/qmlcache/musicplayer_qml_PublicProfile_qml.cpp, .rcc/qmlcache/musicplayer_qml_PublicProfile_qml.cpp.aotstats
+[536/664] Generating .rcc/qmlcache/musicplayer_qml_GalleryPicker_qml.cpp, .rcc/qmlcache/musicplayer_qml_GalleryPicker_qml.cpp.aotstats
+[537/664] Generating .rcc/qmlcache/musicplayer_qml_LyricsView_qml.cpp, .rcc/qmlcache/musicplayer_qml_LyricsView_qml.cpp.aotstats
+[538/664] Generating .rcc/qmlcache/musicplayer_qml_HomeLayout_qml.cpp, .rcc/qmlcache/musicplayer_qml_HomeLayout_qml.cpp.aotstats
+[539/664] Generating .rcc/qmlcache/musicplayer_qml_Welcome_qml.cpp, .rcc/qmlcache/musicplayer_qml_Welcome_qml.cpp.aotstats
+[540/664] Generating .rcc/qmlcache/musicplayer_qml_HomeHeading_qml.cpp, .rcc/qmlcache/musicplayer_qml_HomeHeading_qml.cpp.aotstats
+[541/664] Generating .rcc/qmlcache/musicplayer_qml_HomePerson_qml.cpp, .rcc/qmlcache/musicplayer_qml_HomePerson_qml.cpp.aotstats
+[542/664] Generating .rcc/qmlcache/musicplayer_qml_HomeFriends_qml.cpp, .rcc/qmlcache/musicplayer_qml_HomeFriends_qml.cpp.aotstats
+[543/664] Generating .rcc/qmlcache/musicplayer_qml_HomePage_qml.cpp, .rcc/qmlcache/musicplayer_qml_HomePage_qml.cpp.aotstats
+[544/664] Generating .rcc/qmlcache/musicplayer_qml_HomeRequests_qml.cpp, .rcc/qmlcache/musicplayer_qml_HomeRequests_qml.cpp.aotstats
+[545/664] Generating .rcc/qmlcache/musicplayer_qml_HomeStrip_qml.cpp, .rcc/qmlcache/musicplayer_qml_HomeStrip_qml.cpp.aotstats
+[546/664] Generating .rcc/qmlcache/musicplayer_qml_HomeTop_qml.cpp, .rcc/qmlcache/musicplayer_qml_HomeTop_qml.cpp.aotstats
+[547/664] Generating .rcc/qmlcache/musicplayer_qml_HomeSongs_qml.cpp, .rcc/qmlcache/musicplayer_qml_HomeSongs_qml.cpp.aotstats
+[548/664] Generating .rcc/qmlcache/musicplayer_qml_TextBox_qml.cpp, .rcc/qmlcache/musicplayer_qml_TextBox_qml.cpp.aotstats
+[549/664] Generating .rcc/qmlcache/musicplayer_qml_FlashcardsPage_qml.cpp, .rcc/qmlcache/musicplayer_qml_FlashcardsPage_qml.cpp.aotstats
+[550/664] Generating .rcc/qmlcache/musicplayer_qml_TodosPage_qml.cpp, .rcc/qmlcache/musicplayer_qml_TodosPage_qml.cpp.aotstats
+[551/664] Building CXX object CMakeFiles/musicplayer.dir/src/cover.cpp.o
+[552/664] Building CXX object CMakeFiles/musicplayer.dir/src/player.cpp.o
+[553/664] Building CXX object CMakeFiles/musicplayer.dir/src/lyrics.cpp.o
+[554/664] Building CXX object CMakeFiles/musicplayer.dir/src/main.cpp.o
+/__w/streamline/streamline/src/main.cpp: In function ‘int main(int, char**)’:
+/__w/streamline/streamline/src/main.cpp:100:46: warning: ‘QQmlPropertyMap::QQmlPropertyMap(QObject*)’ is deprecated: Use create() or the protected two-argument constructor instead. [-Wdeprecated-declarations]
+  100 |     auto *settings = new QQmlPropertyMap(&app);
+      |                                              ^
+In file included from /usr/include/qt6/QtQml/QQmlPropertyMap:1,
+                 from /__w/streamline/streamline/src/main.cpp:13:
+/usr/include/qt6/QtQml/qqmlpropertymap.h:28:14: note: declared here
+   28 |     explicit QQmlPropertyMap(QObject *parent = nullptr);
+      |              ^~~~~~~~~~~~~~~
+[555/664] Building CXX object CMakeFiles/musicplayer.dir/musicplayer_autogen/mocs_compilation.cpp.o
+[556/664] Building CXX object CMakeFiles/musicplayer.dir/src/artistimages.cpp.o
+[557/664] Building CXX object CMakeFiles/musicplayer.dir/src/updatesig.cpp.o
+[558/664] Building CXX object CMakeFiles/musicplayer.dir/src/updater.cpp.o
+[559/664] Building C object CMakeFiles/musicplayer.dir/src/third_party/monocypher/monocypher.c.o
+[560/664] Building CXX object CMakeFiles/musicplayer.dir/src/library.cpp.o
+[561/664] Building C object CMakeFiles/musicplayer.dir/src/third_party/monocypher/monocypher-ed25519.c.o
+[562/664] Building CXX object CMakeFiles/musicplayer.dir/src/playlists.cpp.o
+[563/664] Building CXX object CMakeFiles/musicplayer.dir/src/folders.cpp.o
+[564/664] Building CXX object CMakeFiles/musicplayer.dir/src/account.cpp.o
+[565/664] Building CXX object CMakeFiles/musicplayer.dir/src/servers.cpp.o
+[566/664] Building CXX object CMakeFiles/musicplayer.dir/src/social.cpp.o
+[567/664] Building CXX object CMakeFiles/musicplayer.dir/src/flashcards.cpp.o
+[568/664] Building CXX object CMakeFiles/musicplayer.dir/src/fonts.cpp.o
+FAILED: [code=1] CMakeFiles/musicplayer.dir/src/fonts.cpp.o 
+/usr/sbin/c++ -DAPP_VERSION=\"0.8.4\" -DGGML_USE_CPU -DHAVE_MPRIS -DHAVE_MPV -DPARAPLAY_BUILD=89 -DQT_CONCURRENT_LIB -DQT_CORE_LIB -DQT_DBUS_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_DEBUG -DQT_OPENGL_LIB -DQT_QMLINTEGRATION_LIB -DQT_QML_LIB -DQT_QUICK_LIB -DSTREAMLINE_PACKAGE -I/__w/streamline/streamline/packaging/arch/src/build/musicplayer_autogen/include -I/__w/streamline/streamline -I/__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/src/../include -I/__w/streamline/streamline/packaging/arch/src/build/_deps/llama-src/ggml/src/../include -isystem /usr/include/qt6/QtQml -isystem /usr/include/qt6 -isystem /usr/include/qt6/QtCore -isystem /usr/lib/qt6/mkspecs/linux-g++ -isystem /usr/include/qt6/QtQmlIntegration -isystem /usr/include/qt6/QtNetwork -isystem /usr/include/qt6/QtGui -isystem /usr/include/qt6/QtQuick -isystem /usr/include/qt6/QtOpenGL -isystem /usr/include/qt6/QtConcurrent -isystem /usr/include/qt6/QtCore/6.12.1 -isystem /usr/include/qt6/QtCore/6.12.1/QtCore -isystem /usr/include/qt6/QtGui/6.12.1 -isystem /usr/include/qt6/QtGui/6.12.1/QtGui -isystem /usr/include/taglib -isystem /usr/include/qt6/QtDBus -march=x86-64 -mtune=generic -O2 -pipe -fno-plt -fexceptions         -Wp,-D_FORTIFY_SOURCE=3 -Wformat -Werror=format-security         -fstack-clash-protection -fcf-protection         -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -Wp,-D_GLIBCXX_ASSERTIONS -O3 -DNDEBUG -std=gnu++20 -mno-direct-extern-access -MD -MT CMakeFiles/musicplayer.dir/src/fonts.cpp.o -MF CMakeFiles/musicplayer.dir/src/fonts.cpp.o.d -o CMakeFiles/musicplayer.dir/src/fonts.cpp.o -c /__w/streamline/streamline/src/fonts.cpp
+/__w/streamline/streamline/src/fonts.cpp: In member function ‘void Fonts::apply()’:
+/__w/streamline/streamline/src/fonts.cpp:77:53: error: no matching function for call to ‘QQmlPropertyMap::value(QString, int)’
+   77 |     const qreal scale = std::clamp(m_settings->value(QStringLiteral("fontScale"), 100).toInt(), 85, 130) / 100.0;
+      |                                    ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  • there is 1 candidate
+In file included from /usr/include/qt6/QtQml/QQmlPropertyMap:1,
+                 from /__w/streamline/streamline/src/fonts.cpp:9:
+    • candidate 1: ‘QVariant QQmlPropertyMap::value(const QString&) const’
+      /usr/include/qt6/QtQml/qqmlpropertymap.h:35:14:
+         35 |     QVariant value(const QString &key) const;
+            |              ^~~~~
+      • candidate expects 1 argument, 2 provided
+[569/664] Building CXX object CMakeFiles/musicplayer.dir/src/playstats.cpp.o
+[570/664] Building CXX object CMakeFiles/musicplayer.dir/src/podai.cpp.o
+[571/664] Building CXX object CMakeFiles/musicplayer.dir/src/todos.cpp.o
+[572/664] Building CXX object CMakeFiles/musicplayer.dir/src/podsort.cpp.o
+[573/664] Building CXX object CMakeFiles/musicplayer.dir/src/pods.cpp.o
+ninja: build stopped: subcommand failed.
+==> ERROR: A failure occurred in build().
+    Aborting...
