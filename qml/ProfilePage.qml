@@ -44,7 +44,7 @@ Flickable {
             visible: !account.signedIn
             Layout.fillWidth: true
             spacing: 14
-            Text { Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 14; color: root.pri; text: "You're using the app as a guest. Your playlists stay on this computer." }
+            Text { textFormat: Text.PlainText; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 14; color: root.pri; text: "You're using the app as a guest. Your playlists stay on this computer." }
             Btn { label: "Sign in or create an account"; onClicked: root.signInRequested() }
         }
 
@@ -87,6 +87,7 @@ Flickable {
                         playing: visible && Window.active
                     }
                     Text {
+                        textFormat: Text.PlainText
                         anchors.centerIn: parent
                         visible: !bannerBox.has
                         text: "No banner yet"
@@ -102,7 +103,7 @@ Flickable {
                             anchors.centerIn: parent
                             spacing: 8
                             Icon { anchors.verticalCenter: parent.verticalCenter; name: "camera"; size: 16; color: root.pri }
-                            Text { anchors.verticalCenter: parent.verticalCenter; text: "Change banner"; font.pixelSize: 12; color: root.pri }
+                            Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: "Change banner"; font.pixelSize: 12; color: root.pri }
                         }
                     }
                 }
@@ -125,11 +126,12 @@ Flickable {
                     anchors.verticalCenter: avatarBox.verticalCenter
                     spacing: 2
                     Text {
+                        textFormat: Text.PlainText
                         width: Math.min(implicitWidth, head.width - 120); elide: Text.ElideRight
                         text: account.displayName || account.username
                         font.pixelSize: 22; font.weight: Font.DemiBold; color: root.pri
                     }
-                    Text { text: "@" + account.username; font.pixelSize: 13; color: root.muted }
+                    Text { textFormat: Text.PlainText; text: "@" + account.username; font.pixelSize: 13; color: root.muted }
                 }
             }
 
@@ -156,7 +158,7 @@ Flickable {
                         width: 130; height: 36
                         color: sel ? root.pri : "transparent"
                         border.width: 1; border.color: sel ? root.pri : Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.3)
-                        Text { anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 13; color: parent.sel ? settings.onInk : root.pri }
+                        Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 13; color: parent.sel ? settings.onInk : root.pri }
                         MouseArea {
                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                             onClicked: { root.vis = parent.modelData.k; if (root.vis === "public") root.disc = true }
@@ -165,6 +167,7 @@ Flickable {
                 }
             }
             Text {
+                textFormat: Text.PlainText
                 Layout.topMargin: 6; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 11; lineHeight: 1.3; color: root.muted
                 text: root.vis === "public"
                     ? "Anyone can open your profile and follow you."
@@ -186,6 +189,7 @@ Flickable {
                 Btn { primary: false; label: "Sign out"; onClicked: account.signOut() }
             }
             Text {
+                textFormat: Text.PlainText
                 Layout.topMargin: 10; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; color: root.muted
                 text: account.message + (account.lastSync !== "" ? "   Last synced " + account.lastSync : "")
             }

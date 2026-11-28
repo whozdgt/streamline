@@ -31,8 +31,19 @@ jobs:
           [ -s notes.md ] || echo "See CHANGES.md for what changed." > notes.md
           cat notes.md
 
+      # The source the in-app updater builds (update.sh), with its signature: update.sh builds it only if the
+      # signature checks out with the public key it carries.
+      - name: Source tarball and its signature
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}      # see .github/scripts/sign-update.sh
+        run: |
+          src="streamline-${GITHUB_REF_NAME}-source.tar.gz"
+          git archive --format=tar.gz --prefix=streamline/ -o "$src" HEAD
+          bash .github/scripts/sign-update.sh "$src"
+          echo "SRC=$src" >> "$GITHUB_ENV"
+
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --title "Streamline ${GITHUB_REF_NAME}" --notes-file notes.md --verify-tag
+          gh release create "$GITHUB_REF_NAME" "$SRC" "$SRC.sig" --title "Streamline ${GITHUB_REF_NAME}" --notes-file notes.md --verify-tag

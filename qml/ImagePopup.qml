@@ -62,6 +62,7 @@ Item {
             spacing: 14
 
             Text {
+                textFormat: Text.PlainText
                 text: root.isBanner ? "Change banner" : "Change profile picture"
                 font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri
             }
@@ -96,6 +97,7 @@ Item {
                     playing: visible
                 }
                 Text {
+                    textFormat: Text.PlainText
                     anchors.centerIn: parent
                     visible: root.isBanner && root.shown === ""
                     text: "No banner yet"
@@ -104,6 +106,7 @@ Item {
             }
 
             Text {
+                textFormat: Text.PlainText
                 width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 11; color: root.muted
                 readonly property string how: settings.mobile ? "Tap “Choose picture” to pick one from your phone."
                                                                           : "Drop a picture onto this window, or paste its file path below and press Enter."
@@ -132,6 +135,7 @@ Item {
                     Keys.onEscapePressed: root.visible = false
                 }
                 Text {
+                    textFormat: Text.PlainText
                     anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
                     visible: pathIn.text === ""
                     text: "/home/you/Pictures/me.png"
@@ -140,6 +144,7 @@ Item {
             }
 
             Text {
+                textFormat: Text.PlainText
                 width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 12
                 visible: text !== ""
                 color: account.uploading ? root.muted : Qt.rgba(0.7, 0.15, 0.15, 1)
@@ -159,6 +164,7 @@ Item {
             }
 
             Text {
+                textFormat: Text.PlainText
                 width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 10; color: root.muted
                 text: "Only use pictures you are allowed to share. Other people can see them, depending on your privacy settings."
             }

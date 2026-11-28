@@ -31,8 +31,8 @@ Rectangle {
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - av.width - parent.spacing
-                Text { width: parent.width; text: root.person.name || ""; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri }
-                Text { width: parent.width; text: "@" + (root.person.username || ""); elide: Text.ElideRight; font.pixelSize: 11; color: root.muted }
+                Text { textFormat: Text.PlainText; width: parent.width; text: root.person.name || ""; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri }
+                Text { textFormat: Text.PlainText; width: parent.width; text: "@" + (root.person.username || ""); elide: Text.ElideRight; font.pixelSize: 11; color: root.muted }
             }
         }
         Item {      // what they are playing
@@ -46,6 +46,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
                 Text {
+                    textFormat: Text.PlainText
                     width: parent.width
                     elide: Text.ElideRight
                     font.pixelSize: 10
@@ -54,12 +55,14 @@ Rectangle {
                     text: root.live ? "NOW PLAYING" : root.recent ? "LAST PLAYED · " + String(root.person.when).toUpperCase() : "NOT LISTENING"
                 }
                 Text {
+                    textFormat: Text.PlainText
                     visible: root.live || root.recent
                     width: parent.width; elide: Text.ElideRight
                     font.pixelSize: 13; font.weight: root.live ? Font.DemiBold : Font.Normal; color: root.pri
                     text: root.person.title || ""
                 }
                 Text {
+                    textFormat: Text.PlainText
                     visible: root.live || root.recent
                     width: parent.width; elide: Text.ElideRight
                     font.pixelSize: 12; color: root.muted

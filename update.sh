@@ -15,6 +15,13 @@
 REPO="${MUSICPLAYER_REPO:-whozdgt/streamline}"
 PREFIX="${MUSICPLAYER_PREFIX:-$HOME/.local}"
 
+# The key that signs every release's source (the same key as src/update_config.h and
+# packaging/update-signing-key.pub.pem). A download is built only if its signature checks out with this key,
+# so a changed release or a hijacked download can't get code built and run on your computer.
+UPDATE_PUBLIC_KEY='-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEA/dQVWVO/DmTmxnPhGUndlZJrujiH/CIx3AruOwaLs4c=
+-----END PUBLIC KEY-----'
+
 WORK=""; LOG=""
 step() { echo "STEP: $*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -41,7 +48,7 @@ main() {
     for c in cmake pkg-config install; do command -v "$c" >/dev/null 2>&1 || missing+=("$c"); done
     command -v g++ >/dev/null 2>&1 || command -v c++ >/dev/null 2>&1 || missing+=("a C++ compiler")
     if [ "$here" = 0 ]; then
-        for c in curl tar; do command -v "$c" >/dev/null 2>&1 || missing+=("$c"); done
+        for c in curl tar openssl; do command -v "$c" >/dev/null 2>&1 || missing+=("$c"); done
     fi
     if [ ${#missing[@]} -gt 0 ]; then
         die "Missing: ${missing[*]}. On CachyOS/Arch: sudo pacman -S --needed base-devel cmake qt6-base qt6-declarative qt6-wayland mpv taglib curl"
@@ -68,8 +75,15 @@ main() {
         mkdir -p "$cache"
         WORK="$(mktemp -d "$cache/work.XXXXXX")"
         step "Downloading $tag"
-        curl -fsSL --max-time 300 -o "$WORK/src.tar.gz" "https://github.com/$REPO/archive/refs/tags/$tag.tar.gz" \
-            || die "Couldn't download $tag from GitHub."
+        local asset="https://github.com/$REPO/releases/download/$tag/streamline-$tag-source.tar.gz"
+        curl -fsSL --max-time 300 -o "$WORK/src.tar.gz" "$asset" \
+            || die "Couldn't download $tag's source from GitHub (releases from before signed updates can't be installed this way)."
+        curl -fsSL --max-time 60 -o "$WORK/src.tar.gz.sig" "$asset.sig" \
+            || die "$tag's source has no signature, so it won't be built."
+        step "Checking $tag is genuine"
+        printf '%s\n' "$UPDATE_PUBLIC_KEY" > "$WORK/key.pem"
+        openssl pkeyutl -verify -rawin -pubin -inkey "$WORK/key.pem" -in "$WORK/src.tar.gz" -sigfile "$WORK/src.tar.gz.sig" >/dev/null 2>&1 \
+            || die "$tag's source isn't signed with Streamline's key, so it won't be built."
         mkdir -p "$WORK/src"
         tar xzf "$WORK/src.tar.gz" --strip-components=1 -m -C "$WORK/src"
         src="$WORK/src"

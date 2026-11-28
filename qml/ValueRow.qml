@@ -13,7 +13,7 @@ SettingItem {
     RowLayout {
         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
         spacing: 12
-        Text { Layout.fillWidth: true; text: root.label; elide: Text.ElideRight; font.pixelSize: 14; color: root.pri }
-        Text { text: root.value; font.pixelSize: 13; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72) }
+        Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: root.label; elide: Text.ElideRight; font.pixelSize: 14; color: root.pri }
+        Text { textFormat: Text.PlainText; text: root.value; font.pixelSize: 13; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72) }
     }
 }

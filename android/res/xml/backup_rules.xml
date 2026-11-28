@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: what goes into a backup. Everything does except sign-in tokens, so a backup (or a copy taken
+     with adb) can't be used to sign in as you; after restoring on a new phone you sign in again.
+     files/settings is where Qt keeps the settings file (it holds the account's refresh token);
+     files/servers.json holds the media servers' tokens. -->
+<full-backup-content>
+    <exclude domain="file" path="settings/" />
+    <exclude domain="file" path="servers.json" />
+</full-backup-content>

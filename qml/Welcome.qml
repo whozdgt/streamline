@@ -70,6 +70,7 @@ Item {
             anchors.centerIn: parent
             spacing: 6
             Text {
+                textFormat: Text.PlainText
                 id: hello
                 width: card.width - 72
                 horizontalAlignment: Text.AlignHCenter
@@ -80,6 +81,7 @@ Item {
                 color: settings.ink
             }
             Text {
+                textFormat: Text.PlainText
                 id: sub
                 width: hello.width
                 horizontalAlignment: Text.AlignHCenter

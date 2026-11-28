@@ -148,6 +148,7 @@ QNetworkReply *ServerClient::send(const QNetworkRequest &request, const QByteArr
             r->sslConfiguration().peerCertificate().digest(QCryptographicHash::Sha256).toHex(':'));
         if (fp.isEmpty()) return;
         if (m_info.pin.isEmpty()) {
+            if (!m_mayPin) { m_notPinned = true; return; }
             m_info.pin = fp;
             emit pinned(fp);
             r->ignoreSslErrors();
@@ -181,6 +182,8 @@ QString ServerClient::errorText(QNetworkReply *r) const
 {
     if (m_certChanged)
         return QStringLiteral("The server's certificate changed since you trusted it. Remove the server and add it again if that is expected.");
+    if (m_notPinned)
+        return QStringLiteral("The server's certificate isn't trusted, and it wasn't the one in use when you added the server. Remove the server and add it again if you expect this.");
     switch (r->error()) {
     case QNetworkReply::ConnectionRefusedError: return QStringLiteral("The server refused the connection. Check the address and port.");
     case QNetworkReply::HostNotFoundError: return QStringLiteral("Can't find that address.");
@@ -672,9 +675,11 @@ void ServerManager::connectServer(const QString &kind, const QString &name, cons
         si.secret = md5hex(password + si.salt);
     }
     ServerClient *c = makeClient(si);
+    c->setMayPin(true);
     m_testing = true;
     touch();
     c->login(password, [this, c, addIt](bool ok, const QString &detail) {
+        c->setMayPin(false);
         m_testing = false;
         if (!ok) { c->deleteLater(); touch(); emit connectResult(false, detail, false); return; }
         if (!addIt) {

@@ -13,6 +13,7 @@ Rectangle {
 
     Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 18; color: root.pri }
     Text {
+        textFormat: Text.PlainText
         visible: input.text.length === 0
         anchors { left: parent.left; leftMargin: 38; verticalCenter: parent.verticalCenter }
         text: "Search settings"

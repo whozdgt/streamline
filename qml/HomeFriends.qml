@@ -69,6 +69,7 @@ Item {
             }
         }
         Text {
+            textFormat: Text.PlainText
             visible: root.people.length === 0
             width: parent.width
             wrapMode: Text.Wrap

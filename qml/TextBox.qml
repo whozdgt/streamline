@@ -19,6 +19,7 @@ Rectangle {
     border.color: edit.activeFocus ? Qt.rgba(pri.r, pri.g, pri.b, 0.6) : Qt.rgba(0, 0, 0, 0.2)
 
     Text {
+        textFormat: Text.PlainText
         visible: edit.text.length === 0
         x: 14; y: 12
         width: parent.width - 28

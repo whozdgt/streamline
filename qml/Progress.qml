@@ -14,7 +14,7 @@ RowLayout {
         return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2)
     }
 
-    Text { text: root.fmt(root.frac * player.duration); font.pixelSize: 12; color: root.muted }
+    Text { textFormat: Text.PlainText; text: root.fmt(root.frac * player.duration); font.pixelSize: 12; color: root.muted }
     Item {
         Layout.fillWidth: true
         Layout.preferredHeight: 20
@@ -35,5 +35,5 @@ RowLayout {
             }
         }
     }
-    Text { text: root.fmt(player.duration); font.pixelSize: 12; color: root.muted }
+    Text { textFormat: Text.PlainText; text: root.fmt(player.duration); font.pixelSize: 12; color: root.muted }
 }

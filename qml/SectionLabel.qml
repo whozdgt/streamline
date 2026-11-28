@@ -1,6 +1,7 @@
 import QtQuick
 
 Text {
+    textFormat: Text.PlainText
     font.pixelSize: 11
     font.letterSpacing: 1
     color: Qt.rgba(settings.ink.r, settings.ink.g, settings.ink.b, 0.72)

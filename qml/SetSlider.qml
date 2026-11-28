@@ -55,6 +55,7 @@ Item {
         radius: settings.round ? 12 : 0
         color: root.pri
         Text {
+            textFormat: Text.PlainText
             id: bubbleText
             anchors.centerIn: parent
             text: root.valueText !== "" ? root.valueText : String(root.value)

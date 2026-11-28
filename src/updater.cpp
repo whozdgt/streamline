@@ -17,6 +17,7 @@
 #include <QProcess>
 #include <QProcessEnvironment>
 #endif
+#include <QRegularExpression>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTimer>
@@ -24,6 +25,7 @@
 #include <QVersionNumber>
 
 #include "update_config.h"
+#include "updatesig.h"
 #if defined(Q_OS_ANDROID) && !defined(PARAPLAY_STORE)
 #include "android.h"
 #endif
@@ -206,7 +208,9 @@ void UpdateChecker::openReleasePage() const
 
 // ---- Android and Windows: download the newest build and hand it to the system's installer ----
 // Every build CI publishes goes to a rolling pre-release ("android-latest", "windows-latest") together with a
-// latest.json naming its build number and the file's SHA-256.
+// latest.json naming its build number and the file's SHA-256, and latest.json.sig: CI's Ed25519 signature of
+// latest.json with the update key (update_config.h). An update is offered only when that signature is valid, and
+// installed only when the download's SHA-256 is the one the signed latest.json names.
 
 namespace {
 const char *kLatestBase = "https://github.com/%1/releases/download/%2/%3";
@@ -253,31 +257,58 @@ void UpdateChecker::checkPublished(bool manual)
     QNetworkReply *r = m_net.get(rq);
     connect(r, &QNetworkReply::finished, this, [this, r, manual]() {
         r->deleteLater();
-        m_checking = false;
         const int code = r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (r->error() != QNetworkReply::NoError) {
+            m_checking = false;
             if (code == 404) setStatus(manual ? QStringLiteral("No update has been published yet.") : QString());
             else setStatus(manual ? QStringLiteral("Couldn't reach GitHub. Check your connection and try again.") : QString());
             return;
         }
-        QSettings().setValue(QStringLiteral("lastUpdateCheck"), QDateTime::currentMSecsSinceEpoch());
-        const QJsonObject o = QJsonDocument::fromJson(r->readAll()).object();
-        const int build = o.value("build").toInt();
-        if (build <= 0) { setStatus(manual ? QStringLiteral("Couldn't read the newest version.") : QString()); return; }
-        m_latestBuild = build;
-        m_latest = QStringLiteral("%1 (build %2)").arg(o.value("version").toString(QStringLiteral(APP_VERSION))).arg(build);
-        m_sha = o.value("sha256").toString();
-        m_notes = o.value("notes").toString().left(1500);
-        m_available = build > PARAPLAY_BUILD;
-        setStatus(m_available ? QStringLiteral("An update is available: %1.").arg(m_latest)
-                              : QStringLiteral("You're up to date (%1).").arg(current()));
+        const QByteArray json = r->readAll();
+        // then its signature: nothing in latest.json is believed until that checks out
+        QNetworkRequest srq = latestRequest(QStringLiteral("latest.json.sig"));
+        srq.setTransferTimeout(15000);
+        QNetworkReply *sr = m_net.get(srq);
+        connect(sr, &QNetworkReply::finished, this, [this, sr, json, manual]() {
+            sr->deleteLater();
+            m_checking = false;
+            if (sr->error() != QNetworkReply::NoError &&
+                sr->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 404) {
+                setStatus(manual ? QStringLiteral("Couldn't reach GitHub. Check your connection and try again.") : QString());
+                return;
+            }
+            QSettings().setValue(QStringLiteral("lastUpdateCheck"), QDateTime::currentMSecsSinceEpoch());
+            m_available = false;
+            // Missing or wrong: either the newest build is still being published (the two files are replaced one
+            // after the other), or someone other than this app's own build put it there. Either way, nothing is offered.
+            if (sr->error() != QNetworkReply::NoError || !updateSignatureValid(json, sr->readAll())) {
+                setStatus(manual ? QStringLiteral("The newest build couldn't be checked as genuine, so it isn't offered. Try again in a few minutes.")
+                                 : QString());
+                return;
+            }
+            const QJsonObject o = QJsonDocument::fromJson(json).object();
+            const int build = o.value("build").toInt();
+            static const QRegularExpression hex64(QStringLiteral("^[0-9a-fA-F]{64}$"));
+            const QString sha = o.value("sha256").toString();
+            if (build <= 0 || !hex64.match(sha).hasMatch()) {
+                setStatus(manual ? QStringLiteral("Couldn't read the newest version.") : QString());
+                return;
+            }
+            m_latestBuild = build;
+            m_latest = QStringLiteral("%1 (build %2)").arg(o.value("version").toString(QStringLiteral(APP_VERSION))).arg(build);
+            m_sha = sha;
+            m_notes = o.value("notes").toString().left(1500);
+            m_available = build > PARAPLAY_BUILD;
+            setStatus(m_available ? QStringLiteral("An update is available: %1.").arg(m_latest)
+                                  : QStringLiteral("You're up to date (%1).").arg(current()));
+        });
     });
 }
 
 void UpdateChecker::installPublished()
 {
 #if (defined(Q_OS_ANDROID) && !defined(PARAPLAY_STORE)) || defined(Q_OS_WIN) || defined(STREAMLINE_PACKAGE)
-    if (!m_available || m_installing) return;
+    if (!m_available || m_installing || m_sha.isEmpty()) return;      // m_sha: from the signed latest.json
 #ifdef Q_OS_ANDROID
     if (!android::canInstallApks()) {
         // Android asks once, per app, before an app may install other apps (including itself).
@@ -291,7 +322,7 @@ void UpdateChecker::installPublished()
     m_apkPath = dir + QLatin1Char('/') + QLatin1String(kPackage);
     m_progress = 0;
     // A finished download from an earlier try (installer cancelled) can be reused.
-    if (!m_sha.isEmpty() && QFileInfo::exists(m_apkPath) && fileSha256(m_apkPath).compare(m_sha, Qt::CaseInsensitive) == 0) {
+    if (QFileInfo::exists(m_apkPath) && fileSha256(m_apkPath).compare(m_sha, Qt::CaseInsensitive) == 0) {
         launchInstaller();
         return;
     }
@@ -325,8 +356,7 @@ void UpdateChecker::installPublished()
             setStatus(QStringLiteral("The download didn't finish. Check your connection and try again."));
             return;
         }
-        if (QFileInfo(m_apkPath).size() < kMinSize ||
-            (!m_sha.isEmpty() && fileSha256(m_apkPath).compare(m_sha, Qt::CaseInsensitive) != 0)) {
+        if (QFileInfo(m_apkPath).size() < kMinSize || fileSha256(m_apkPath).compare(m_sha, Qt::CaseInsensitive) != 0) {
             QFile::remove(m_apkPath);
             setStatus(QStringLiteral("The downloaded update looks damaged. Try again in a minute."));
             return;
@@ -380,10 +410,25 @@ void UpdateChecker::launchInstaller()
         if (st == QProcess::NormalExit && code == 0) {
             m_installed = true;
             setStatus(QStringLiteral("Updated to %1. Restart to use it.").arg(m_latest));
+        } else if (st == QProcess::NormalExit && code == 3) {
+            // the file changed between downloading and installing: don't suggest installing that file by hand
+            QFile::remove(m_apkPath);
+            setStatus(QStringLiteral("The downloaded update changed before it could be installed, so it wasn't installed. Press Update now to download it again."));
         } else {
             byHand();
         }
     });
-    p->start(QStringLiteral("pkexec"), {QStringLiteral("/usr/bin/pacman"), QStringLiteral("-U"), QStringLiteral("--noconfirm"), file});
+    // The download sits in your own cache folder, which any program running as you could change, even while the
+    // password prompt is open. So, as root, it is first copied into a new folder only root can touch, its SHA-256 is
+    // checked again there (against the signed latest.json), and pacman installs that copy. The file and the hash are
+    // handed over as arguments ($1, $2), never written into the script.
+    static const QString script = QStringLiteral(
+        "set -e\n"
+        "d=$(/usr/bin/mktemp -d)\n"
+        "trap '/usr/bin/rm -rf \"$d\"' EXIT\n"
+        "/usr/bin/cp -- \"$1\" \"$d/streamline.pkg.tar.zst\"\n"
+        "printf '%s  %s\\n' \"$2\" \"$d/streamline.pkg.tar.zst\" | /usr/bin/sha256sum -c --quiet - || exit 3\n"
+        "/usr/bin/pacman -U --noconfirm \"$d/streamline.pkg.tar.zst\"\n");
+    p->start(QStringLiteral("pkexec"), {QStringLiteral("/bin/sh"), QStringLiteral("-c"), script, QStringLiteral("sh"), file, m_sha.toLower()});
 #endif
 }

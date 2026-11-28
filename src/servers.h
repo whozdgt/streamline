@@ -51,6 +51,10 @@ public:
     virtual QString streamUrl(const QString &itemId) const = 0;
     virtual QNetworkRequest coverRequest(const QString &coverId) const = 0;
     QNetworkReply *fetch(const QNetworkRequest &rq) { return send(rq); }
+    // A self-signed certificate is trusted (and remembered) only while the server is being added, when you have just
+    // asked for that. Later, a certificate that isn't the remembered one is refused, so a stranger on the network
+    // can't slip their own in for a server whose real certificate never needed trusting.
+    void setMayPin(bool on) { m_mayPin = on; }
 
 signals:
     void pinned(const QString &fingerprint);
@@ -64,6 +68,8 @@ protected:
     QNetworkAccessManager *m_net;
     QSet<QNetworkReply *> m_replies;
     bool m_certChanged = false;
+    bool m_mayPin = false;
+    bool m_notPinned = false;      // a certificate needed trusting after the server was added
 };
 
 // The answer to one cover-picture request from QML.

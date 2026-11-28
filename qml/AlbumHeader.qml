@@ -38,6 +38,7 @@ Item {
             }
         }
         Text {
+            textFormat: Text.PlainText
             topPadding: 18
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
@@ -49,6 +50,7 @@ Item {
             color: settings.ink
         }
         Text {
+            textFormat: Text.PlainText
             visible: text !== ""
             topPadding: 2
             width: parent.width
@@ -82,7 +84,7 @@ Item {
                     anchors.centerIn: parent
                     spacing: 8
                     Icon { anchors.verticalCenter: parent.verticalCenter; name: "play"; size: 18; color: "black" }
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: "Play"; font.pixelSize: 17; font.weight: Font.Black; color: "black" }
+                    Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: "Play"; font.pixelSize: 17; font.weight: Font.Black; color: "black" }
                 }
                 Rectangle { anchors.fill: parent; radius: parent.radius; color: "black"; opacity: playMa.pressed ? 0.12 : 0 }
                 MouseArea { id: playMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: player.playRow(0) }

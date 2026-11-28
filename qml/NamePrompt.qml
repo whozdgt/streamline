@@ -18,7 +18,7 @@ Item {
         Column {
             anchors { fill: parent; margins: 20 }
             spacing: 14
-            Text { text: root.title; font.pixelSize: 18; font.weight: Font.DemiBold; color: settings.ink }
+            Text { textFormat: Text.PlainText; text: root.title; font.pixelSize: 18; font.weight: Font.DemiBold; color: settings.ink }
             Rectangle {
                 width: parent.width; height: 40
                 color: settings.field; radius: settings.round ? 10 : 0; border.width: 1
@@ -36,12 +36,12 @@ Item {
                 spacing: 10
                 Rectangle {
                     width: 120; height: 40; color: settings.ink
-                    Text { anchors.centerIn: parent; text: "Create"; color: settings.onInk; font.pixelSize: 14 }
+                    Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: "Create"; color: settings.onInk; font.pixelSize: 14 }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted(input.text) }
                 }
                 Rectangle {
                     width: 120; height: 40; color: "transparent"; border.width: 1; border.color: settings.ink
-                    Text { anchors.centerIn: parent; text: "Cancel"; color: settings.ink; font.pixelSize: 14 }
+                    Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: "Cancel"; color: settings.ink; font.pixelSize: 14 }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
                 }
             }

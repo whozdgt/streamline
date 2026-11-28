@@ -33,6 +33,7 @@ Item {
             visible: root.ready
             Avatar { anchors.verticalCenter: parent.verticalCenter; width: 26; height: 26; source: root.knownOwner ? (root.prof.avatar || "") : "" }
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 font.pixelSize: 12; color: root.muted
                 text: "by " + (root.knownOwner ? root.prof.name + " · " : "") + "@" + root.pl.owner + " · " + root.pl.total + (root.pl.total === 1 ? " song" : " songs")
@@ -40,11 +41,13 @@ Item {
         }
 
         Text {
+            textFormat: Text.PlainText
             visible: root.pl.loading === true
             text: "Loading…"
             font.pixelSize: 14; color: root.muted
         }
         Text {
+            textFormat: Text.PlainText
             visible: root.pl.missing === true
             width: parent.width
             wrapMode: Text.Wrap
@@ -65,7 +68,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 32 - btns.width - 16
                 spacing: 8
-                Text { text: "You have " + root.pl.have + " of " + root.pl.total + " songs"; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.pri }
+                Text { textFormat: Text.PlainText; text: "You have " + root.pl.have + " of " + root.pl.total + " songs"; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.pri }
                 Rectangle {
                     width: parent.width; height: 6
                     color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.12)
@@ -106,15 +109,16 @@ Item {
                 RowLayout {
                     anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
                     spacing: 12
-                    Text { Layout.fillWidth: true; Layout.preferredWidth: 100; text: row.modelData.title; elide: Text.ElideRight; font.pixelSize: 13; font.weight: Font.Medium; color: root.pri }
-                    Text { Layout.fillWidth: true; Layout.preferredWidth: 80; text: row.modelData.artist; elide: Text.ElideRight; font.pixelSize: 12; color: root.muted }
+                    Text { textFormat: Text.PlainText; Layout.fillWidth: true; Layout.preferredWidth: 100; text: row.modelData.title; elide: Text.ElideRight; font.pixelSize: 13; font.weight: Font.Medium; color: root.pri }
+                    Text { textFormat: Text.PlainText; Layout.fillWidth: true; Layout.preferredWidth: 80; text: row.modelData.artist; elide: Text.ElideRight; font.pixelSize: 12; color: root.muted }
                     Text {
+                        textFormat: Text.PlainText
                         Layout.preferredWidth: 200
                         text: row.modelData.matched ? row.modelData.badge + " · " + row.modelData.where : "Not in your library"
                         elide: Text.ElideRight
                         font.pixelSize: 11; color: root.muted
                     }
-                    Text { Layout.preferredWidth: 44; horizontalAlignment: Text.AlignRight; text: row.modelData.time; font.pixelSize: 12; color: root.muted }
+                    Text { textFormat: Text.PlainText; Layout.preferredWidth: 44; horizontalAlignment: Text.AlignRight; text: row.modelData.time; font.pixelSize: 12; color: root.muted }
                 }
                 MouseArea {
                     id: ma
@@ -128,6 +132,7 @@ Item {
         }
 
         Text {
+            textFormat: Text.PlainText
             id: foot
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             visible: root.ready

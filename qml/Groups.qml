@@ -37,13 +37,14 @@ GridView {
             anchors { fill: parent; margins: 8 }
             spacing: 6
             CoverTile { width: parent.width; height: width; entry: cell.modelData; kind: grid.kind }
-            Text { width: parent.width; text: cell.modelData.name; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.Medium; color: grid.pri }
-            Text { width: parent.width; text: cell.modelData.sub; elide: Text.ElideRight; font.pixelSize: 12; color: Qt.rgba(grid.pri.r, grid.pri.g, grid.pri.b, 0.72) }
+            Text { textFormat: Text.PlainText; width: parent.width; text: cell.modelData.name; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.Medium; color: grid.pri }
+            Text { textFormat: Text.PlainText; width: parent.width; text: cell.modelData.sub; elide: Text.ElideRight; font.pixelSize: 12; color: Qt.rgba(grid.pri.r, grid.pri.g, grid.pri.b, 0.72) }
         }
         MouseArea { anchors.fill: parent; onClicked: grid.picked(cell.modelData.key, cell.modelData.name) }
     }
 
     Text {
+        textFormat: Text.PlainText
         anchors.centerIn: parent
         visible: grid.items.length === 0 && grid.active
         horizontalAlignment: Text.AlignHCenter

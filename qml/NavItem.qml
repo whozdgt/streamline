@@ -17,6 +17,7 @@ Rectangle {
 
     Rectangle { visible: root.active && !settings.round; width: 3; height: parent.height; color: settings.accent }
     Text {
+        textFormat: Text.PlainText
         anchors { left: parent.left; leftMargin: root.sub ? 28 : 12; right: parent.right; rightMargin: 36; verticalCenter: parent.verticalCenter }
         text: root.text
         elide: Text.ElideRight

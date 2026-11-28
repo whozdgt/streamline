@@ -32,6 +32,7 @@ ColumnLayout {
     }
 
     Text {
+        textFormat: Text.PlainText
         visible: root.title !== ""
         Layout.fillWidth: true
         Layout.bottomMargin: 6

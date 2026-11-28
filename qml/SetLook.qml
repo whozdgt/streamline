@@ -16,6 +16,7 @@ ColumnLayout {
             label: "Theme"
             keywords: "theme midnight classic dark black style look rounded"
             Text {
+                textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                 text: "Midnight is pure black with everything in your accent colour, rounded covers and floating glass bars. Classic uses your own background and text colours, with square corners."
@@ -41,7 +42,7 @@ ColumnLayout {
                         Accessible.onPressAction: settings.theme = modelData.k
                         Column {
                             x: 14; y: 14; spacing: 6
-                            Text { text: themeCard.modelData.t; font.pixelSize: 15; font.weight: Font.Bold; color: themeCard.modelData.fg }
+                            Text { textFormat: Text.PlainText; text: themeCard.modelData.t; font.pixelSize: 15; font.weight: Font.Bold; color: themeCard.modelData.fg }
                             Row {
                                 spacing: 6
                                 Rectangle { width: 26; height: 26; radius: themeCard.modelData.r * 0.6; color: settings.accent }
