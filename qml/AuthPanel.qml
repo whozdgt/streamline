@@ -3,6 +3,7 @@ import QtQuick
 Item {
     id: root
     property bool creating: false
+    property bool resetting: false          // "Forgot your password?": username, recovery code and a new password
     signal closeRequested()
     readonly property color pri: settings.ink
     readonly property bool themed: settings.solid                 // phones, or frosted glass switched off: use the chosen colours
@@ -10,10 +11,11 @@ Item {
     readonly property color fieldFill: themed ? settings.boxFill : Qt.rgba(1, 1, 1, 0.85)
     readonly property color fieldLine: themed ? settings.boxLine : Qt.rgba(0, 0, 0, 0.2)
     function submit() {
-        if (creating) account.signUp(userIn.text, passIn.text)
+        if (resetting) account.resetPassword(userIn.text, codeIn.text, passIn.text)
+        else if (creating) account.signUp(userIn.text, passIn.text)
         else account.signIn(userIn.text, passIn.text)
     }
-    onVisibleChanged: if (visible) { userIn.text = ""; passIn.text = ""; userIn.forceActiveFocus() }
+    onVisibleChanged: if (visible) { userIn.text = ""; passIn.text = ""; codeIn.text = ""; resetting = false; userIn.forceActiveFocus() }
     Connections { target: account; function onChanged() { if (account.signedIn) root.closeRequested() } }
 
     Rectangle { anchors.fill: parent; color: root.themed ? Qt.rgba(0, 0, 0, 0.5) : Qt.rgba(1, 1, 1, 0.35) }
@@ -31,7 +33,24 @@ Item {
             x: 20; y: 28
             width: parent.width - 40
             spacing: 12
+            Text {
+                font.family: fonts.family
+                textFormat: Text.PlainText
+                visible: root.resetting
+                width: parent.width; wrapMode: Text.Wrap
+                text: "Reset your password"
+                font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri
+            }
+            Text {
+                font.family: fonts.family
+                textFormat: Text.PlainText
+                visible: root.resetting
+                width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.35
+                font.pixelSize: 12; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
+                text: "Use the recovery code you saved when you made your account (or last made on your profile page). You'll be signed out on your other devices, and get a new code."
+            }
             Row {
+                visible: !root.resetting
                 width: parent.width
                 Repeater {
                     model: [{ t: "Sign in", c: false }, { t: "Create account", c: true }]
@@ -56,12 +75,25 @@ Item {
                     id: userIn
                     anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
                     verticalAlignment: TextInput.AlignVCenter; font.pixelSize: 14; color: root.pri; clip: true; maximumLength: 20
+                    onAccepted: root.resetting ? codeIn.forceActiveFocus() : passIn.forceActiveFocus()
+                }
+            }
+            Rectangle {
+                visible: root.resetting
+                width: parent.width; height: 44; color: root.fieldFill; border.width: 1; border.color: root.fieldLine
+                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: codeIn.text.length === 0; x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Recovery code (XXXX-XXXX-XXXX-XXXX)"; font.pixelSize: 14; color: root.hint }
+                TextInput {
+                    font.family: fonts.family
+                    id: codeIn
+                    anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
+                    verticalAlignment: TextInput.AlignVCenter; font.pixelSize: 14; color: root.pri; clip: true; maximumLength: 40
+                    inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhPreferUppercase
                     onAccepted: passIn.forceActiveFocus()
                 }
             }
             Rectangle {
                 width: parent.width; height: 44; color: root.fieldFill; border.width: 1; border.color: root.fieldLine
-                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: passIn.text.length === 0; x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Password"; font.pixelSize: 14; color: root.hint }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: passIn.text.length === 0; x: 14; anchors.verticalCenter: parent.verticalCenter; text: root.resetting ? "New password (8 characters or more)" : "Password"; font.pixelSize: 14; color: root.hint }
                 TextInput {
                     font.family: fonts.family
                     id: passIn
@@ -78,14 +110,25 @@ Item {
                 width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 12; color: root.pri
                 text: account.signedIn ? "" : account.message
             }
-            Btn { width: parent.width; label: root.creating ? "Create account" : "Sign in"; enabled: !account.busy; onClicked: root.submit() }
-            Btn { width: parent.width; primary: false; label: "Continue without an account"; onClicked: root.closeRequested() }
+            Btn { width: parent.width; label: root.resetting ? "Reset password" : root.creating ? "Create account" : "Sign in"; enabled: !account.busy; onClicked: root.submit() }
+            Text {
+                font.family: fonts.family
+                textFormat: Text.PlainText
+                visible: !root.creating
+                width: parent.width; horizontalAlignment: Text.AlignHCenter
+                text: root.resetting ? "Back to sign in" : "Forgot your password?"
+                font.pixelSize: 13; font.underline: true; color: root.pri
+                Accessible.role: Accessible.Link
+                Accessible.name: text
+                MouseArea { anchors { fill: parent; margins: -6 } cursorShape: Qt.PointingHandCursor; onClicked: { root.resetting = !root.resetting; passIn.text = ""; codeIn.text = "" } }
+            }
+            Btn { visible: !root.resetting; width: parent.width; primary: false; label: "Continue without an account"; onClicked: root.closeRequested() }
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 width: parent.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 11; lineHeight: 1.4
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
-                text: "Your music files never leave this " + (settings.mobile ? "phone" : "computer") + ".\nThere is no password reset, so keep your password safe."
+                text: "Your music files never leave this " + (settings.mobile ? "phone" : "computer") + ".\nWhen you make an account you get a recovery code: keep it safe, it's the only way to reset a forgotten password."
             }
             Text { font.family: fonts.family;      // the app stores require people to agree to the rules before they can post anything others see
                 width: parent.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 11; lineHeight: 1.4

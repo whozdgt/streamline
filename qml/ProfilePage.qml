@@ -236,6 +236,43 @@ Flickable {
                 Layout.topMargin: 10; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; color: root.muted
                 text: account.message + (account.lastSync !== "" ? "   Last synced " + account.lastSync : "")
             }
+            // A recovery code resets a forgotten password (supabase/recovery.sql). Making one needs the password, so
+            // someone holding a signed-in phone can't quietly make themselves a way back in.
+            SectionLabel { text: "RECOVERY CODE" }
+            Text {
+                font.family: fonts.family
+                textFormat: Text.PlainText
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
+                text: account.recoveryMade === "?"
+                    ? "A recovery code resets your password if you forget it. Make one here and keep it somewhere safe."
+                    : account.recoveryMade === ""
+                    ? "You don't have a recovery code yet. Without one, a forgotten password can't be reset, so make one and keep it somewhere safe."
+                    : "You made your recovery code on " + account.recoveryMade + ". Lost it? Make a new one: the old one stops working."
+            }
+            RowLayout {
+                Layout.topMargin: 8
+                Layout.fillWidth: true
+                spacing: 10
+                Rectangle {
+                    Layout.fillWidth: true; Layout.preferredHeight: 40
+                    color: (settings.solid ? settings.boxFill : Qt.rgba(1, 1, 1, 0.6)); border.width: 1; border.color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.3)
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; visible: recPass.text.length === 0; x: 10; anchors.verticalCenter: parent.verticalCenter; text: "Your password"; font.pixelSize: 14; color: root.muted }
+                    TextInput {
+                        font.family: fonts.family
+                        id: recPass
+                        anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                        verticalAlignment: TextInput.AlignVCenter; clip: true; echoMode: TextInput.Password; font.pixelSize: 14; color: root.pri
+                        onAccepted: { account.makeRecoveryCode(text); text = "" }
+                    }
+                }
+                Btn {
+                    primary: false
+                    label: account.recoveryMade === "" || account.recoveryMade === "?" ? "Make a code" : "Make a new code"
+                    enabled: !account.recoveryPending && recPass.text.length > 0
+                    onClicked: { account.makeRecoveryCode(recPass.text); recPass.text = "" }
+                }
+            }
+
             Flow {
                 Layout.topMargin: 18
                 Layout.fillWidth: true

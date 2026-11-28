@@ -178,7 +178,8 @@ Window {
         if (settings.startSettings) { settingsPanel.show(settings.startSettings); settingsOpen = true }
         if (settings.startExpanded) expanded = true
         if (settings.startPanel === "addServer") addServerOpen = true
-        if (settings.startPanel === "auth") authOpen = true
+        if (settings.startPanel === "auth" || settings.startPanel === "reset") authOpen = true
+        if (settings.startPanel === "reset") auth.resetting = true
         if (settings.startAlbum || settings.startPlay || settings.startTucked) startTimer.start()
         if (settings.startPod) {      // --set startPod=<folder>: make (or open) a pod for that folder and show it
             navigate("pods")
@@ -960,6 +961,12 @@ Window {
             anchors.fill: parent
             visible: win.authOpen
             onCloseRequested: win.authOpen = false
+        }
+
+        // A new recovery code, shown once until you say it's saved
+        RecoveryCodePanel {
+            z: 59
+            anchors.fill: parent
         }
 
         // The first time the app opens: a welcome, and the offer of the free on-device AI for Pods
