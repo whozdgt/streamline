@@ -84,9 +84,14 @@ const short kDistBase[30] = {1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 12
                              4097, 6145, 8193, 12289, 16385, 24577};
 const short kDistExtra[30] = {0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13};
 
+// The most one stream may unpack to. Deflate can shrink a run of the same byte about a thousand times, so a small file
+// could otherwise ask for gigabytes ("a zip bomb") and the app would run out of memory. Real PDF streams are far smaller.
+constexpr size_t kMaxInflate = size_t(128) * 1024 * 1024;
+
 bool codes(Bits &s, std::string &out, const Huff &lencode, const Huff &distcode)
 {
     for (;;) {
+        if (out.size() > kMaxInflate) return false;
         int sym = decodeSym(s, lencode);
         if (sym < 0) return false;
         if (sym < 256) { out.push_back(char(sym)); continue; }
@@ -142,7 +147,7 @@ std::string inflate(const std::string &data, bool *complete)
             const size_t n = std::min<size_t>(len, s.len - s.pos);
             out.append(reinterpret_cast<const char *>(s.in + s.pos), n);
             s.pos += n;
-            if (n < len) return out;
+            if (n < len || out.size() > kMaxInflate) return out;
         } else if (type == 1) {
             if (!codes(s, out, fixedLen, fixedDist)) return out;
         } else if (type == 2) {

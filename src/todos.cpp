@@ -420,7 +420,10 @@ void Todos::sync()
 
 void Todos::pull(int offset, const QString &uid)
 {
-    QString path = QStringLiteral("/rest/v1/dayline_items?select=id,kind,data,deleted,updated_at&order=updated_at.asc,id.asc&limit=500&offset=%1").arg(offset);
+    // Only this account's rows. The database's row-level security already limits it to these; asking for them by
+    // name as well means a mistake in those rules can never pull someone else's to-dos onto this device.
+    QString path = QStringLiteral("/rest/v1/dayline_items?select=id,kind,data,deleted,updated_at&user_id=eq.%1&order=updated_at.asc,id.asc&limit=500&offset=%2")
+                       .arg(QString::fromLatin1(QUrl::toPercentEncoding(uid)), QString::number(offset));
     if (!m_since.isEmpty()) path += QStringLiteral("&updated_at=gt.") + QString::fromLatin1(QUrl::toPercentEncoding(m_since));
     m_account->call("GET", path, QJsonDocument(), [this, offset, uid](bool ok, const QJsonDocument &d, int status) {
         if (uid != m_uid) { m_syncing = false; m_again = false; emit syncChanged(); return; }      // signed out or switched meanwhile
