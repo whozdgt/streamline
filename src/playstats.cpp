@@ -257,7 +257,8 @@ void PlayStats::checkCleared()
                 [this, uid](bool ok, const QJsonDocument &d, int status) {
         if (uid != m_uid) return;
         if (!ok) { done(false, status, d.toJson()); return; }
-        const QString at = d.array().first().toObject().value(QLatin1String("plays_cleared_at")).toString();
+        const QJsonArray rows = d.array();
+        const QString at = rows.isEmpty() ? QString() : rows.first().toObject().value(QLatin1String("plays_cleared_at")).toString();
         const QDateTime when = QDateTime::fromString(at, Qt::ISODateWithMs);
         if (when.isValid()) {
             const QString seenKey = QStringLiteral("stats/clearSeen/") + uid;
