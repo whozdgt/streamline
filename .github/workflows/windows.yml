@@ -48,7 +48,7 @@ jobs:
             mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-qt6-base mingw-w64-ucrt-x86_64-qt6-declarative
             mingw-w64-ucrt-x86_64-qt6-svg mingw-w64-ucrt-x86_64-qt6-shadertools mingw-w64-ucrt-x86_64-qt6-tools
             mingw-w64-ucrt-x86_64-mpv mingw-w64-ucrt-x86_64-taglib
-            curl unzip zip
+            curl unzip zip openssl
 
       - name: JetBrains Mono (the player's font)
         continue-on-error: true
@@ -164,11 +164,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Write-Host "::error title=attach failed::$($out -join '%0A')"; exit 1 }
 
       # The rolling "windows-latest" pre-release (a pre-release never counts as the desktop's "latest release").
-      - name: Publish as the newest build
+      # Three steps: write latest.json, sign it (in the MSYS2 shell, which has OpenSSL), then upload.
+      - name: Write latest.json
+        id: latest
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         shell: pwsh
         env:
-          GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.run_number }}
         run: |
           $ver = (Select-String -Path CMakeLists.txt -Pattern '^project\(musicplayer VERSION ([0-9.]+)').Matches[0].Groups[1].Value
@@ -179,9 +180,28 @@ jobs:
             $j = Invoke-RestMethod "https://github.com/$env:GITHUB_REPOSITORY/releases/download/windows-latest/latest.json"
             $cur = [int]$j.build
           } catch { $cur = 0 }
-          if ($cur -ge [int]$env:RUN) { Write-Host "Build $cur is already published; skipping build $env:RUN."; exit 0 }
+          if ($cur -ge [int]$env:RUN) {
+            Write-Host "Build $cur is already published; skipping build $env:RUN."
+            "skip=true" >> $env:GITHUB_OUTPUT
+            exit 0
+          }
           @{ build = [int]$env:RUN; version = $ver; sha256 = $sha } | ConvertTo-Json | Set-Content -Encoding utf8 latest.json
           Get-Content latest.json
+
+      - name: Sign latest.json
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.latest.outputs.skip != 'true'
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}      # see .github/scripts/sign-update.sh
+        run: bash .github/scripts/sign-update.sh latest.json
+
+      - name: Publish as the newest build
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.latest.outputs.skip != 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_number }}
+        run: |
+          $ver = (Select-String -Path CMakeLists.txt -Pattern '^project\(musicplayer VERSION ([0-9.]+)').Matches[0].Groups[1].Value
           # The release is made once, then its files are replaced (see linux.yml: a tag made afresh on the commit that
           # was built is refused once main has moved on with workflow changes).
           $notes = "Build $($env:RUN) (version $ver). Download Streamline-Setup.exe and run it, or unzip the portable zip anywhere. Windows may say the publisher is unknown the first time: choose More info, then Run anyway."
@@ -190,11 +210,11 @@ jobs:
           gh release view windows-latest *> $null
           $exists = $LASTEXITCODE -eq 0
           if (-not $exists) {
-            $out = gh release create windows-latest Streamline-Setup.exe $zip latest.json --prerelease --target main --title $title --notes $notes 2>&1
+            $out = gh release create windows-latest Streamline-Setup.exe $zip latest.json latest.json.sig --prerelease --target main --title $title --notes $notes 2>&1
             $exists = $LASTEXITCODE -ne 0      # someone else made it meanwhile: replace its files instead
           }
           if ($exists) {
-            $out = gh release upload windows-latest Streamline-Setup.exe $zip latest.json --clobber 2>&1
+            $out = gh release upload windows-latest Streamline-Setup.exe $zip latest.json latest.json.sig --clobber 2>&1
             if ($LASTEXITCODE -ne 0) { Write-Host "::error title=publish failed::$($out -join '%0A')"; exit 1 }
             gh release edit windows-latest --title $title --notes $notes *> $null
           }
