@@ -40,8 +40,9 @@ SettingItem {
             id: textCol
             Layout.fillWidth: true
             spacing: 0
-            Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: root.label; wrapMode: Text.Wrap; font.pixelSize: 14; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; text: root.label; wrapMode: Text.Wrap; font.pixelSize: 14; color: root.pri }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: root.note !== ""
                 Layout.fillWidth: true

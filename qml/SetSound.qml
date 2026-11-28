@@ -17,6 +17,7 @@ ColumnLayout {
             label: "Formats"
             keywords: "formats flac alac wav mp3 aac ogg opus gapless sample rate native lossless"
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
                 text: "FLAC · ALAC · WAV · MP3 · AAC · OGG · OPUS\nGapless playback, native sample rate"

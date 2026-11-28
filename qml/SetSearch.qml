@@ -13,6 +13,7 @@ Rectangle {
 
     Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 18; color: root.pri }
     Text {
+        font.family: fonts.family
         textFormat: Text.PlainText
         visible: input.text.length === 0
         anchors { left: parent.left; leftMargin: 38; verticalCenter: parent.verticalCenter }
@@ -21,6 +22,7 @@ Rectangle {
         color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.6)
     }
     TextInput {
+        font.family: fonts.family
         id: input
         anchors { fill: parent; leftMargin: 38; rightMargin: 40 }
         verticalAlignment: TextInput.AlignVCenter

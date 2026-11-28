@@ -33,7 +33,7 @@ jobs:
           pacman --help 2>&1 | grep -q -- --disable-sandbox && pm="pacman --disable-sandbox"
           echo "PM=$pm" >> "$GITHUB_ENV"
           $pm -Syu --noconfirm --needed base-devel git cmake ninja qt6-base qt6-declarative qt6-wayland mpv taglib \
-            ttf-jetbrains-mono hicolor-icon-theme github-cli jq openssl desktop-file-utils xorg-server-xvfb xorg-xauth mesa > pacman.log 2>&1 \
+            ttf-jetbrains-mono ttf-dejavu hicolor-icon-theme github-cli jq openssl desktop-file-utils xorg-server-xvfb xorg-xauth mesa > pacman.log 2>&1 \
             || { tail -40 pacman.log; exit 1; }
 
       - uses: actions/checkout@v4
@@ -79,10 +79,17 @@ jobs:
           if [ -s /tmp/linux.png ]; then cp /tmp/linux.png linux-screenshot.png; echo "::notice title=starts::Streamline started and drew its window"
           else tail -30 start.log; echo "::error title=starts::Streamline didn't draw its window"; exit 1; fi
           grep -E "(qrc:|qml).*(rror|is not a type|ReferenceError|TypeError)" start.log | head -10 || true
-          # Settings › AI in the phone layout: a picture of it in the log
-          su builder -c "QT_QPA_PLATFORM=xcb timeout 60 xvfb-run -a -s '-screen 0 1600x1000x24' streamline --music /tmp/music --mobile --set startSettings=ai --size 393x852 --screenshot /tmp/ai.png" > ai.log 2>&1 || echo "settings-ai: exit $?"
-          grep -E "(qrc:|qml).*(rror|is not a type|ReferenceError|TypeError)" ai.log | head -10 || true
-          if [ -s /tmp/ai.png ]; then echo "=== PNG linux-ai ==="; base64 -w 76 /tmp/ai.png; echo "=== END ==="; fi
+          # Settings › Look in the phone layout, with this device's font, and the home page in a font added by hand
+          # (a copy of DejaVu Serif in the app's own fonts folder, as "Add a font…" makes): pictures in the log
+          shot() {      # name size "extra options" [environment]
+            su builder -c "$4 QT_QPA_PLATFORM=xcb timeout 60 xvfb-run -a -s '-screen 0 1600x1000x24' streamline --music /tmp/music $3 --size $2 --screenshot /tmp/$1.png" > $1.log 2>&1 || echo "$1: exit $?"
+            grep -E "(qrc:|qml).*(rror|is not a type|ReferenceError|TypeError)" $1.log | head -10 || true
+            if [ -s /tmp/$1.png ]; then echo "=== PNG linux-$1 ==="; base64 -w 76 /tmp/$1.png; echo "=== END ==="; fi
+          }
+          shot look-system 393x852 "--mobile --set startSettings=look --set uiFont=system"
+          mkdir -p /tmp/xdg/streamline/streamline/fonts && cp /usr/share/fonts/TTF/DejaVuSerif.ttf /tmp/xdg/streamline/streamline/fonts/ && chmod -R 777 /tmp/xdg
+          shot own-font 1280x800 "--set uiFont=file:DejaVuSerif.ttf" "XDG_DATA_HOME=/tmp/xdg"
+          shot own-font-settings 1280x800 "--set uiFont=file:DejaVuSerif.ttf --set startSettings=look" "XDG_DATA_HOME=/tmp/xdg"
 
       - uses: actions/upload-artifact@v4
         with:

@@ -31,6 +31,8 @@ class Social : public QObject {
     Q_PROPERTY(QVariantMap profile READ profile NOTIFY profileChanged)       // the profile page that is open
     Q_PROPERTY(QVariantList playlists READ playlists NOTIFY profileChanged)
     Q_PROPERTY(QVariantMap listening READ listening NOTIFY profileChanged)
+    // The open profile's top artists, if they let you see them: { recent: [{name, plays}], all: [...] } (else empty).
+    Q_PROPERTY(QVariantMap topArtists READ topArtists NOTIFY profileChanged)
     Q_PROPERTY(QVariantMap playlist READ playlist NOTIFY playlistChanged)    // the friend's playlist that is open
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
 public:
@@ -49,6 +51,7 @@ public:
     QVariantMap profile() const { return m_profile; }
     QVariantList playlists() const { return m_playlists; }
     QVariantMap listening() const { return m_listening; }
+    QVariantMap topArtists() const { return m_tops; }
     QVariantMap playlist() const { return m_playlist; }
     QString message() const { return m_message; }
 
@@ -94,7 +97,7 @@ private:
     std::function<QString(const QString &)> m_serverName;
 
     QVariantList m_results, m_following, m_requests, m_activity, m_friendPlaylists, m_blocked, m_playlists;
-    QVariantMap m_profile, m_listening, m_playlist;
+    QVariantMap m_profile, m_listening, m_playlist, m_tops;
     QStringList m_matched;
     QString m_message, m_lastQuery, m_openUser;
     bool m_searching = false, m_watching = false, m_openPreview = false;

@@ -15,6 +15,7 @@ Rectangle {
     border.color: !valid ? "#b91c1c" : (input.activeFocus ? settings.accent : Qt.rgba(pri.r, pri.g, pri.b, 0.3))
 
     TextInput {
+        font.family: fonts.family
         id: input
         anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
         verticalAlignment: TextInput.AlignVCenter

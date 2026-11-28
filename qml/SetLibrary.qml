@@ -18,8 +18,8 @@ ColumnLayout {
         SetBlock {
             label: "Music folder"
             keywords: "directory folder path scan rescan choose files"
-            Text { textFormat: Text.PlainText; text: "Music folder"; font.pixelSize: 14; color: root.pri }
-            Text {      // phones: just show where it points; changing it is done with the button below
+            Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Music folder"; font.pixelSize: 14; color: root.pri }
+            Text { font.family: fonts.family;      // phones: just show where it points; changing it is done with the button below
                 textFormat: Text.PlainText
                 visible: settings.mobile
                 Layout.fillWidth: true
@@ -33,6 +33,7 @@ ColumnLayout {
                 border.width: pathInput.activeFocus ? 2 : 1
                 border.color: pathInput.activeFocus ? settings.accent : Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.3)
                 TextInput {
+                    font.family: fonts.family
                     id: pathInput
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                     verticalAlignment: TextInput.AlignVCenter
@@ -49,6 +50,7 @@ ColumnLayout {
                 Btn { large: true; primary: false; label: "Scan again"; enabled: !library.scanning; onClicked: library.scan(settings.musicDir) }
             }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.25; color: root.muted
                 text: library.scanning ? "Scanning…" : (Qt.platform.os === "ios" ? "Copy your music into Files › On My iPhone › Streamline (or drag it there in Finder on a Mac), then tap Scan again."
@@ -64,6 +66,7 @@ ColumnLayout {
             label: "Servers"
             keywords: "navidrome subsonic jellyfin stream streaming server add remove sync"
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
                 text: "Stream from your own Navidrome, Subsonic or Jellyfin server. Songs play as the original files, never re-encoded."
@@ -84,11 +87,12 @@ ColumnLayout {
                         spacing: 2
                         RowLayout {
                             Layout.fillWidth: true
-                            Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: card.modelData.name; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri }
-                            Text { textFormat: Text.PlainText; text: card.modelData.kind === "jellyfin" ? "Jellyfin" : "Navidrome / Subsonic"; font.pixelSize: 11; color: root.muted }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; text: card.modelData.name; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; text: card.modelData.kind === "jellyfin" ? "Jellyfin" : "Navidrome / Subsonic"; font.pixelSize: 11; color: root.muted }
                         }
-                        Text { textFormat: Text.PlainText; Layout.fillWidth: true; elide: Text.ElideMiddle; font.pixelSize: 12; color: root.muted; text: card.modelData.url + " · " + card.modelData.user }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; elide: Text.ElideMiddle; font.pixelSize: 12; color: root.muted; text: card.modelData.url + " · " + card.modelData.user }
                         Text {
+                            font.family: fonts.family
                             textFormat: Text.PlainText
                             Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12
                             color: card.modelData.state === "error" ? "#b91c1c" : root.pri
@@ -117,6 +121,7 @@ ColumnLayout {
             }
             Btn { Layout.topMargin: 8; large: true; label: "Add a server…"; onClicked: root.panel.addServerRequested() }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; Layout.topMargin: 4; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
                 text: "Your password itself is never saved. Navidrome/Subsonic keeps a one-way sign-in token and Jellyfin keeps an access token, in a private file only your user can read."
@@ -137,7 +142,7 @@ ColumnLayout {
         SetBlock {
             label: "Keep together"
             keywords: "artist names exceptions together one per line"
-            Text { textFormat: Text.PlainText; Layout.fillWidth: true; font.pixelSize: 13; color: root.muted; wrapMode: Text.Wrap; text: "Keep together (one name per line):" }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; font.pixelSize: 13; color: root.muted; wrapMode: Text.Wrap; text: "Keep together (one name per line):" }
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 110
                 color: root.boxFill
@@ -147,6 +152,7 @@ ColumnLayout {
                     anchors { fill: parent; margins: 8 }
                     clip: true; contentHeight: te.paintedHeight
                     TextEdit {
+                        font.family: fonts.family
                         id: te
                         width: parent.width; wrapMode: TextEdit.Wrap; selectByMouse: true
                         font.pixelSize: 13; color: root.pri

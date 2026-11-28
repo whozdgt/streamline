@@ -21,6 +21,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8
         Text {
+            font.family: fonts.family
             textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             text: root.shownText
@@ -35,7 +36,7 @@ Item {
             width: Math.max(18, cnt.implicitWidth + 10); height: 18
             radius: settings.round ? 9 : 0
             color: settings.accent
-            Text { textFormat: Text.PlainText; id: cnt; anchors.centerIn: parent; text: root.count; font.pixelSize: 11; color: settings.onInk }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; id: cnt; anchors.centerIn: parent; text: root.count; font.pixelSize: 11; color: settings.onInk }
         }
     }
     Row {
@@ -45,7 +46,7 @@ Item {
         Item {
             visible: root.link !== ""
             width: linkText.implicitWidth + 24; height: 44
-            Text { textFormat: Text.PlainText; id: linkText; anchors.centerIn: parent; text: settings.round && root.link === "See all" ? "See all ›" : root.link; font.pixelSize: settings.round ? 14 : 12; font.weight: settings.round ? Font.Bold : Font.Normal; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; id: linkText; anchors.centerIn: parent; text: settings.round && root.link === "See all" ? "See all ›" : root.link; font.pixelSize: settings.round ? 14 : 12; font.weight: settings.round ? Font.Bold : Font.Normal; color: root.pri }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.activated() }
         }
         Item {

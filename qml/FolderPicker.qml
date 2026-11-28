@@ -44,7 +44,7 @@ Item {
             anchors { fill: parent; margins: 16 }
             spacing: 10
 
-            Text { textFormat: Text.PlainText; text: root.docs ? "Choose a folder of documents" : "Choose your music folder"; font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; text: root.docs ? "Choose a folder of documents" : "Choose your music folder"; font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri }
 
             RowLayout {      // where you are, and a way back up
                 Layout.fillWidth: true
@@ -53,10 +53,11 @@ Item {
                     visible: root.path !== ""
                     Layout.preferredWidth: 44; Layout.preferredHeight: 44
                     color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.08)
-                    Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: "‹"; font.pixelSize: 26; color: root.pri }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: "‹"; font.pixelSize: 26; color: root.pri }
                     MouseArea { anchors.fill: parent; onClicked: root.path = folders.parent(root.path) }
                 }
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     Layout.fillWidth: true
                     elide: Text.ElideMiddle
@@ -79,6 +80,7 @@ Item {
                     height: 52
                     color: ma.pressed ? Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.08) : "transparent"
                     Text {
+                        font.family: fonts.family
                         textFormat: Text.PlainText
                         anchors { left: parent.left; leftMargin: 8; right: chev.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                         text: parent.modelData.name
@@ -86,11 +88,12 @@ Item {
                         font.pixelSize: 15
                         color: root.pri
                     }
-                    Text { textFormat: Text.PlainText; id: chev; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } text: "›"; font.pixelSize: 22; color: root.muted }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; id: chev; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } text: "›"; font.pixelSize: 22; color: root.muted }
                     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.rgba(0, 0, 0, 0.06) }
                     MouseArea { id: ma; anchors.fill: parent; onClicked: root.path = parent.modelData.path }
                 }
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     anchors.centerIn: parent
                     visible: list.count === 0
@@ -102,6 +105,7 @@ Item {
             }
 
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true
                 visible: root.fromFiles && (root.path === "" || root.importNote !== "" || root.importing)
@@ -114,6 +118,7 @@ Item {
             }
 
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true
                 visible: root.path !== ""

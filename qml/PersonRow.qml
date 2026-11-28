@@ -25,6 +25,7 @@ Rectangle {
     Column {
         anchors { left: av.right; leftMargin: 12; right: acts.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
         Text {
+            font.family: fonts.family
             textFormat: Text.PlainText
             width: parent.width
             text: root.person.name || ""
@@ -32,6 +33,7 @@ Rectangle {
             font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri
         }
         Text {
+            font.family: fonts.family
             textFormat: Text.PlainText
             width: parent.width
             visible: root.sub !== ""

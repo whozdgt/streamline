@@ -19,6 +19,7 @@ ColumnLayout {
             label: "Home page layout"
             keywords: "home page layout sections order arrows"
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
                 text: "Switch sections on or off, and use the arrows to move them up or down. Changes show straight away."
@@ -51,6 +52,7 @@ ColumnLayout {
             label: "Home page layout"
             keywords: "home page layout reset default friends sign in"
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: !account.signedIn
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
@@ -74,10 +76,14 @@ ColumnLayout {
             label: "Listening history"
             keywords: "listening history top artists plays forget wipe privacy"
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
-                text: "Your top artists come from what you play. It is counted and kept on this device only, and never uploaded. "
+                text: (account.signedIn && stats.syncOn && !stats.needsSetup
+                       ? "Your top artists come from what you play on all your devices. Your account keeps how many times you played each artist, by day for the last four weeks and in total before that; never song titles or times of day. Who else can see them is on your profile page. "
+                       : "Your top artists come from what you play. It is counted and kept on this device only. ")
                       + stats.total + (stats.total === 1 ? " play" : " plays") + " counted so far."
+                      + (account.signedIn && stats.syncOn && !stats.needsSetup ? " Forgetting it clears it on all your devices." : "")
             }
             Flow {
                 Layout.fillWidth: true

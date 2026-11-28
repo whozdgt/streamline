@@ -303,6 +303,7 @@ void Account::afterSignIn()
             m_showPlaylists = o.value(QLatin1String("show_playlists")).toBool();
             m_listeningPublic = o.value(QLatin1String("listening_public")).toBool();
             m_showCounts = o.value(QLatin1String("show_counts")).toBool(true);
+            m_topArtists = o.value(QLatin1String("top_artists")).toString(QStringLiteral("friends"));
             if (m_visibility != QLatin1String("public")) m_visibility = QStringLiteral("private");
             QSettings().setValue("account/username", m_username);
             m_avatarPath = o.value(QLatin1String("avatar_path")).toString();
@@ -325,7 +326,7 @@ void Account::signOutLocal()
     m_avatarPath.clear(); m_bannerPath.clear(); m_avatarUrl.clear(); m_bannerUrl.clear(); m_uploading = false;
     m_access.clear(); m_refresh.clear(); m_uid.clear(); m_username.clear(); m_displayName.clear(); m_bio.clear();
     m_visibility = QStringLiteral("private"); m_discoverable = false; m_showPlaylists = false;
-    m_listeningPublic = false; m_showCounts = true;
+    m_listeningPublic = false; m_showCounts = true; m_topArtists = QStringLiteral("friends");
     m_busy = false; m_syncing = false; m_jobs.clear(); m_lastSync.clear();
     QSettings st;
     st.remove("account/refresh"); st.remove("account/uid"); st.remove("account/username"); st.remove("account/lastSync");
@@ -337,33 +338,44 @@ void Account::signOutLocal()
 void Account::signOut() { signOutLocal(); }
 
 void Account::saveProfile(const QString &displayName, const QString &bio, const QString &visibility,
-                          bool discoverable, bool showPlaylists, bool listeningPublic, bool showCounts)
+                          bool discoverable, bool showPlaylists, bool listeningPublic, bool showCounts, const QString &topArtists)
 {
     if (!signedIn()) return;
+    const QString tops = (topArtists == QLatin1String("everyone") || topArtists == QLatin1String("nobody")
+                          || topArtists == QLatin1String("friends")) ? topArtists : m_topArtists;
     QJsonObject body{{"display_name", displayName.trimmed().left(40)}, {"bio", bio.trimmed().left(160)},
                      {"visibility", visibility}, {"discoverable", discoverable}, {"show_playlists", showPlaylists}};
-    const QJsonObject fullBody = [&]() { QJsonObject o = body; o.insert("listening_public", listeningPublic); o.insert("show_counts", showCounts); return o; }();
-    const auto remember = [this, displayName, bio, visibility, discoverable, showPlaylists, listeningPublic, showCounts](bool full) {
-        m_displayName = displayName.trimmed().left(40); m_bio = bio.trimmed().left(160);
-        m_visibility = visibility; m_discoverable = discoverable; m_showPlaylists = showPlaylists;
-        if (full) { m_listeningPublic = listeningPublic; m_showCounts = showCounts; }
-    };
+    QJsonObject social = body;
+    social.insert("listening_public", listeningPublic);
+    social.insert("show_counts", showCounts);
+    QJsonObject full = social;
+    full.insert("top_artists", tops);
     setMessage(QStringLiteral("Saving…"));
-    request("PATCH", QStringLiteral("/rest/v1/profiles?id=eq.") + m_uid, QJsonDocument(fullBody),
-            [this, body, remember](bool ok, const QJsonDocument &d, int st) {
-        if (ok) { remember(true); setMessage(QStringLiteral("Profile saved.")); return; }
-        const QString err = apiError(d, st);
-        if (!err.contains(QLatin1String("schema cache"), Qt::CaseInsensitive) && !err.contains(QLatin1String("column"), Qt::CaseInsensitive)) {
-            setMessage(err);
+    patchProfile({full, social, body}, 0);
+}
+
+// tries: 0 is everything; 1 is without top_artists (no supabase/top_artists.sql yet); 2 is also without the social
+// settings (no supabase/social.sql yet). Each step down only happens when the database says it doesn't know a column.
+void Account::patchProfile(const QList<QJsonObject> &tries, int i)
+{
+    request("PATCH", QStringLiteral("/rest/v1/profiles?id=eq.") + m_uid, QJsonDocument(tries.at(i)),
+            [this, tries, i](bool ok, const QJsonDocument &d, int st) {
+        if (ok) {
+            const QJsonObject &o = tries.at(i);
+            m_displayName = o.value("display_name").toString(); m_bio = o.value("bio").toString();
+            m_visibility = o.value("visibility").toString(); m_discoverable = o.value("discoverable").toBool();
+            m_showPlaylists = o.value("show_playlists").toBool();
+            if (o.contains("listening_public")) { m_listeningPublic = o.value("listening_public").toBool(); m_showCounts = o.value("show_counts").toBool(); }
+            if (o.contains("top_artists")) m_topArtists = o.value("top_artists").toString();
+            setMessage(i == 0 ? QStringLiteral("Profile saved.")
+                       : i == 1 ? QStringLiteral("Saved, except who can see your top artists: the server still needs its update for that (run supabase/top_artists.sql once).")
+                                : QStringLiteral("Saved, except “what I'm listening to”, “follower counts” and top artists: the server still needs its social update (run supabase/social.sql once)."));
             return;
         }
-        // The database hasn't had the social update (supabase/social.sql) yet, so it doesn't know the newer settings.
-        // Save everything it does know, and say what's missing.
-        request("PATCH", QStringLiteral("/rest/v1/profiles?id=eq.") + m_uid, QJsonDocument(body), [this, remember](bool ok2, const QJsonDocument &d2, int st2) {
-            if (!ok2) { setMessage(apiError(d2, st2)); return; }
-            remember(false);
-            setMessage(QStringLiteral("Saved, except “what I'm listening to” and “follower counts”: the server still needs its social update (run supabase/social.sql once)."));
-        }, true, {{"Prefer", "return=minimal"}});
+        const QString err = apiError(d, st);
+        const bool unknownColumn = err.contains(QLatin1String("schema cache"), Qt::CaseInsensitive) || err.contains(QLatin1String("column"), Qt::CaseInsensitive);
+        if (!unknownColumn || i + 1 >= tries.size()) { setMessage(err); return; }
+        patchProfile(tries, i + 1);
     }, true, {{"Prefer", "return=minimal"}});
 }
 
@@ -474,10 +486,20 @@ void Account::exportData()
     request("POST", QStringLiteral("/rest/v1/rpc/export_my_data"), QJsonDocument(QJsonObject{}),
             [this](bool ok, const QJsonDocument &d, int st) {
         if (!ok) { setMessage(apiError(d, st)); return; }
-        const QString path = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) + "/music-data-" + m_username + ".json";
-        QFile f(path);
-        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) { f.write(d.toJson(QJsonDocument::Indented)); setMessage("Saved to " + path); }
-        else setMessage(QStringLiteral("Couldn't save the file."));
+        // Play counts (supabase/top_artists.sql) are added here, so the export has them whatever export_my_data covers.
+        request("GET", QStringLiteral("/rest/v1/play_counts?select=device,day,artist,plays&order=day.asc,artist.asc&user_id=eq.") + m_uid,
+                {}, [this, d](bool ok2, const QJsonDocument &counts, int) {
+            QJsonDocument out = d;
+            if (ok2 && d.isObject()) {
+                QJsonObject o = d.object();
+                o.insert(QStringLiteral("play_counts"), counts.array());
+                out = QJsonDocument(o);
+            }
+            const QString path = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) + "/music-data-" + m_username + ".json";
+            QFile f(path);
+            if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) { f.write(out.toJson(QJsonDocument::Indented)); setMessage("Saved to " + path); }
+            else setMessage(QStringLiteral("Couldn't save the file."));
+        });
     });
 }
 

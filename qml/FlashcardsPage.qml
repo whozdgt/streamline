@@ -78,6 +78,7 @@ Item {
     }
 
     component Link: Text {
+        font.family: fonts.family
         textFormat: Text.PlainText
         id: link
         signal clicked()
@@ -113,6 +114,7 @@ Item {
                 spacing: 14
 
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     width: parent.width
                     wrapMode: Text.Wrap
@@ -139,8 +141,9 @@ Item {
                         Column {
                             anchors { left: parent.left; leftMargin: 18; right: studyBtn.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                             spacing: 3
-                            Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: deckRow.modelData.name; font.pixelSize: 15; font.weight: Font.DemiBold; color: settings.ink }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: deckRow.modelData.name; font.pixelSize: 15; font.weight: Font.DemiBold; color: settings.ink }
                             Text {
+                                font.family: fonts.family
                                 textFormat: Text.PlainText
                                 width: parent.width; elide: Text.ElideRight
                                 font.pixelSize: 12; color: settings.inkSoft
@@ -206,6 +209,7 @@ Item {
                         onAccepted: { flashcards.renameDeck(root.deckId, text); root.note = "Renamed." }
                     }
                     Text {
+                        font.family: fonts.family
                         textFormat: Text.PlainText
                         height: 44
                         verticalAlignment: Text.AlignVCenter
@@ -257,12 +261,13 @@ Item {
                     }
                 }
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     visible: !settings.mobile && root.tool === "" && root.note === ""
                     font.pixelSize: 12; color: settings.inkSoft
                     text: "Ctrl+Enter adds the card. Tab moves between the two boxes."
                 }
-                Text { textFormat: Text.PlainText; visible: root.note !== ""; width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 13; color: settings.ink; text: root.note }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: root.note !== ""; width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 13; color: settings.ink; text: root.note }
 
                 Column {
                     visible: root.tool === "import"
@@ -309,8 +314,8 @@ Item {
                             visible: !cardRow.editing
                             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12; leftMargin: 16; rightMargin: 16 }
                             spacing: 6
-                            Text { textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; text: cardRow.modelData.front; font.pixelSize: 14; font.weight: Font.DemiBold; color: settings.ink }
-                            Text { textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; text: cardRow.modelData.back; font.pixelSize: 14; color: settings.inkSoft }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; text: cardRow.modelData.front; font.pixelSize: 14; font.weight: Font.DemiBold; color: settings.ink }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; text: cardRow.modelData.back; font.pixelSize: 14; color: settings.inkSoft }
                             Row {
                                 spacing: 22
                                 topPadding: 4
@@ -358,6 +363,7 @@ Item {
                     }
                 }
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     visible: root.cardList.length === 0
                     font.pixelSize: 14; color: settings.inkSoft
@@ -399,8 +405,9 @@ Item {
                     Item {
                         width: parent.width
                         height: 18
-                        Text { textFormat: Text.PlainText; text: root.practice ? "PRACTICE" : "REVIEW"; font.pixelSize: 11; font.letterSpacing: 1; color: settings.inkSoft }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; text: root.practice ? "PRACTICE" : "REVIEW"; font.pixelSize: 11; font.letterSpacing: 1; color: settings.inkSoft }
                         Text {
+                            font.family: fonts.family
                             textFormat: Text.PlainText
                             anchors.right: parent.right
                             font.pixelSize: 12; color: settings.inkSoft
@@ -431,6 +438,7 @@ Item {
                         Accessible.name: root.shown ? "Answer" : "Question. Press to show the answer"
                         Accessible.onPressAction: root.shown = true
                         Text {
+                            font.family: fonts.family
                             textFormat: Text.PlainText
                             x: 24; y: 18
                             text: root.shown ? "ANSWER" : "QUESTION"
@@ -442,6 +450,7 @@ Item {
                             anchors { left: parent.left; right: parent.right; leftMargin: 28; rightMargin: 28; verticalCenter: parent.verticalCenter; verticalCenterOffset: 20 }
                             spacing: 14
                             Text {
+                                font.family: fonts.family
                                 textFormat: Text.PlainText
                                 visible: root.shown
                                 width: parent.width
@@ -451,6 +460,7 @@ Item {
                                 font.pixelSize: 13; color: settings.inkSoft
                             }
                             Text {
+                                font.family: fonts.family
                                 textFormat: Text.PlainText
                                 width: parent.width
                                 wrapMode: Text.Wrap
@@ -467,7 +477,7 @@ Item {
                         width: parent.width
                         spacing: 14
                         Btn { label: "Show answer"; onClicked: root.shown = true }
-                        Text { textFormat: Text.PlainText; visible: !settings.mobile; height: 40; verticalAlignment: Text.AlignVCenter; font.pixelSize: 12; color: settings.inkSoft; text: "or press Space" }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; visible: !settings.mobile; height: 40; verticalAlignment: Text.AlignVCenter; font.pixelSize: 12; color: settings.inkSoft; text: "or press Space" }
                     }
                     Row {
                         id: rates
@@ -489,6 +499,7 @@ Item {
                                     onClicked: root.rate(rateItem.modelData.k)
                                 }
                                 Text {
+                                    font.family: fonts.family
                                     textFormat: Text.PlainText
                                     width: parent.width
                                     horizontalAlignment: Text.AlignHCenter
@@ -500,6 +511,7 @@ Item {
                         }
                     }
                     Text {
+                        font.family: fonts.family
                         textFormat: Text.PlainText
                         visible: root.shown
                         width: parent.width
@@ -515,13 +527,15 @@ Item {
                     visible: root.mode === "study" && root.currentId === ""
                     width: parent.width
                     spacing: 12
-                    Text { textFormat: Text.PlainText; text: "Session complete"; font.pixelSize: 26; font.weight: Font.DemiBold; color: settings.ink }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Session complete"; font.pixelSize: 26; font.weight: Font.DemiBold; color: settings.ink }
                     Text {
+                        font.family: fonts.family
                         textFormat: Text.PlainText
                         font.pixelSize: 14; color: settings.ink
                         text: root.plural(root.sessionTotal, "card") + " reviewed · " + root.sessionAgain + " repeated"
                     }
                     Text {
+                        font.family: fonts.family
                         textFormat: Text.PlainText
                         width: parent.width
                         wrapMode: Text.Wrap

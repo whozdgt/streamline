@@ -55,6 +55,7 @@ Item {
         radius: settings.round ? 12 : 0
         color: root.pri
         Text {
+            font.family: fonts.family
             textFormat: Text.PlainText
             id: bubbleText
             anchors.centerIn: parent

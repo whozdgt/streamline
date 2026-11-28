@@ -24,6 +24,8 @@ class Account : public QObject {
     Q_PROPERTY(bool showPlaylists READ showPlaylists NOTIFY changed)
     Q_PROPERTY(bool listeningPublic READ listeningPublic NOTIFY changed)
     Q_PROPERTY(bool showCounts READ showCounts NOTIFY changed)
+    // Who may see your top artists: "everyone", "friends" (you follow each other) or "nobody" (supabase/top_artists.sql)
+    Q_PROPERTY(QString topArtists READ topArtists NOTIFY changed)
     Q_PROPERTY(QString uid READ uid NOTIFY changed)
     Q_PROPERTY(bool syncPlaylists READ syncPlaylists WRITE setSyncPlaylists NOTIFY changed)
     Q_PROPERTY(QString avatarUrl READ avatarUrl NOTIFY changed)
@@ -50,6 +52,7 @@ public:
     bool showPlaylists() const { return m_showPlaylists; }
     bool listeningPublic() const { return m_listeningPublic; }
     bool showCounts() const { return m_showCounts; }
+    QString topArtists() const { return m_topArtists; }
     QString uid() const { return m_uid; }
     bool syncPlaylists() const { return m_syncPlaylists; }
     void setSyncPlaylists(bool on);
@@ -61,7 +64,8 @@ public:
     Q_INVOKABLE void signOut();
     Q_INVOKABLE void syncNow();
     Q_INVOKABLE void saveProfile(const QString &displayName, const QString &bio, const QString &visibility,
-                                 bool discoverable, bool showPlaylists, bool listeningPublic, bool showCounts);
+                                 bool discoverable, bool showPlaylists, bool listeningPublic, bool showCounts,
+                                 const QString &topArtists = QString());
     // For the social features: a signed-in request to the database.
     using Reply = std::function<void(bool ok, const QJsonDocument &doc, int status)>;
     void call(const QByteArray &verb, const QString &path, const QJsonDocument &body, const Reply &done,
@@ -92,6 +96,7 @@ private:
     void ensureToken(const std::function<void(bool)> &cb);
     void storeSession(const QJsonObject &o);
     void afterSignIn();
+    void patchProfile(const QList<QJsonObject> &tries, int i);
     void signOutLocal();
     void setMessage(const QString &m);
     void fail(const QString &m);
@@ -122,4 +127,5 @@ private:
     bool m_uploading = false;
     bool m_busy = false, m_syncing = false, m_discoverable = false, m_showPlaylists = false, m_syncPlaylists = true,
          m_listeningPublic = false, m_showCounts = true;
+    QString m_topArtists = QStringLiteral("friends");
 };
