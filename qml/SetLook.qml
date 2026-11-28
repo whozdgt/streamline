@@ -86,7 +86,7 @@ ColumnLayout {
                         id: fontCard
                         required property var modelData
                         readonly property bool on: (settings.uiFont || "") === modelData.key
-                        width: 156; height: 76
+                        width: 146; height: 76
                         radius: settings.round ? 14 : 0
                         color: on ? (settings.solid ? settings.hiSel : Qt.rgba(1, 1, 1, 0.65)) : "transparent"
                         border.width: on ? 2 : 1
