@@ -100,7 +100,7 @@ ColumnLayout {
                             x: 12; y: 10; width: parent.width - 24 - (fontCard.modelData.own ? 18 : 0)
                             spacing: 2
                             // each card shows its own font
-                            Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: "Aa Bb 123"; font.family: fontCard.modelData.family; font.pixelSize: Math.round(20 * fonts.scale); color: root.pri }
+                            Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: "Aa Bb 123"; font.family: fontCard.modelData.family; font.pixelSize: 20; color: root.pri }
                             Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: fontCard.modelData.t; font.pixelSize: Math.round(11 * fonts.scale); color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72) }
                         }
                         Text {
