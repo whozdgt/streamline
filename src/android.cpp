@@ -4,6 +4,7 @@
 
 #ifdef Q_OS_ANDROID
 #include <QCoreApplication>
+#include <QFileInfo>
 #include <QMetaObject>
 #include <QJniEnvironment>
 #include <QJniObject>
@@ -96,7 +97,20 @@ bool openFile(const QString &path, const QString &mime)
 {
     const QJniObject ctx = QNativeInterface::QAndroidApplication::context();
     if (!ctx.isValid()) return false;
-    const QJniObject file("java/io/File", "(Ljava/lang/String;)V", QJniObject::fromString(path).object<jstring>());
+    // The FileProvider can name any file (a pod's documents may be on an SD card, outside the usual folders), so this
+    // is what keeps the app's own private folder (sign-in tokens, settings, media-server tokens) from ever being handed
+    // to another app: only a real file outside it is shared. canonicalFilePath follows links, so a link can't sneak in.
+    const QString real = QFileInfo(path).canonicalFilePath();
+    if (real.isEmpty()) return false;
+    const QJniObject info = ctx.callObjectMethod("getApplicationInfo", "()Landroid/content/pm/ApplicationInfo;");
+    const QString dataDir = info.isValid() ? info.getObjectField<jstring>("dataDir").toString() : QString();
+    clearException();
+    if (dataDir.isEmpty()) return false;
+    const QString priv = QFileInfo(dataDir).canonicalFilePath();
+    for (const QString &root : {dataDir, priv}) {
+        if (!root.isEmpty() && (real == root || real.startsWith(root + QLatin1Char('/')))) return false;
+    }
+    const QJniObject file("java/io/File", "(Ljava/lang/String;)V", QJniObject::fromString(real).object<jstring>());
     const QJniObject authority = QJniObject::fromString(packageName(ctx) + QStringLiteral(".qtprovider"));
     const QJniObject uri = QJniObject::callStaticObjectMethod(
         "androidx/core/content/FileProvider", "getUriForFile",
