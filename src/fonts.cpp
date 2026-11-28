@@ -74,7 +74,7 @@ void Fonts::apply()
     if (choice == QLatin1String("system")) fam = m_system;
     else if (choice.startsWith(QLatin1String("file:")) && m_files.contains(choice.mid(5))) fam = m_files.value(choice.mid(5)).family;
     // Dialogs and anything not bound to fonts.family follow the application font.
-    const qreal scale = std::clamp(m_settings->value(QStringLiteral("fontScale"), 100).toInt(), 85, 130) / 100.0;
+    const qreal scale = std::clamp(m_settings->contains(QStringLiteral("fontScale")) ? m_settings->value(QStringLiteral("fontScale")).toInt() : 100, 85, 130) / 100.0;
     QFont f = QGuiApplication::font();
     f.setFamilies({fam, m_default, QStringLiteral("monospace")});
     f.setPixelSize(qRound(14 * scale));
