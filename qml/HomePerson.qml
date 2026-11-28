@@ -31,8 +31,8 @@ Rectangle {
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - av.width - parent.spacing
-                Text { textFormat: Text.PlainText; width: parent.width; text: root.person.name || ""; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri }
-                Text { textFormat: Text.PlainText; width: parent.width; text: "@" + (root.person.username || ""); elide: Text.ElideRight; font.pixelSize: 11; color: root.muted }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: root.person.name || ""; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: "@" + (root.person.username || ""); elide: Text.ElideRight; font.pixelSize: 11; color: root.muted }
             }
         }
         Item {      // what they are playing
@@ -46,6 +46,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     width: parent.width
                     elide: Text.ElideRight
@@ -55,6 +56,7 @@ Rectangle {
                     text: root.live ? "NOW PLAYING" : root.recent ? "LAST PLAYED · " + String(root.person.when).toUpperCase() : "NOT LISTENING"
                 }
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     visible: root.live || root.recent
                     width: parent.width; elide: Text.ElideRight
@@ -62,6 +64,7 @@ Rectangle {
                     text: root.person.title || ""
                 }
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     visible: root.live || root.recent
                     width: parent.width; elide: Text.ElideRight

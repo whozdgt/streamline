@@ -25,10 +25,11 @@ SettingItem {
         spacing: 0
         RowLayout {
             Layout.fillWidth: true
-            Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: root.label; elide: Text.ElideRight; font.pixelSize: 14; color: root.pri }
-            Text { textFormat: Text.PlainText; text: root.valueText !== "" ? root.valueText : String(root.value); font.pixelSize: 13; color: root.muted }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; text: root.label; elide: Text.ElideRight; font.pixelSize: 14; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; text: root.valueText !== "" ? root.valueText : String(root.value); font.pixelSize: 13; color: root.muted }
         }
         Text {
+            font.family: fonts.family
             textFormat: Text.PlainText
             visible: root.note !== ""
             Layout.fillWidth: true

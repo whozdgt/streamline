@@ -38,7 +38,7 @@ Item {
                     Rectangle {
                         required property var modelData
                         width: parent.width / 2; height: 40; color: "transparent"
-                        Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 14; font.weight: root.creating === parent.modelData.c ? Font.DemiBold : Font.Normal; color: root.pri }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 14; font.weight: root.creating === parent.modelData.c ? Font.DemiBold : Font.Normal; color: root.pri }
                         Rectangle {
                             anchors.bottom: parent.bottom; width: parent.width
                             height: root.creating === parent.modelData.c ? 3 : 1
@@ -50,8 +50,9 @@ Item {
             }
             Rectangle {
                 width: parent.width; height: 44; color: root.fieldFill; border.width: 1; border.color: root.fieldLine
-                Text { textFormat: Text.PlainText; visible: userIn.text.length === 0; x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Username"; font.pixelSize: 14; color: root.hint }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: userIn.text.length === 0; x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Username"; font.pixelSize: 14; color: root.hint }
                 TextInput {
+                    font.family: fonts.family
                     id: userIn
                     anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
                     verticalAlignment: TextInput.AlignVCenter; font.pixelSize: 14; color: root.pri; clip: true; maximumLength: 20
@@ -60,8 +61,9 @@ Item {
             }
             Rectangle {
                 width: parent.width; height: 44; color: root.fieldFill; border.width: 1; border.color: root.fieldLine
-                Text { textFormat: Text.PlainText; visible: passIn.text.length === 0; x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Password"; font.pixelSize: 14; color: root.hint }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: passIn.text.length === 0; x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Password"; font.pixelSize: 14; color: root.hint }
                 TextInput {
+                    font.family: fonts.family
                     id: passIn
                     anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
                     verticalAlignment: TextInput.AlignVCenter; font.pixelSize: 14; color: root.pri; clip: true
@@ -70,6 +72,7 @@ Item {
                 }
             }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: text !== ""
                 width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 12; color: root.pri
@@ -78,12 +81,13 @@ Item {
             Btn { width: parent.width; label: root.creating ? "Create account" : "Sign in"; enabled: !account.busy; onClicked: root.submit() }
             Btn { width: parent.width; primary: false; label: "Continue without an account"; onClicked: root.closeRequested() }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 width: parent.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 11; lineHeight: 1.4
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                 text: "Your music files never leave this " + (settings.mobile ? "phone" : "computer") + ".\nThere is no password reset, so keep your password safe."
             }
-            Text {      // the app stores require people to agree to the rules before they can post anything others see
+            Text { font.family: fonts.family;      // the app stores require people to agree to the rules before they can post anything others see
                 width: parent.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 11; lineHeight: 1.4
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                 linkColor: root.pri

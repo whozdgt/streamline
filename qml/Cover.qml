@@ -135,7 +135,7 @@ Item {
         width: rateText.implicitWidth + 24
         height: 30
         color: Qt.rgba(0, 0, 0, 0.62)
-        Text { textFormat: Text.PlainText; id: rateText; anchors.centerIn: parent; text: root.rate.toFixed(2) + "×"; font.pixelSize: 14; color: "white" }
+        Text { font.family: fonts.family; textFormat: Text.PlainText; id: rateText; anchors.centerIn: parent; text: root.rate.toFixed(2) + "×"; font.pixelSize: 14; color: "white" }
     }
     MouseArea {
         id: ma

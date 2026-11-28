@@ -22,6 +22,7 @@ Item {
     }
 
     Text {
+        font.family: fonts.family
         textFormat: Text.PlainText
         anchors.centerIn: parent
         width: parent.width - 20
@@ -51,6 +52,7 @@ Item {
             width: list.width
             height: list.height * 0.6
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: player.lyricState === "online"
                 y: 14
@@ -69,6 +71,7 @@ Item {
             width: list.width
             height: shown === "" ? 16 : label.implicitHeight + 16
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 id: label
                 x: root.centered ? 10 : 17

@@ -30,12 +30,14 @@ Item {
         border.color: settings.solid ? settings.boxLine : Qt.rgba(1, 1, 1, 0.8)
         Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 18; color: settings.ink }
         Text {
+            font.family: fonts.family
             textFormat: Text.PlainText
             visible: input.text.length === 0
             anchors { left: parent.left; leftMargin: 44; verticalCenter: parent.verticalCenter }
             text: "Search…"; font.pixelSize: 14; color: root.muted
         }
         TextInput {
+            font.family: fonts.family
             id: input
             anchors { fill: parent; leftMargin: 44; rightMargin: 14 }
             verticalAlignment: TextInput.AlignVCenter
@@ -60,11 +62,13 @@ Item {
                 height: 40
                 color: ma.containsMouse ? root.rowHover : root.rowFill
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     anchors { left: parent.left; leftMargin: 14; right: subText.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                     text: parent.modelData.name; elide: Text.ElideRight; font.pixelSize: 14; color: settings.ink
                 }
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     id: subText
                     anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }

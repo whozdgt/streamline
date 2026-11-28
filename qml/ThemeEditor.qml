@@ -59,6 +59,7 @@ ColumnLayout {
                     color: on ? settings.hiSel : "transparent"
                     Rectangle { visible: navRow.on; width: 3; height: parent.height; color: settings.accent }
                     Text {
+                        font.family: fonts.family
                         textFormat: Text.PlainText
                         x: 12; anchors.verticalCenter: parent.verticalCenter
                         text: navRow.modelData; font.pixelSize: 12; color: root.pri; opacity: navRow.on ? 1 : 0.7
@@ -69,7 +70,7 @@ ColumnLayout {
         Rectangle { x: 112; width: 1; height: parent.height; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.15) }
         Column {
             x: 128; y: 12; width: parent.width - 140; spacing: 8
-            Text { textFormat: Text.PlainText; text: "Songs"; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Songs"; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.pri }
             Rectangle {
                 width: parent.width; height: 38
                 color: settings.hiSel
@@ -85,7 +86,7 @@ ColumnLayout {
                 spacing: 14; height: 30
                 Rectangle {
                     width: 64; height: 30; color: root.pri
-                    Text { textFormat: Text.PlainText; anchors.centerIn: parent; text: "Play"; font.pixelSize: 12; color: settings.solid ? root.bgC : "white" }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: "Play"; font.pixelSize: 12; color: settings.solid ? root.bgC : "white" }
                 }
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
@@ -98,6 +99,7 @@ ColumnLayout {
 
     SectionLabel { text: "ACCENT COLOUR"; topPadding: settings.round ? 4 : 18 }
     Text {
+        font.family: fonts.family
         textFormat: Text.PlainText
         visible: settings.round
         Layout.fillWidth: true
@@ -122,7 +124,7 @@ ColumnLayout {
     RowLayout {
         Layout.topMargin: 8
         spacing: 12
-        Text { textFormat: Text.PlainText; text: "Hex"; font.pixelSize: 13; color: root.muted }
+        Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Hex"; font.pixelSize: 13; color: root.muted }
         HexField { hex: root.accentC.toString(); onPicked: (h) => settings.accent = Qt.color(h) }
     }
 
@@ -146,7 +148,7 @@ ColumnLayout {
         visible: settings.solid && !settings.round
         Layout.topMargin: 8
         spacing: 12
-        Text { textFormat: Text.PlainText; text: "Hex"; font.pixelSize: 13; color: root.muted }
+        Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Hex"; font.pixelSize: 13; color: root.muted }
         HexField { hex: root.bgC.toString(); onPicked: (h) => settings.bgColor = Qt.color(h) }
     }
 

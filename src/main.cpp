@@ -22,6 +22,7 @@
 #include "artistimages.h"
 #include "cover.h"
 #include "flashcards.h"
+#include "fonts.h"
 #include "pods.h"
 #include "speccatalog.h"
 #include "aimodels.h"
@@ -105,6 +106,7 @@ int main(int argc, char *argv[])
     settings->insert("homeOrder", st.value("homeOrder", "").toString());   // comma separated section keys, top to bottom
     settings->insert("homeOff", st.value("homeOff", "").toString());       // sections the person switched off
     settings->insert("homeTop", st.value("homeTop", "4w").toString());     // top artists: "4w" or "all"
+    settings->insert("uiFont", st.value("uiFont").toString());              // Settings › Look › Font (see fonts.h)
     settings->insert("ringCount", st.value("ringCount", 3).toInt());
     // Settings › Look › Theme. "midnight": pure black, every word in your accent colour, rounded shapes, glass bars.
     // "classic": your own background and text colours, square corners.
@@ -202,6 +204,7 @@ int main(int argc, char *argv[])
         else settings->insert(k, v);
     }
     refreshTheme();
+    Fonts fonts(settings);      // after --set, so a picture for CI can ask for a font
 
     // Phones show the app's background behind the status bar: its icons go dark on a light background, light on a dark one.
     const auto applyBars = [settings]() {
@@ -235,7 +238,7 @@ int main(int argc, char *argv[])
     Todos todos(&account);
     ServerManager servers(&library);
     Social social(&account, &library, &player);
-    PlayStats stats(&player, &library);
+    PlayStats stats(&player, &library, &account);
     social.setServerName([&](const QString &p) { return servers.serverNameFor(p); });
     UpdateChecker updater;
     Flashcards flashcards;
@@ -275,6 +278,7 @@ int main(int argc, char *argv[])
     ctx->setContextProperty("servers", &servers);
     ctx->setContextProperty("social", &social);
     ctx->setContextProperty("stats", &stats);
+    ctx->setContextProperty("fonts", &fonts);
     ctx->setContextProperty("folders", &folders);
     ctx->setContextProperty("updater", &updater);
     ctx->setContextProperty("flashcards", &flashcards);

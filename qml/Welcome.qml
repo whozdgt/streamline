@@ -70,6 +70,7 @@ Item {
             anchors.centerIn: parent
             spacing: 6
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 id: hello
                 width: card.width - 72
@@ -81,6 +82,7 @@ Item {
                 color: settings.ink
             }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 id: sub
                 width: hello.width

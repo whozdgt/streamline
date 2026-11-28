@@ -45,7 +45,7 @@ Item {
             x: 20; y: 28
             width: parent.width - 40
             spacing: 12
-            Text { textFormat: Text.PlainText; text: "Add a server"; font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Add a server"; font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri }
             Item {
                 width: parent.width; height: 40
                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.15) }
@@ -61,7 +61,7 @@ Item {
                             Accessible.role: Accessible.PageTab
                             Accessible.name: modelData.t
                             Accessible.selected: sel
-                            Text { textFormat: Text.PlainText; id: tabName; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 14; font.weight: parent.sel ? Font.DemiBold : Font.Normal; color: root.pri }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; id: tabName; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 14; font.weight: parent.sel ? Font.DemiBold : Font.Normal; color: root.pri }
                             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 3; visible: parent.sel; color: settings.accent }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.kind = parent.modelData.k }
                         }
@@ -73,6 +73,7 @@ Item {
                 spacing: 4
                 Field { id: urlIn; width: parent.width; nextField: userIn; placeholder: "Server address"; onAccepted: userIn.focusInput() }
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 11
                     color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
@@ -91,6 +92,7 @@ Item {
                 onToggled: root.selfSigned = !root.selfSigned
             }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: root.resultText !== ""
                 width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 12
@@ -98,6 +100,7 @@ Item {
                 text: root.resultText
             }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: servers.testing
                 width: parent.width; font.pixelSize: 12; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
@@ -111,6 +114,7 @@ Item {
                 Btn { label: "Cancel"; large: settings.mobile; width: settings.mobile ? Math.max(implicitWidth, (parent.width - 8) * 0.4) : implicitWidth; primary: false; onClicked: root.closeRequested() }
             }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 width: parent.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter; font.pixelSize: 11; lineHeight: 1.4
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)

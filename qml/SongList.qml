@@ -44,12 +44,14 @@ ListView {
             anchors { fill: parent; leftMargin: 14; rightMargin: settings.round && list.compact ? 4 : 14 }
             spacing: 0
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: !list.compact
                 Layout.fillWidth: true; Layout.preferredWidth: 100
                 text: row.title; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.Medium; color: list.pri
             }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: !list.compact
                 Layout.fillWidth: true; Layout.preferredWidth: 100
@@ -59,14 +61,15 @@ ListView {
                 visible: list.compact
                 Layout.fillWidth: true; Layout.preferredWidth: 100
                 spacing: 2
-                Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: row.title; elide: Text.ElideRight; font.pixelSize: settings.round ? 15 : 14; font.weight: settings.round ? Font.Bold : Font.Medium; color: list.pri }
-                Text { textFormat: Text.PlainText; Layout.fillWidth: true; text: row.artist; elide: Text.ElideRight; font.pixelSize: 12; color: list.muted }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; text: row.title; elide: Text.ElideRight; font.pixelSize: settings.round ? 15 : 14; font.weight: settings.round ? Font.Bold : Font.Medium; color: list.pri }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; text: row.artist; elide: Text.ElideRight; font.pixelSize: 12; color: list.muted }
             }
             Item {
                 Layout.preferredWidth: 100; Layout.preferredHeight: 20
                 visible: settings.badges && !list.compact
                 Rectangle { visible: row.hires; width: 3; height: parent.height; color: settings.accent }
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     x: 8; anchors.verticalCenter: parent.verticalCenter
                     text: row.badge; font.pixelSize: 12; color: row.hires ? list.pri : list.muted
@@ -76,7 +79,7 @@ ListView {
                 Layout.preferredWidth: 28; Layout.preferredHeight: 20
                 Icon { visible: row.remote; anchors.centerIn: parent; name: "cloud"; size: 14; color: list.muted }
             }
-            Text { textFormat: Text.PlainText; visible: !(settings.round && list.compact); Layout.preferredWidth: 56; horizontalAlignment: Text.AlignRight; text: row.duration; font.pixelSize: 14; color: list.muted }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; visible: !(settings.round && list.compact); Layout.preferredWidth: 56; horizontalAlignment: Text.AlignRight; text: row.duration; font.pixelSize: 14; color: list.muted }
             IconButton {      // Midnight, phone: the song's menu (add to a playlist…), as well as a long press
                 visible: settings.round && list.compact
                 z: 2
@@ -99,6 +102,7 @@ ListView {
     }
 
     Text {
+        font.family: fonts.family
         textFormat: Text.PlainText
         anchors.centerIn: parent
         width: parent.width - 48

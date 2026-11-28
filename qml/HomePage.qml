@@ -39,6 +39,7 @@ Flickable {
             width: parent.width
             spacing: 2
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 height: 44
                 verticalAlignment: Text.AlignVCenter
@@ -49,6 +50,7 @@ Flickable {
                 color: root.pri
             }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 width: parent.width
                 elide: Text.ElideRight
@@ -80,6 +82,7 @@ Flickable {
                         Accessible.checked: on
                         Accessible.onPressAction: library.source = modelData.id
                         Text {
+                            font.family: fonts.family
                             textFormat: Text.PlainText
                             id: pillText
                             anchors.centerIn: parent
@@ -111,6 +114,7 @@ Flickable {
                 width: Math.max(0, parent.width - head.pic - head.spacing - (root.compact ? 0 : 190))
                 spacing: 4
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     text: root.hour < 12 ? "Good morning" : root.hour < 18 ? "Good afternoon" : "Good evening"
                     font.pixelSize: root.compact ? 13 : 14
@@ -120,6 +124,7 @@ Flickable {
                     width: parent.width
                     spacing: 16
                     Text {
+                        font.family: fonts.family
                         textFormat: Text.PlainText
                         width: Math.min(implicitWidth, parent.width)
                         text: account.signedIn ? (account.displayName || account.username) : "Guest"
@@ -138,6 +143,7 @@ Flickable {
                     }
                 }
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     visible: account.signedIn
                     text: "@" + account.username

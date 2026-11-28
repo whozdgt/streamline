@@ -33,6 +33,7 @@ Flickable {
         Rectangle { anchors { left: parent.left; leftMargin: 44; right: parent.right; bottom: parent.bottom } height: 1; color: settings.ink; opacity: 0.08 }
         Icon { x: 4; anchors.verticalCenter: parent.verticalCenter; name: row.icon; size: 24; color: settings.ink }
         Text {
+            font.family: fonts.family
             textFormat: Text.PlainText
             x: 44; anchors.verticalCenter: parent.verticalCenter
             width: parent.width - x - 80
@@ -41,6 +42,7 @@ Flickable {
             color: settings.ink
         }
         Text {
+            font.family: fonts.family
             textFormat: Text.PlainText
             anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
             text: row.ticked ? "✓" : row.detail
@@ -67,6 +69,7 @@ Flickable {
         LibRow { icon: "song"; label: "Songs"; onPicked: root.showView("songs") }
 
         Text {
+            font.family: fonts.family
             textFormat: Text.PlainText
             topPadding: 30; bottomPadding: 6; leftPadding: 4
             text: "SOURCES"
@@ -90,6 +93,7 @@ Flickable {
         LibRow { icon: "plus"; label: "Add a server"; onPicked: root.addServer() }
 
         Text {
+            font.family: fonts.family
             textFormat: Text.PlainText
             topPadding: 30; bottomPadding: 6; leftPadding: 4
             text: "MORE"

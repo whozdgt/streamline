@@ -31,6 +31,7 @@ ColumnLayout {
             label: "Check now"
             keywords: "update upgrade install check now restart release page"
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: updater.status !== ""
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
@@ -51,6 +52,7 @@ ColumnLayout {
                 Btn { visible: updater.available && !updater.canInstall; large: true; label: "Open release page"; primary: false; onClicked: updater.openReleasePage() }
             }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: updater.available && !updater.canInstall
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
@@ -65,6 +67,7 @@ ColumnLayout {
                 Rectangle { width: parent.width * updater.progress; height: parent.height; color: settings.accent }
             }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: updater.installing && !updater.packaged
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
@@ -80,6 +83,7 @@ ColumnLayout {
             label: "Privacy policy and terms"
             keywords: "privacy policy terms data delete account legal"
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
                 text: "No ads, no tracking. Your music stays on your device; an account is optional."
@@ -102,6 +106,7 @@ ColumnLayout {
             label: "What's new"
             keywords: "release notes changes changelog"
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.pri
                 text: updater.notes

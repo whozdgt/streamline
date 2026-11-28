@@ -19,6 +19,7 @@ Item {
         height: Math.max(28, stripText.implicitHeight + 14)
         color: settings.ink
         Text {
+            font.family: fonts.family
             textFormat: Text.PlainText
             id: stripText
             anchors { left: parent.left; leftMargin: 14; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }

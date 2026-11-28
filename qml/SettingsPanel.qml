@@ -54,7 +54,7 @@ Rectangle {
             return "Music folder" + (n > 0 ? " · " + n + (n === 1 ? " server" : " servers") : "")
         }
         if (k === "sound") return "Bit-perfect " + (settings.bitPerfect ? "on" : "off") + " · quality badges " + (settings.badges ? "on" : "off")
-        if (k === "look") return "Size, colours, lyrics, cover art"
+        if (k === "look") return "Theme, font, size, colours, lyrics, cover art"
         if (k === "ai") {
             ai.revision
             const ms = ai.models()
@@ -111,7 +111,7 @@ Rectangle {
         width: 160
         height: parent.height
         topPadding: 20
-        Text { textFormat: Text.PlainText; text: "Settings"; font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri; leftPadding: 14; bottomPadding: 14 }
+        Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Settings"; font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri; leftPadding: 14; bottomPadding: 14 }
         Repeater {
             model: root.cats
             SetNavItem {
@@ -146,6 +146,7 @@ Rectangle {
                 onClicked: root.goBack()
             }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 anchors {
                     left: backBtn.visible ? backBtn.right : parent.left; leftMargin: backBtn.visible ? 4 : 20
@@ -190,8 +191,8 @@ Rectangle {
                     Column {
                         anchors { left: parent.left; leftMargin: 64; right: chev.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                         spacing: 2
-                        Text { textFormat: Text.PlainText; width: parent.width; text: row.modelData.t; elide: Text.ElideRight; font.pixelSize: 16; font.weight: Font.DemiBold; color: root.pri }
-                        Text { textFormat: Text.PlainText; width: parent.width; text: root.summary(row.modelData.k); elide: Text.ElideRight; font.pixelSize: 12; color: root.muted }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: row.modelData.t; elide: Text.ElideRight; font.pixelSize: 16; font.weight: Font.DemiBold; color: root.pri }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: root.summary(row.modelData.k); elide: Text.ElideRight; font.pixelSize: 12; color: root.muted }
                     }
                     Icon { id: chev; anchors.right: parent.right; anchors.rightMargin: 20; anchors.verticalCenter: parent.verticalCenter; name: "chevron"; size: 18; color: root.pri }
                     Rectangle { anchors.left: parent.left; anchors.leftMargin: 64; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 1; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.08) }
@@ -217,6 +218,7 @@ Rectangle {
                 transform: Translate { id: shift }
 
                 Text {
+                    font.family: fonts.family
                     textFormat: Text.PlainText
                     visible: root.searching && pages.implicitHeight < 2
                     x: 20; y: 16

@@ -1,6 +1,6 @@
 import QtQuick
 
-// The artists you play most. Counted on this device only (see PlayStats).
+// The artists you play most: on this device, plus your other devices when signed in (see PlayStats).
 Item {
     id: root
     property bool compact: false
@@ -27,7 +27,7 @@ Item {
                     color: on ? (settings.solid ? settings.hiSel : Qt.rgba(1, 1, 1, 0.65)) : "transparent"
                     border.width: 1
                     border.color: on ? settings.accent : Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.25)
-                    Text { textFormat: Text.PlainText; id: lbl; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 12; color: on ? root.pri : root.muted }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; id: lbl; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 12; color: on ? root.pri : root.muted }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: settings.homeTop = parent.modelData.k }
                 }
             }
@@ -56,19 +56,20 @@ Item {
                         Rectangle {
                             width: Math.max(28, rank.implicitWidth + 12); height: 28
                             color: Qt.rgba(0, 0, 0, 0.72)
-                            Text { textFormat: Text.PlainText; id: rank; anchors.centerIn: parent; text: cell.index + 1; font.pixelSize: 13; font.weight: Font.DemiBold; color: "white" }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; id: rank; anchors.centerIn: parent; text: cell.index + 1; font.pixelSize: 13; font.weight: Font.DemiBold; color: "white" }
                         }
                     }
                     Column {
                         width: parent.width
-                        Text { textFormat: Text.PlainText; width: parent.width; text: cell.modelData.name; elide: Text.ElideRight; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.pri }
-                        Text { textFormat: Text.PlainText; width: parent.width; text: cell.modelData.plays + (cell.modelData.plays === 1 ? " play" : " plays"); font.pixelSize: 11; color: root.muted }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.name; elide: Text.ElideRight; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.pri }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.plays + (cell.modelData.plays === 1 ? " play" : " plays"); font.pixelSize: 11; color: root.muted }
                     }
                 }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openArtist(cell.modelData.name) }
             }
         }
         Text {
+            font.family: fonts.family
             textFormat: Text.PlainText
             visible: root.artists.length === 0
             width: parent.width
@@ -77,7 +78,9 @@ Item {
             font.pixelSize: 12
             color: root.muted
             text: stats.total === 0
-                ? "Play some music and the artists you listen to most will show up here. This is counted on this device and never uploaded."
+                ? (account.signedIn && stats.syncOn && !stats.needsSetup
+                   ? "Play some music and the artists you listen to most will show up here, counted across all your devices."
+                   : "Play some music and the artists you listen to most will show up here.")
                 : "Nothing played in the last 4 weeks. Try “All time”."
         }
     }

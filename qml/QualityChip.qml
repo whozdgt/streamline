@@ -18,7 +18,7 @@ Item {
         id: col
         x: 11
         anchors.verticalCenter: parent.verticalCenter
-        Text { textFormat: Text.PlainText; text: root.line1; font.pixelSize: 11; font.weight: Font.DemiBold; color: root.pri }
-        Text { textFormat: Text.PlainText; text: root.line2; font.pixelSize: 10; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72) }
+        Text { font.family: fonts.family; textFormat: Text.PlainText; text: root.line1; font.pixelSize: 11; font.weight: Font.DemiBold; color: root.pri }
+        Text { font.family: fonts.family; textFormat: Text.PlainText; text: root.line2; font.pixelSize: 10; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72) }
     }
 }

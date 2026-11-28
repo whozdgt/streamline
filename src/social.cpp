@@ -1,5 +1,7 @@
 #include "social.h"
 
+#include <memory>
+
 #include <QDateTime>
 #include <QJsonArray>
 #include <QRegularExpression>
@@ -132,7 +134,7 @@ void Social::forgetEverything()
 {
     m_results.clear(); m_following.clear(); m_requests.clear(); m_activity.clear();
     m_friendPlaylists.clear(); m_blocked.clear(); m_playlists.clear();
-    m_profile.clear(); m_listening.clear(); m_playlist.clear(); m_matched.clear();
+    m_profile.clear(); m_listening.clear(); m_playlist.clear(); m_tops.clear(); m_matched.clear();
     m_openUser.clear(); m_lastQuery.clear(); m_searching = false;
     ++m_searchGen; ++m_profileGen; ++m_playlistGen;
     emit resultsChanged(); emit listsChanged(); emit profileChanged(); emit playlistChanged();
@@ -255,6 +257,7 @@ void Social::loadProfile(const QString &username, bool preview, bool quiet)
         m_profile = QVariantMap{{"username", username}, {"loading", true}, {"missing", false}};
         m_playlists.clear();
         m_listening.clear();
+        m_tops.clear();
         emit profileChanged();
     }
     rpc("social_profile", QJsonObject{{"uname", username}}, [this, gen, preview](bool ok, const QJsonDocument &d, int st) {
@@ -266,6 +269,7 @@ void Social::loadProfile(const QString &username, bool preview, bool quiet)
             m_profile["missing"] = true;
             m_playlists.clear();
             m_listening.clear();
+            m_tops.clear();
             emit profileChanged();
             return;
         }
@@ -305,9 +309,31 @@ void Social::loadProfile(const QString &username, bool preview, bool quiet)
         if (locked || shared < 0) m_playlists.clear();
         if (!listeningNow) m_listening.clear();
         emit profileChanged();
-        if (locked) return;
 
         const QString id = str(o, "id");
+        // Top artists follow their own setting (everyone, friends, nobody), not Public/Private, so even a locked
+        // profile can show them. The database decides; it answers with nothing when you may not see them.
+        // Previewing your own profile shows them only if a stranger could see them.
+        if (!preview || m_acc->topArtists() == QLatin1String("everyone")) {
+            auto tops = std::make_shared<QVariantMap>();
+            for (const int days : {28, 0}) {
+                rpc("social_top_artists", QJsonObject{{"uid", id}, {"days", days}}, [this, gen, days, tops](bool ok2, const QJsonDocument &d2, int) {
+                    if (gen != m_profileGen) return;
+                    QVariantList list;
+                    if (ok2)
+                        for (const QJsonValue &v : d2.array()) {
+                            const QJsonObject ao = v.toObject();
+                            list.push_back(QVariantMap{{"name", str(ao, "artist")}, {"plays", ao.value(QLatin1String("plays")).toInt()}});
+                        }
+                    tops->insert(days ? QStringLiteral("recent") : QStringLiteral("all"), list);
+                    if (tops->size() < 2) return;
+                    m_tops = (tops->value("recent").toList().isEmpty() && tops->value("all").toList().isEmpty()) ? QVariantMap() : *tops;
+                    emit profileChanged();
+                });
+            }
+        }
+        if (locked) return;
+
         if (shared >= 0)
             rpc("social_playlists", QJsonObject{{"owner_id", id}}, [this, gen](bool ok2, const QJsonDocument &d2, int) {
                 if (gen != m_profileGen || !ok2) return;

@@ -10,5 +10,5 @@ Rectangle {
     radius: settings.round ? height / 2 : 0
     color: settings.round ? settings.chipFill : settings.solid ? settings.boxHover : Qt.rgba(1, 1, 1, 0.85)
     Rectangle { visible: root.accent && !settings.round; width: 3; height: parent.height; color: settings.accent }
-    Text { textFormat: Text.PlainText; id: lbl; anchors.centerIn: parent; text: root.text; font.pixelSize: 11; color: settings.ink }
+    Text { font.family: fonts.family; textFormat: Text.PlainText; id: lbl; anchors.centerIn: parent; text: root.text; font.pixelSize: 11; color: settings.ink }
 }

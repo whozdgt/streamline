@@ -19,6 +19,7 @@ Rectangle {
     border.color: edit.activeFocus ? Qt.rgba(pri.r, pri.g, pri.b, 0.6) : Qt.rgba(0, 0, 0, 0.2)
 
     Text {
+        font.family: fonts.family
         textFormat: Text.PlainText
         visible: edit.text.length === 0
         x: 14; y: 12
@@ -29,6 +30,7 @@ Rectangle {
         color: settings.round ? settings.inkSoft : Qt.rgba(0, 0, 0, 0.5)
     }
     TextEdit {
+        font.family: fonts.family
         id: edit
         anchors { fill: parent; leftMargin: 14; rightMargin: 14; topMargin: 12; bottomMargin: 12 }
         font.pixelSize: 14

@@ -1,6 +1,7 @@
 import QtQuick
 
 Text {
+    font.family: fonts.family
     textFormat: Text.PlainText
     font.pixelSize: 11
     font.letterSpacing: 1

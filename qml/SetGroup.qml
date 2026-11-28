@@ -32,6 +32,7 @@ ColumnLayout {
     }
 
     Text {
+        font.family: fonts.family
         textFormat: Text.PlainText
         visible: root.title !== ""
         Layout.fillWidth: true

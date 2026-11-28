@@ -31,6 +31,7 @@ Rectangle {
 
             Icon { name: "pod"; size: 44; color: settings.accent }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 width: parent.width
                 wrapMode: Text.Wrap
@@ -41,6 +42,7 @@ Rectangle {
                 color: settings.ink
             }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 width: parent.width
                 wrapMode: Text.Wrap
@@ -60,8 +62,9 @@ Rectangle {
                     x: 18; y: 18
                     width: parent.width - 36
                     spacing: 16
-                    Text { textFormat: Text.PlainText; text: "On-device AI for Pods"; font.pixelSize: 18; font.weight: Font.DemiBold; color: settings.ink }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "On-device AI for Pods"; font.pixelSize: 18; font.weight: Font.DemiBold; color: settings.ink }
                     Text {
+                        font.family: fonts.family
                         textFormat: Text.PlainText
                         width: parent.width
                         wrapMode: Text.Wrap
@@ -86,6 +89,7 @@ Rectangle {
                         onToggled: root.wantWriter = !root.wantWriter
                     }
                     Text {
+                        font.family: fonts.family
                         textFormat: Text.PlainText
                         width: parent.width
                         wrapMode: Text.Wrap
@@ -119,6 +123,7 @@ Rectangle {
                 }
             }
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 width: parent.width
                 wrapMode: Text.Wrap

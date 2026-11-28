@@ -19,6 +19,7 @@ Rectangle {
     border.color: input.activeFocus ? Qt.rgba(pri.r, pri.g, pri.b, 0.6) : Qt.rgba(0, 0, 0, 0.2)
 
     Text {
+        font.family: fonts.family
         textFormat: Text.PlainText
         visible: input.text.length === 0
         x: 14
@@ -30,6 +31,7 @@ Rectangle {
         color: settings.round ? settings.inkSoft : Qt.rgba(0, 0, 0, 0.5)      // Midnight's boxes are dark: the hint must still read
     }
     TextInput {
+        font.family: fonts.family
         id: input
         anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
         verticalAlignment: TextInput.AlignVCenter

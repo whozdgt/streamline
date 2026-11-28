@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Dialogs
 
-// Settings › Look: size, window, colours, lyrics and pictures, cover art.
+// Settings › Look: theme, font, size, window, colours, lyrics and pictures, cover art.
 ColumnLayout {
     id: root
     readonly property color pri: settings.ink
@@ -16,6 +17,7 @@ ColumnLayout {
             label: "Theme"
             keywords: "theme midnight classic dark black style look rounded"
             Text {
+                font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
@@ -42,7 +44,7 @@ ColumnLayout {
                         Accessible.onPressAction: settings.theme = modelData.k
                         Column {
                             x: 14; y: 14; spacing: 6
-                            Text { textFormat: Text.PlainText; text: themeCard.modelData.t; font.pixelSize: 15; font.weight: Font.Bold; color: themeCard.modelData.fg }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; text: themeCard.modelData.t; font.pixelSize: 15; font.weight: Font.Bold; color: themeCard.modelData.fg }
                             Row {
                                 spacing: 6
                                 Rectangle { width: 26; height: 26; radius: themeCard.modelData.r * 0.6; color: settings.accent }
@@ -57,6 +59,84 @@ ColumnLayout {
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: settings.theme = themeCard.modelData.k }
                     }
                 }
+            }
+        }
+    }
+
+    SetGroup {
+        title: "Font"
+        section: "Look"
+        SetBlock {
+            label: "Font"
+            keywords: "font fonts typeface type letters custom own add upload ttf otf system"
+            Text {
+                font.family: fonts.family
+                textFormat: Text.PlainText
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3
+                color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
+                text: "The font for everything in Streamline. Add your own from a .ttf or .otf file: Streamline keeps a copy, so it keeps working if the file moves."
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 12
+                Repeater {
+                    model: [{ key: "", family: fonts.defaultFamily, t: "Streamline's" }, { key: "system", family: fonts.systemFamily, t: "This device's" }]
+                        .concat(fonts.custom.map(c => ({ key: c.key, family: c.family, t: c.family, own: true })))
+                    Rectangle {
+                        id: fontCard
+                        required property var modelData
+                        readonly property bool on: (settings.uiFont || "") === modelData.key
+                        width: 146; height: 76
+                        radius: settings.round ? 14 : 0
+                        color: on ? (settings.solid ? settings.hiSel : Qt.rgba(1, 1, 1, 0.65)) : "transparent"
+                        border.width: on ? 2 : 1
+                        border.color: on ? settings.accent : Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.25)
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.name: modelData.t
+                        Accessible.checked: on
+                        Accessible.onPressAction: settings.uiFont = modelData.key
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: settings.uiFont = fontCard.modelData.key }
+                        Column {
+                            x: 12; y: 10; width: parent.width - 24 - (fontCard.modelData.own ? 18 : 0)
+                            spacing: 2
+                            // each card shows its own font
+                            Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: "Aa Bb 123"; font.family: fontCard.modelData.family; font.pixelSize: 20; color: root.pri }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: fontCard.modelData.t; font.pixelSize: 11; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72) }
+                        }
+                        Text {
+                            font.family: fonts.family
+                            textFormat: Text.PlainText
+                            visible: fontCard.modelData.own === true
+                            anchors { right: parent.right; top: parent.top; margins: 6 }
+                            text: "✕"; font.pixelSize: 13
+                            color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.6)
+                            Accessible.role: Accessible.Button
+                            Accessible.name: "Remove " + fontCard.modelData.family
+                            MouseArea { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; onClicked: fonts.removeFont(fontCard.modelData.key) }
+                        }
+                    }
+                }
+            }
+            Flow {
+                Layout.fillWidth: true
+                Layout.topMargin: 4
+                spacing: 8
+                Btn { large: true; primary: false; label: "Add a font…"; onClicked: fontDialog.open() }
+            }
+            Text {
+                font.family: fonts.family
+                textFormat: Text.PlainText
+                visible: fonts.message !== ""
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12
+                color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
+                text: fonts.message
+            }
+            FileDialog {
+                id: fontDialog
+                title: "Choose a font file"
+                // A phone's picker filters by file type, and font files often aren't labelled as fonts there: show everything.
+                nameFilters: settings.mobile ? ["All files (*)"] : ["Fonts (*.ttf *.otf *.ttc)", "All files (*)"]
+                onAccepted: fonts.importFont(String(selectedFile))
             }
         }
     }
