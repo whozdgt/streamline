@@ -69,6 +69,7 @@ ColumnLayout {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
+                visible: settings.tutorialSeen !== true
                 text: "Stream from your own Navidrome, Subsonic or Jellyfin server."
             }
             Repeater {

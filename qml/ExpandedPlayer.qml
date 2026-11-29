@@ -17,7 +17,7 @@ Item {
     // The first time the spinning record shows: how to use it (once; Settings › Look turns it back on with the record)
     TipCard {
         z: 5
-        visible: root.visible && settings.recordCover && !settings.tipRecord && bigCover.visible
+        visible: root.visible && settings.recordCover && !settings.tipRecord && settings.tutorialSeen !== true && bigCover.visible
                  && (settings.screenshot !== true || settings.startPanel === "tips")
         width: Math.min(320, root.width - 32)
         x: center.x + (center.width - width) / 2

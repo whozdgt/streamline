@@ -44,7 +44,7 @@ SettingItem {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                visible: root.note !== ""
+                visible: root.showNote
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap             // a long note must wrap, or it pushes the switch off a narrow screen
                 text: root.note

@@ -100,7 +100,7 @@ int main(int argc, char *argv[])
     auto *settings = new QQmlPropertyMap(&app);
     const auto flag = [&](const char *k, bool d) { settings->insert(k, st.value(k, d).toBool()); };
     flag("frosted", true); flag("autoUpdateCheck", true); flag("adaptive", true); flag("lyrics", true); flag("onlineLyrics", true); flag("badges", true);
-    flag("recordCover", false); flag("tipRecord", false); flag("tipHome", false); flag("phoneGrid", false); flag("bitPerfect", true); flag("matchRate", true); flag("artistSplit", true); flag("onlineArtistPhotos", true);
+    flag("recordCover", false); flag("tipRecord", false); flag("tipHome", false); flag("tutorialSeen", false); flag("phoneGrid", false); flag("bitPerfect", true); flag("matchRate", true); flag("artistSplit", true); flag("onlineArtistPhotos", true);
     // Home page layout. Until homeCustom is set the page uses its built-in default (which differs for guests and signed-in people).
     flag("homeCustom", false);
     settings->insert("homeOrder", st.value("homeOrder", "").toString());   // comma separated section keys, top to bottom

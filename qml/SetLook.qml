@@ -67,6 +67,7 @@ ColumnLayout {
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
+                visible: settings.tutorialSeen !== true
                 text: "Either upload your own font (a .ttf or .otf file), or choose Streamline's own font."
             }
             Flow {
@@ -214,6 +215,7 @@ ColumnLayout {
         ToggleRow {
             label: "Look up lyrics online"
             note: "All lyrics come from lrclib.net."
+            keepNote: true
             keywords: "lyrics lrclib internet privacy"
             checked: settings.onlineLyrics
             onToggled: settings.onlineLyrics = !settings.onlineLyrics
@@ -221,6 +223,7 @@ ColumnLayout {
         ToggleRow {
             label: "Fetch artist pictures online"
             note: "Sends artist names to Deezer"
+            keepNote: true
             keywords: "artist photos images deezer internet privacy"
             checked: settings.onlineArtistPhotos
             onToggled: settings.onlineArtistPhotos = !settings.onlineArtistPhotos

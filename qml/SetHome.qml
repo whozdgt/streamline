@@ -22,12 +22,13 @@ ColumnLayout {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
+                visible: settings.tutorialSeen !== true
                 text: "Choose the layout of your home screen."
             }
             TipCard {      // shown once
                 Layout.fillWidth: true
                 Layout.topMargin: 6
-                visible: !settings.tipHome && (settings.screenshot !== true || settings.startPanel === "tips")
+                visible: !settings.tipHome && settings.tutorialSeen !== true && (settings.screenshot !== true || settings.startPanel === "tips")
                 title: "Arrange your home screen"
                 body: "Turn a section on or off with its switch, and move it up or down with the arrows. Changes show straight away."
                 onDismissed: settings.tipHome = true
@@ -61,7 +62,7 @@ ColumnLayout {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                visible: !account.signedIn
+                visible: !account.signedIn && settings.tutorialSeen !== true
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: "Your friends and follow requests join this list once you sign in."
             }
@@ -86,7 +87,8 @@ ColumnLayout {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
-                text: (account.signedIn && stats.syncOn && !stats.needsSetup
+                text: settings.tutorialSeen === true ? stats.total + (stats.total === 1 ? " play" : " plays") + " counted so far."
+                    : (account.signedIn && stats.syncOn && !stats.needsSetup
                        ? "Your top artists come from what you play on all your devices. Your account keeps how many times you played each artist, by day for the last four weeks and in total before that; never song titles or times of day. Who else can see them is on your profile page. "
                        : "Your top artists come from what you play. It is counted and kept on this device only. ")
                       + stats.total + (stats.total === 1 ? " play" : " plays") + " counted so far."

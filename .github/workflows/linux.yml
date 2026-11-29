@@ -101,6 +101,11 @@ jobs:
           shot search-typed 393x852 "--mobile --set startView=search --set startSearch=chem"
           shot search-desktop 1280x800 "--set startView=search --set startSearch=chem"
           shot flashcards 393x852 "--mobile --set startView=flashcards"
+          # Settings before and after the tutorial (tutorialSeen hides the notes that explain each setting)
+          for page in look home library sound ai; do
+            shot "set-$page" 393x852 "--mobile --set startSettings=$page"
+            shot "set-$page-tutorial" 393x852 "--mobile --set startSettings=$page --set tutorialSeen=true"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
