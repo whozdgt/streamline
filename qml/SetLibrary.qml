@@ -69,7 +69,7 @@ ColumnLayout {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
-                text: "Stream from your own Navidrome, Subsonic or Jellyfin server. Songs play as the original files, never re-encoded."
+                text: "Stream from your own Navidrome, Subsonic or Jellyfin server."
             }
             Repeater {
                 model: { servers.revision; return servers.list() }
@@ -124,7 +124,7 @@ ColumnLayout {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; Layout.topMargin: 4; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
-                text: "Your password itself is never saved. Navidrome/Subsonic keeps a one-way sign-in token and Jellyfin keeps an access token, in a private file only your user can read."
+                text: "Your password is never saved."
             }
         }
     }

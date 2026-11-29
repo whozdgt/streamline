@@ -97,6 +97,10 @@ jobs:
           shot home-tip 393x852 "--mobile --set startSettings=home --set startPanel=tips"
           shot ai 393x852 "--mobile --set startSettings=ai"
           shot record-tip 393x852 "--mobile --set startExpanded=true --set recordCover=true --set startPanel=tips"
+          shot search 393x852 "--mobile --set startView=search"
+          shot search-typed 393x852 "--mobile --set startView=search --set startSearch=chem"
+          shot search-desktop 1280x800 "--set startView=search --set startSearch=chem"
+          shot flashcards 393x852 "--mobile --set startView=flashcards"
 
       - uses: actions/upload-artifact@v4
         with:

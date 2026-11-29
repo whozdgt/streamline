@@ -125,10 +125,10 @@ Window {
     }
     Timer { id: tuckSettle; interval: 450 }      // while the bars change size, the list under them settles
     // Phones: which tab is lit, and what tapping one does
-    readonly property string currentTab: searchOpen ? "search"
+    readonly property string currentTab: (searchOpen || view === "search") ? "search"
         : (view === "home" ? "home" : (view === "flashcards" || view === "pods") ? "study" : view === "todos" ? "todos" : (view === "friends" || view === "user" || view === "friendpl") ? "friends" : "library")
     function openTab(k) {
-        if (k === "search") { navigate("songs"); searchOpen = true; return }
+        if (k === "search") { navigate("search"); return }
         if (k === "study") { navigate(studyView); return }      // the Study tab remembers Flashcards or Pods
         if (k === "todos") { navigate("todos"); return }
         navigate(k)
@@ -357,6 +357,7 @@ Window {
                             : win.view === "flashcards" ? "Flashcards"
                             : win.view === "pods" ? "Pods"
                             : win.view === "todos" ? "To-dos"
+                            : win.view === "search" ? "Search"
                             : (win.view === "albums" ? "Albums" : win.view === "artists" ? "Artists" : win.view === "playlists" ? "Playlists" : win.view === "profile" ? "Profile" : "Songs")
                         font.pixelSize: Math.round((win.phone ? (topLevel ? 32 : 24) : (settings.round ? 34 : 28)) * fonts.scale)
                         font.weight: settings.round ? Font.Black : Font.DemiBold
@@ -613,6 +614,19 @@ Window {
                     onChooseFolder: docPicker.visible = true
                     onOpenAiSettings: { settingsPanel.show("ai"); win.settingsOpen = true }
                 }
+                SearchPage {
+                    id: searchPage
+                    visible: win.view === "search"
+                    gutter: win.gutter
+                    bottomMargin: win.dockSpace
+                    onContentYChanged: win.noteScroll(contentY, scrolling)
+                    anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
+                    onPick: (kind, key, name) => win.pick(kind, key, name, "search")
+                    onOpenPlaylist: (key, name) => win.openPlaylist(key, name, "search")
+                    onOpenTodo: (id) => { win.navigate("todos"); todosPage.openEditor(id) }
+                    onOpenDeck: (id) => { win.navigate("flashcards"); flashcardsPage.openDeck(id) }
+                    onOpenPod: (podId, path) => { win.navigate("pods"); podsPage.openPod(podId); if (path !== "") podsPage.pickDoc(path) }
+                }
                 TodosPage {
                     id: todosPage
                     visible: win.view === "todos"
@@ -856,13 +870,12 @@ Window {
 
         IconButton {
             z: 10
-            visible: !win.phone && !win.settingsOpen && win.view !== "friends" && win.view !== "user" && win.view !== "friendpl" && win.view !== "flashcards" && win.view !== "todos"
+            visible: !win.phone && !win.settingsOpen && win.view !== "search"
             anchors { right: parent.right; rightMargin: 76; top: parent.top; topMargin: 18 }
             filled: true
             name: "search"; box: 44; iconSize: 22
             onClicked: {
-                if (win.view === "home") { win.navigate("songs"); win.searchOpen = true }      // the home page has nothing to search: use the song list
-                else win.searchOpen = !win.searchOpen
+                win.navigate("search")      // one search for everything: songs, to-dos, flashcards, pods…
             }
         }
 
@@ -1060,6 +1073,7 @@ Window {
         }
     }
 
+    Shortcut { sequence: StandardKey.Find; enabled: !win.settingsOpen; onActivated: { win.navigate("search"); searchPage.focusField() } }
     Shortcut { sequence: "Space"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || (win.view !== "flashcards" && win.view !== "pods" && win.view !== "todos")); onActivated: player.toggle() }
     Shortcut { sequence: "Left"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || win.view === "songs"); onActivated: player.seek(player.position - 5) }
     Shortcut { sequence: "Right"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || win.view === "songs"); onActivated: player.seek(player.position + 5) }

@@ -16,6 +16,8 @@ public:
 
     // decks: each is { id, name, total, due, fresh, todo } (todo = due + fresh: what "Study" would show today)
     Q_INVOKABLE QVariantList decks() const;
+    // Search (the app's search page): decks by name and cards by either side. [{ kind: deck|card, deckId, cardId, name, sub }]
+    Q_INVOKABLE QVariantList search(const QString &query, int limit) const;
     Q_INVOKABLE QVariantMap deck(const QString &id) const;
     Q_INVOKABLE int todoTotal() const;
     Q_INVOKABLE QString createDeck(const QString &name);
