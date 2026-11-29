@@ -34,14 +34,14 @@ Item {
             textFormat: Text.PlainText
             visible: input.text.length === 0
             anchors { left: parent.left; leftMargin: 44; verticalCenter: parent.verticalCenter }
-            text: "Search…"; font.pixelSize: 14; color: root.muted
+            text: "Search…"; font.pixelSize: Math.round(14 * fonts.scale); color: root.muted
         }
         TextInput {
             font.family: fonts.family
             id: input
             anchors { fill: parent; leftMargin: 44; rightMargin: 14 }
             verticalAlignment: TextInput.AlignVCenter
-            font.pixelSize: 14
+            font.pixelSize: Math.round(14 * fonts.scale)
             color: settings.ink
             clip: true
             selectByMouse: true
@@ -65,7 +65,7 @@ Item {
                     font.family: fonts.family
                     textFormat: Text.PlainText
                     anchors { left: parent.left; leftMargin: 14; right: subText.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                    text: parent.modelData.name; elide: Text.ElideRight; font.pixelSize: 14; color: settings.ink
+                    text: parent.modelData.name; elide: Text.ElideRight; font.pixelSize: Math.round(14 * fonts.scale); color: settings.ink
                 }
                 Text {
                     font.family: fonts.family
@@ -73,7 +73,7 @@ Item {
                     id: subText
                     anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                     width: Math.min(implicitWidth, 130); elide: Text.ElideRight
-                    text: parent.modelData.sub; font.pixelSize: 12; color: root.muted
+                    text: parent.modelData.sub; font.pixelSize: Math.round(12 * fonts.scale); color: root.muted
                 }
                 MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.choose(parent.modelData) }
             }

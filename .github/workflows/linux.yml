@@ -90,6 +90,10 @@ jobs:
           mkdir -p /tmp/xdg/streamline/streamline/fonts && cp /usr/share/fonts/TTF/DejaVuSerif.ttf /tmp/xdg/streamline/streamline/fonts/ && chmod -R 777 /tmp/xdg
           shot own-font 1280x800 "--set uiFont=file:DejaVuSerif.ttf" "XDG_DATA_HOME=/tmp/xdg"
           shot own-font-settings 1280x800 "--set uiFont=file:DejaVuSerif.ttf --set startSettings=look" "XDG_DATA_HOME=/tmp/xdg"
+          # signing in, resetting a password with a recovery code, and a new code being shown (made up for the picture)
+          shot reset 393x852 "--mobile --set startPanel=reset"
+          shot recovery 393x852 "--mobile --set startPanel=recovery"
+          shot text-130 393x852 "--mobile --set startSettings=look --set fontScale=130"
 
       - uses: actions/upload-artifact@v4
         with:

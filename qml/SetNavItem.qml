@@ -30,7 +30,7 @@ Rectangle {
             textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             text: root.text
-            font.pixelSize: 14
+            font.pixelSize: Math.round(14 * fonts.scale)
             font.weight: root.active ? Font.DemiBold : Font.Normal
             color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, root.active ? 1 : 0.78)
         }

@@ -30,7 +30,7 @@ Item {
         horizontalAlignment: root.centered ? Text.AlignHCenter : Text.AlignLeft
         wrapMode: Text.Wrap
         lineHeight: 1.3
-        font.pixelSize: 14
+        font.pixelSize: Math.round(14 * fonts.scale)
         color: root.muted
         text: root.message
     }
@@ -58,7 +58,7 @@ Item {
                 y: 14
                 x: root.centered ? (parent.width - width) / 2 : 17
                 text: "Lyrics from LRCLIB"
-                font.pixelSize: 11
+                font.pixelSize: Math.round(11 * fonts.scale)
                 color: root.muted
             }
         }
@@ -80,7 +80,7 @@ Item {
                 horizontalAlignment: root.centered ? Text.AlignHCenter : Text.AlignLeft
                 wrapMode: Text.Wrap
                 text: row.shown
-                font.pixelSize: row.active ? root.fontSize + 3 : root.fontSize
+                font.pixelSize: Math.round((row.active ? root.fontSize + 3 : root.fontSize) * fonts.scale)
                 font.weight: row.active ? Font.DemiBold : Font.Normal
                 color: (row.active || !root.synced) ? root.pri : root.muted
                 Behavior on color { ColorAnimation { duration: 200 } }

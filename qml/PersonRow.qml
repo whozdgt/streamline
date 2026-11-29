@@ -30,7 +30,7 @@ Rectangle {
             width: parent.width
             text: root.person.name || ""
             elide: Text.ElideRight
-            font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri
+            font.pixelSize: Math.round(14 * fonts.scale); font.weight: Font.DemiBold; color: root.pri
         }
         Text {
             font.family: fonts.family
@@ -39,7 +39,7 @@ Rectangle {
             visible: root.sub !== ""
             text: root.sub
             elide: Text.ElideRight
-            font.pixelSize: 11; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
+            font.pixelSize: Math.round(11 * fonts.scale); color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
         }
     }
     Row {

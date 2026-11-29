@@ -19,7 +19,7 @@ ColumnLayout {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: "Two free AI models that read your documents and sort them by what they're about. They run on this device: "
                     + "your documents never leave it, and once downloaded they work offline. Without them, pods sort by key words."
             }

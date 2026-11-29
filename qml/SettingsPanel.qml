@@ -111,7 +111,7 @@ Rectangle {
         width: 160
         height: parent.height
         topPadding: 20
-        Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Settings"; font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri; leftPadding: 14; bottomPadding: 14 }
+        Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Settings"; font.pixelSize: Math.round(18 * fonts.scale); font.weight: Font.DemiBold; color: root.pri; leftPadding: 14; bottomPadding: 14 }
         Repeater {
             model: root.cats
             SetNavItem {
@@ -154,7 +154,7 @@ Rectangle {
                 }
                 text: root.headTitle
                 elide: Text.ElideRight
-                font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri
+                font.pixelSize: Math.round(18 * fonts.scale); font.weight: Font.DemiBold; color: root.pri
             }
             IconButton {
                 id: closeBtn
@@ -191,8 +191,8 @@ Rectangle {
                     Column {
                         anchors { left: parent.left; leftMargin: 64; right: chev.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                         spacing: 2
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: row.modelData.t; elide: Text.ElideRight; font.pixelSize: 16; font.weight: Font.DemiBold; color: root.pri }
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: root.summary(row.modelData.k); elide: Text.ElideRight; font.pixelSize: 12; color: root.muted }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: row.modelData.t; elide: Text.ElideRight; font.pixelSize: Math.round(16 * fonts.scale); font.weight: Font.DemiBold; color: root.pri }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: root.summary(row.modelData.k); elide: Text.ElideRight; font.pixelSize: Math.round(12 * fonts.scale); color: root.muted }
                     }
                     Icon { id: chev; anchors.right: parent.right; anchors.rightMargin: 20; anchors.verticalCenter: parent.verticalCenter; name: "chevron"; size: 18; color: root.pri }
                     Rectangle { anchors.left: parent.left; anchors.leftMargin: 64; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 1; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.08) }
@@ -225,7 +225,7 @@ Rectangle {
                     width: parent.width - 40
                     wrapMode: Text.Wrap
                     text: "No settings match that search."
-                    font.pixelSize: 14
+                    font.pixelSize: Math.round(14 * fonts.scale)
                     color: root.muted
                 }
 

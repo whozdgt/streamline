@@ -19,7 +19,7 @@ ColumnLayout {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                 text: "Midnight is pure black with everything in your accent colour, rounded covers and floating glass bars. Classic uses your own background and text colours, with square corners."
             }
@@ -44,7 +44,7 @@ ColumnLayout {
                         Accessible.onPressAction: settings.theme = modelData.k
                         Column {
                             x: 14; y: 14; spacing: 6
-                            Text { font.family: fonts.family; textFormat: Text.PlainText; text: themeCard.modelData.t; font.pixelSize: 15; font.weight: Font.Bold; color: themeCard.modelData.fg }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; text: themeCard.modelData.t; font.pixelSize: Math.round(15 * fonts.scale); font.weight: Font.Bold; color: themeCard.modelData.fg }
                             Row {
                                 spacing: 6
                                 Rectangle { width: 26; height: 26; radius: themeCard.modelData.r * 0.6; color: settings.accent }
@@ -72,7 +72,7 @@ ColumnLayout {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                 text: "The font for everything in Streamline. Add your own from a .ttf or .otf file: Streamline keeps a copy, so it keeps working if the file moves."
             }
@@ -101,14 +101,14 @@ ColumnLayout {
                             spacing: 2
                             // each card shows its own font
                             Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: "Aa Bb 123"; font.family: fontCard.modelData.family; font.pixelSize: 20; color: root.pri }
-                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: fontCard.modelData.t; font.pixelSize: 11; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72) }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: fontCard.modelData.t; font.pixelSize: Math.round(11 * fonts.scale); color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72) }
                         }
                         Text {
                             font.family: fonts.family
                             textFormat: Text.PlainText
                             visible: fontCard.modelData.own === true
                             anchors { right: parent.right; top: parent.top; margins: 6 }
-                            text: "✕"; font.pixelSize: 13
+                            text: "✕"; font.pixelSize: Math.round(13 * fonts.scale)
                             color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.6)
                             Accessible.role: Accessible.Button
                             Accessible.name: "Remove " + fontCard.modelData.family
@@ -127,7 +127,7 @@ ColumnLayout {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: fonts.message !== ""
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale)
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
                 text: fonts.message
             }
@@ -138,6 +138,22 @@ ColumnLayout {
                 nameFilters: settings.mobile ? ["All files (*)"] : ["Fonts (*.ttf *.otf *.ttc)", "All files (*)"]
                 onAccepted: fonts.importFont(String(selectedFile))
             }
+        }
+        SliderRow {
+            label: "Text size"
+            note: "Makes the writing bigger or smaller, and nothing else. Interface size (below) changes everything."
+            keywords: "text size font size bigger smaller larger letters read zoom"
+            minValue: 85; maxValue: 130; step: 5
+            property int pending: settings.fontScale
+            value: pressed ? pending : settings.fontScale
+            valueText: value + "%"
+            onMoved: (v) => pending = v
+            onCommitted: (v) => settings.fontScale = v      // every piece of text is laid out again, so only when you let go
+        }
+        SetBlock {
+            available: settings.fontScale !== 100
+            label: "Reset text size"
+            Btn { large: true; primary: false; label: "Reset to 100%"; onClicked: settings.fontScale = 100 }
         }
     }
 

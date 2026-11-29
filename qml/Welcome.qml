@@ -77,7 +77,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 text: "Heya " + root.name + "!"
-                font.pixelSize: card.phone ? 30 : 40
+                font.pixelSize: Math.round((card.phone ? 30 : 40) * fonts.scale)
                 font.weight: Font.DemiBold
                 color: settings.ink
             }
@@ -88,7 +88,7 @@ Item {
                 width: hello.width
                 horizontalAlignment: Text.AlignHCenter
                 text: "Your account is ready."
-                font.pixelSize: 14
+                font.pixelSize: Math.round(14 * fonts.scale)
                 color: Qt.rgba(settings.ink.r, settings.ink.g, settings.ink.b, 0.72)
             }
         }

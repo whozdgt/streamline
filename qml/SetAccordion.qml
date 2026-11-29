@@ -35,7 +35,7 @@ SettingItem {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 0
-            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; text: root.label; elide: Text.ElideRight; font.pixelSize: 14; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; text: root.label; elide: Text.ElideRight; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri }
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
@@ -43,7 +43,7 @@ SettingItem {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 text: root.note
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * fonts.scale)
                 lineHeight: 1.25
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
             }

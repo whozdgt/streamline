@@ -22,7 +22,7 @@ Column {
             color: root.selected ? settings.ink : "transparent"
             border.width: 2
             border.color: settings.ink
-            Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; visible: root.selected; text: "✓"; font.pixelSize: 15; font.bold: true; color: settings.onInk }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; visible: root.selected; text: "✓"; font.pixelSize: Math.round(15 * fonts.scale); font.bold: true; color: settings.onInk }
         }
         Column {
             id: nameCol
@@ -34,10 +34,10 @@ Column {
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: (root.info.name || "") + "  ·  " + (root.info.sizeLabel || "")
-                font.pixelSize: 15; font.weight: Font.DemiBold
+                font.pixelSize: Math.round(15 * fonts.scale); font.weight: Font.DemiBold
                 color: settings.ink
             }
-            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; text: root.info.about || ""; font.pixelSize: 13; lineHeight: 1.15; color: settings.inkSoft }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; text: root.info.about || ""; font.pixelSize: Math.round(13 * fonts.scale); lineHeight: 1.15; color: settings.inkSoft }
         }
         MouseArea { enabled: root.selectable; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggled() }
     }
@@ -60,14 +60,14 @@ Column {
                 textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.info.checking ? "Checking the download…" : (root.info.received || "0 MB") + " of " + (root.info.sizeLabel || "")
-                font.pixelSize: 12; color: settings.inkSoft
+                font.pixelSize: Math.round(12 * fonts.scale); color: settings.inkSoft
             }
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: !root.info.checking
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Cancel"; font.pixelSize: 12; font.underline: true; color: settings.ink
+                text: "Cancel"; font.pixelSize: Math.round(12 * fonts.scale); font.underline: true; color: settings.ink
                 MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: ai.cancel(root.info.id) }
             }
         }
@@ -79,7 +79,7 @@ Column {
         width: parent.width
         wrapMode: Text.Wrap
         text: root.info.error || ""
-        font.pixelSize: 12; color: root.warn
+        font.pixelSize: Math.round(12 * fonts.scale); color: root.warn
     }
     Row {
         visible: !root.selectable && !root.info.downloading
@@ -95,14 +95,14 @@ Column {
             textFormat: Text.PlainText
             visible: root.info.installed === true
             anchors.verticalCenter: parent.verticalCenter
-            text: "✓ Downloaded"; font.pixelSize: 13; color: settings.accent
+            text: "✓ Downloaded"; font.pixelSize: Math.round(13 * fonts.scale); color: settings.accent
         }
         Text {
             font.family: fonts.family
             textFormat: Text.PlainText
             visible: root.info.installed === true
             anchors.verticalCenter: parent.verticalCenter
-            text: "Remove"; font.pixelSize: 13; font.underline: true; color: settings.ink
+            text: "Remove"; font.pixelSize: Math.round(13 * fonts.scale); font.underline: true; color: settings.ink
             MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: ai.remove(root.info.id) }
         }
     }

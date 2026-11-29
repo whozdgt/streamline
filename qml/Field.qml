@@ -27,7 +27,7 @@ Rectangle {
         elide: Text.ElideRight
         anchors.verticalCenter: parent.verticalCenter
         text: root.placeholder
-        font.pixelSize: 14
+        font.pixelSize: Math.round(14 * fonts.scale)
         color: settings.round ? settings.inkSoft : Qt.rgba(0, 0, 0, 0.5)      // Midnight's boxes are dark: the hint must still read
     }
     TextInput {
@@ -35,7 +35,7 @@ Rectangle {
         id: input
         anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
         verticalAlignment: TextInput.AlignVCenter
-        font.pixelSize: 14
+        font.pixelSize: Math.round(14 * fonts.scale)
         color: root.pri
         clip: true
         selectByMouse: true

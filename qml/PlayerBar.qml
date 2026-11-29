@@ -46,7 +46,7 @@ Rectangle {
                 Layout.fillWidth: true
                 text: player.hasTrack ? player.title : "Nothing playing"
                 elide: Text.ElideRight
-                font.pixelSize: 14
+                font.pixelSize: Math.round(14 * fonts.scale)
                 font.weight: Font.DemiBold
                 color: root.pri
             }
@@ -55,7 +55,7 @@ Rectangle {
                 textFormat: Text.PlainText
                 Layout.fillWidth: true
                 text: player.source !== "" ? player.artist + "  ·  " + player.source : player.artist
-                elide: Text.ElideRight; font.pixelSize: 12; color: root.muted
+                elide: Text.ElideRight; font.pixelSize: Math.round(12 * fonts.scale); color: root.muted
             }
         }
         QualityChip {

@@ -40,7 +40,7 @@ SettingItem {
             id: textCol
             Layout.fillWidth: true
             spacing: 0
-            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; text: root.label; wrapMode: Text.Wrap; font.pixelSize: 14; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; text: root.label; wrapMode: Text.Wrap; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri }
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
@@ -48,7 +48,7 @@ SettingItem {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap             // a long note must wrap, or it pushes the switch off a narrow screen
                 text: root.note
-                font.pixelSize: root.inGroup ? 12 : 11
+                font.pixelSize: Math.round((root.inGroup ? 12 : 11) * fonts.scale)
                 lineHeight: 1.25
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
             }

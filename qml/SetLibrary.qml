@@ -18,12 +18,12 @@ ColumnLayout {
         SetBlock {
             label: "Music folder"
             keywords: "directory folder path scan rescan choose files"
-            Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Music folder"; font.pixelSize: 14; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Music folder"; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri }
             Text { font.family: fonts.family;      // phones: just show where it points; changing it is done with the button below
                 textFormat: Text.PlainText
                 visible: settings.mobile
                 Layout.fillWidth: true
-                wrapMode: Text.WrapAnywhere; font.pixelSize: 13; color: root.muted
+                wrapMode: Text.WrapAnywhere; font.pixelSize: Math.round(13 * fonts.scale); color: root.muted
                 text: settings.musicDir
             }
             Rectangle {
@@ -37,7 +37,7 @@ ColumnLayout {
                     id: pathInput
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                     verticalAlignment: TextInput.AlignVCenter
-                    clip: true; selectByMouse: true; font.pixelSize: 13; color: root.pri
+                    clip: true; selectByMouse: true; font.pixelSize: Math.round(13 * fonts.scale); color: root.pri
                     text: settings.musicDir
                     onAccepted: settings.musicDir = text
                 }
@@ -52,7 +52,7 @@ ColumnLayout {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.25; color: root.muted
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.25; color: root.muted
                 text: library.scanning ? "Scanning…" : (Qt.platform.os === "ios" ? "Copy your music into Files › On My iPhone › Streamline (or drag it there in Finder on a Mac), then tap Scan again."
                                      : settings.mobile ? "Tap Choose folder to pick where your music is. It is scanned right away." : "Choose a folder, or type its path and press Enter.")
             }
@@ -68,7 +68,7 @@ ColumnLayout {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: "Stream from your own Navidrome, Subsonic or Jellyfin server. Songs play as the original files, never re-encoded."
             }
             Repeater {
@@ -87,14 +87,14 @@ ColumnLayout {
                         spacing: 2
                         RowLayout {
                             Layout.fillWidth: true
-                            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; text: card.modelData.name; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri }
-                            Text { font.family: fonts.family; textFormat: Text.PlainText; text: card.modelData.kind === "jellyfin" ? "Jellyfin" : "Navidrome / Subsonic"; font.pixelSize: 11; color: root.muted }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; text: card.modelData.name; elide: Text.ElideRight; font.pixelSize: Math.round(14 * fonts.scale); font.weight: Font.DemiBold; color: root.pri }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; text: card.modelData.kind === "jellyfin" ? "Jellyfin" : "Navidrome / Subsonic"; font.pixelSize: Math.round(11 * fonts.scale); color: root.muted }
                         }
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; elide: Text.ElideMiddle; font.pixelSize: 12; color: root.muted; text: card.modelData.url + " · " + card.modelData.user }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; elide: Text.ElideMiddle; font.pixelSize: Math.round(12 * fonts.scale); color: root.muted; text: card.modelData.url + " · " + card.modelData.user }
                         Text {
                             font.family: fonts.family
                             textFormat: Text.PlainText
-                            Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12
+                            Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale)
                             color: card.modelData.state === "error" ? "#b91c1c" : root.pri
                             text: root.panel.statusLine(card.modelData)
                         }
@@ -123,7 +123,7 @@ ColumnLayout {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.fillWidth: true; Layout.topMargin: 4; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
+                Layout.fillWidth: true; Layout.topMargin: 4; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: "Your password itself is never saved. Navidrome/Subsonic keeps a one-way sign-in token and Jellyfin keeps an access token, in a private file only your user can read."
             }
         }
@@ -142,7 +142,7 @@ ColumnLayout {
         SetBlock {
             label: "Keep together"
             keywords: "artist names exceptions together one per line"
-            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; font.pixelSize: 13; color: root.muted; wrapMode: Text.Wrap; text: "Keep together (one name per line):" }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; font.pixelSize: Math.round(13 * fonts.scale); color: root.muted; wrapMode: Text.Wrap; text: "Keep together (one name per line):" }
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 110
                 color: root.boxFill
@@ -155,7 +155,7 @@ ColumnLayout {
                         font.family: fonts.family
                         id: te
                         width: parent.width; wrapMode: TextEdit.Wrap; selectByMouse: true
-                        font.pixelSize: 13; color: root.pri
+                        font.pixelSize: Math.round(13 * fonts.scale); color: root.pri
                         text: settings.artistExceptions
                         onActiveFocusChanged: if (!activeFocus) settings.artistExceptions = text
                     }

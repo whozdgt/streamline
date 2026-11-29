@@ -40,7 +40,7 @@ ColumnLayout {
         elide: Text.ElideRight
         text: (root.searching && root.section !== "" ? root.section + " › " : "") + root.title.toUpperCase()
         leftPadding: settings.round ? 16 : 0
-        font.pixelSize: settings.round ? 12 : 11
+        font.pixelSize: Math.round((settings.round ? 12 : 11) * fonts.scale)
         font.weight: settings.round ? Font.Bold : Font.Normal
         font.letterSpacing: 1
         color: settings.round ? settings.inkSoft : Qt.rgba(settings.ink.r, settings.ink.g, settings.ink.b, 0.72)

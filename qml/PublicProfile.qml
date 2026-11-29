@@ -47,7 +47,7 @@ Flickable {
             textFormat: Text.PlainText
             visible: root.p.loading === true
             text: "Loading…"
-            font.pixelSize: 14; color: root.muted
+            font.pixelSize: Math.round(14 * fonts.scale); color: root.muted
         }
         Text {
             font.family: fonts.family
@@ -56,7 +56,7 @@ Flickable {
             width: parent.width
             wrapMode: Text.Wrap
             lineHeight: 1.35
-            font.pixelSize: 14; color: root.muted
+            font.pixelSize: Math.round(14 * fonts.scale); color: root.muted
             text: "That profile isn't available. It may not exist, or one of you has blocked the other."
         }
 
@@ -110,19 +110,19 @@ Flickable {
                         width: parent.width
                         text: root.p.name || ""
                         elide: Text.ElideRight
-                        font.pixelSize: 22; font.weight: Font.DemiBold; color: root.pri
+                        font.pixelSize: Math.round(22 * fonts.scale); font.weight: Font.DemiBold; color: root.pri
                     }
                     Flow {
                         width: parent.width
                         spacing: 8
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; height: 18; verticalAlignment: Text.AlignVCenter; text: "@" + (root.p.username || ""); font.pixelSize: 13; color: root.muted }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; height: 18; verticalAlignment: Text.AlignVCenter; text: "@" + (root.p.username || ""); font.pixelSize: Math.round(13 * fonts.scale); color: root.muted }
                         Rectangle {
                             readonly property bool pub: root.p.visibility === "public"
                             width: tag.implicitWidth + 12; height: 18
                             color: pub ? root.pri : "transparent"
                             border.width: pub ? 0 : 1
                             border.color: root.pri
-                            Text { font.family: fonts.family; textFormat: Text.PlainText; id: tag; anchors.centerIn: parent; text: parent.pub ? "PUBLIC" : "PRIVATE"; font.pixelSize: 10; color: parent.pub ? "white" : root.pri }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; id: tag; anchors.centerIn: parent; text: parent.pub ? "PUBLIC" : "PRIVATE"; font.pixelSize: Math.round(10 * fonts.scale); color: parent.pub ? "white" : root.pri }
                         }
                     }
                 }
@@ -153,7 +153,7 @@ Flickable {
                             visible: root.menu === "report"
                             leftPadding: 14; topPadding: 12; bottomPadding: 6
                             text: "WHAT'S WRONG?"
-                            font.pixelSize: 11; font.letterSpacing: 1; color: root.muted
+                            font.pixelSize: Math.round(11 * fonts.scale); font.letterSpacing: 1; color: root.muted
                         }
                         Repeater {
                             model: root.menu === "main"
@@ -166,7 +166,7 @@ Flickable {
                                 required property var modelData
                                 width: menuCol.width; height: 40
                                 color: mma.containsMouse ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
-                                Text { font.family: fonts.family; textFormat: Text.PlainText; anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } text: parent.modelData.t; font.pixelSize: 13; color: root.pri }
+                                Text { font.family: fonts.family; textFormat: Text.PlainText; anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter } text: parent.modelData.t; font.pixelSize: Math.round(13 * fonts.scale); color: root.pri }
                                 MouseArea { id: mma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.pick(parent.modelData.k) }
                             }
                         }
@@ -182,15 +182,15 @@ Flickable {
                 wrapMode: Text.Wrap
                 lineHeight: 1.35
                 text: root.p.bio || ""
-                font.pixelSize: 13; color: root.pri
+                font.pixelSize: Math.round(13 * fonts.scale); color: root.pri
             }
             Row {   // counts
                 visible: root.p.locked !== true && root.anyCount
                 topPadding: 12
                 spacing: 24
-                Text { font.family: fonts.family; visible: root.p.followers >= 0; textFormat: Text.StyledText; text: "<b>" + root.p.followers + "</b> followers"; font.pixelSize: 12; color: root.pri }
-                Text { font.family: fonts.family; visible: root.p.following >= 0; textFormat: Text.StyledText; text: "<b>" + root.p.following + "</b> following"; font.pixelSize: 12; color: root.pri }
-                Text { font.family: fonts.family; visible: root.p.playlistCount >= 0; textFormat: Text.StyledText; text: "<b>" + root.p.playlistCount + "</b> shared playlists"; font.pixelSize: 12; color: root.pri }
+                Text { font.family: fonts.family; visible: root.p.followers >= 0; textFormat: Text.StyledText; text: "<b>" + root.p.followers + "</b> followers"; font.pixelSize: Math.round(12 * fonts.scale); color: root.pri }
+                Text { font.family: fonts.family; visible: root.p.following >= 0; textFormat: Text.StyledText; text: "<b>" + root.p.following + "</b> following"; font.pixelSize: Math.round(12 * fonts.scale); color: root.pri }
+                Text { font.family: fonts.family; visible: root.p.playlistCount >= 0; textFormat: Text.StyledText; text: "<b>" + root.p.playlistCount + "</b> shared playlists"; font.pixelSize: Math.round(12 * fonts.scale); color: root.pri }
             }
             Text {
                 font.family: fonts.family
@@ -198,7 +198,7 @@ Flickable {
                 visible: root.p.locked === true || !root.anyCount
                 topPadding: 12
                 text: "Counts hidden"
-                font.pixelSize: 12; color: root.muted
+                font.pixelSize: Math.round(12 * fonts.scale); color: root.muted
             }
 
             Rectangle {   // a private profile that you may not see yet
@@ -211,7 +211,7 @@ Flickable {
                     anchors.centerIn: parent
                     width: parent.width - 48
                     spacing: 10
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "This profile is private"; font.pixelSize: 16; font.weight: Font.DemiBold; color: root.pri }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "This profile is private"; font.pixelSize: Math.round(16 * fonts.scale); font.weight: Font.DemiBold; color: root.pri }
                     Text {
                         font.family: fonts.family
                         textFormat: Text.PlainText
@@ -219,7 +219,7 @@ Flickable {
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
                         lineHeight: 1.4
-                        font.pixelSize: 12; color: root.muted
+                        font.pixelSize: Math.round(12 * fonts.scale); color: root.muted
                         text: root.p.preview === true
                             ? "This is what people see while your profile is Private: your name, @username and picture. Your bio, banner, playlists and listening stay hidden until you accept someone's request."
                             : (root.p.name || "They") + "'s bio, playlists and what they're listening to are hidden. If they accept your request, you'll see what they share."
@@ -238,8 +238,8 @@ Flickable {
                         required property var modelData
                         width: 96; height: 96 + 40
                         Rectangle { width: 96; height: 96; color: Qt.hsla(parent.modelData.hue / 360, 0.38, 0.5, 1) }
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; y: 100; width: 96; text: parent.modelData.name; elide: Text.ElideRight; font.pixelSize: 12; color: root.pri }
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; y: 118; width: 96; text: parent.modelData.sub; elide: Text.ElideRight; font.pixelSize: 10; color: root.muted }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; y: 100; width: 96; text: parent.modelData.name; elide: Text.ElideRight; font.pixelSize: Math.round(12 * fonts.scale); color: root.pri }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; y: 118; width: 96; text: parent.modelData.sub; elide: Text.ElideRight; font.pixelSize: Math.round(10 * fonts.scale); color: root.muted }
                         MouseArea {
                             anchors.fill: parent
                             enabled: root.p.preview !== true
@@ -271,7 +271,7 @@ Flickable {
                             color: on ? (settings.solid ? settings.hiSel : Qt.rgba(1, 1, 1, 0.65)) : "transparent"
                             border.width: 1
                             border.color: on ? settings.accent : Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.25)
-                            Text { font.family: fonts.family; textFormat: Text.PlainText; id: rl; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: 12; color: parent.on ? root.pri : root.muted }
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; id: rl; anchors.centerIn: parent; text: parent.modelData.t; font.pixelSize: Math.round(12 * fonts.scale); color: parent.on ? root.pri : root.muted }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: topsBox.recent = parent.modelData.r }
                         }
                     }
@@ -296,18 +296,18 @@ Flickable {
                             Rectangle {
                                 width: Math.max(24, rk.implicitWidth + 10); height: 24
                                 color: Qt.rgba(0, 0, 0, 0.72)
-                                Text { font.family: fonts.family; textFormat: Text.PlainText; id: rk; anchors.centerIn: parent; text: topCell.index + 1; font.pixelSize: 12; font.weight: Font.DemiBold; color: "white" }
+                                Text { font.family: fonts.family; textFormat: Text.PlainText; id: rk; anchors.centerIn: parent; text: topCell.index + 1; font.pixelSize: Math.round(12 * fonts.scale); font.weight: Font.DemiBold; color: "white" }
                             }
                         }
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; y: 100; width: 96; text: topCell.modelData.name; elide: Text.ElideRight; font.pixelSize: 12; font.weight: Font.DemiBold; color: root.pri }
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; y: 118; width: 96; text: topCell.modelData.plays + (topCell.modelData.plays === 1 ? " play" : " plays"); font.pixelSize: 10; color: root.muted }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; y: 100; width: 96; text: topCell.modelData.name; elide: Text.ElideRight; font.pixelSize: Math.round(12 * fonts.scale); font.weight: Font.DemiBold; color: root.pri }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; y: 118; width: 96; text: topCell.modelData.plays + (topCell.modelData.plays === 1 ? " play" : " plays"); font.pixelSize: Math.round(10 * fonts.scale); color: root.muted }
                     }
                 }
                 Text {
                     font.family: fonts.family
                     textFormat: Text.PlainText
                     visible: topsBox.list.length === 0
-                    font.pixelSize: 12; color: root.muted
+                    font.pixelSize: Math.round(12 * fonts.scale); color: root.muted
                     text: "Nothing played in the last 4 weeks."
                 }
             }
@@ -318,8 +318,8 @@ Flickable {
                 spacing: 10
                 Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 9; height: 9; color: settings.accent }
                 Column {
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: social.listening.title || ""; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.pri }
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: (social.listening.artist || "") + ((social.listening.quality || "") !== "" ? " · " + social.listening.quality : ""); font.pixelSize: 11; color: root.muted }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: social.listening.title || ""; font.pixelSize: Math.round(13 * fonts.scale); font.weight: Font.DemiBold; color: root.pri }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: (social.listening.artist || "") + ((social.listening.quality || "") !== "" ? " · " + social.listening.quality : ""); font.pixelSize: Math.round(11 * fonts.scale); color: root.muted }
                 }
             }
         }

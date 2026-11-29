@@ -44,7 +44,7 @@ Flickable {
                 height: 44
                 verticalAlignment: Text.AlignVCenter
                 text: "Home"
-                font.pixelSize: root.compact ? 32 : 40
+                font.pixelSize: Math.round((root.compact ? 32 : 40) * fonts.scale)
                 font.weight: Font.Black
                 font.letterSpacing: -1
                 color: root.pri
@@ -56,7 +56,7 @@ Flickable {
                 elide: Text.ElideRight
                 text: (root.hour < 12 ? "Good morning" : root.hour < 18 ? "Good afternoon" : "Good evening")
                       + (account.signedIn ? ", " + (account.displayName || account.username) : "")
-                font.pixelSize: 13
+                font.pixelSize: Math.round(13 * fonts.scale)
                 color: settings.inkSoft
             }
             Flow {
@@ -87,7 +87,7 @@ Flickable {
                             id: pillText
                             anchors.centerIn: parent
                             text: srcPill.modelData.name
-                            font.pixelSize: 14
+                            font.pixelSize: Math.round(14 * fonts.scale)
                             font.weight: srcPill.on ? Font.Bold : Font.Normal
                             color: srcPill.on ? settings.onInk : settings.ink
                         }
@@ -117,7 +117,7 @@ Flickable {
                     font.family: fonts.family
                     textFormat: Text.PlainText
                     text: root.hour < 12 ? "Good morning" : root.hour < 18 ? "Good afternoon" : "Good evening"
-                    font.pixelSize: root.compact ? 13 : 14
+                    font.pixelSize: Math.round((root.compact ? 13 : 14) * fonts.scale)
                     color: root.muted
                 }
                 Flow {
@@ -129,7 +129,7 @@ Flickable {
                         width: Math.min(implicitWidth, parent.width)
                         text: account.signedIn ? (account.displayName || account.username) : "Guest"
                         elide: Text.ElideRight
-                        font.pixelSize: root.compact ? 28 : 40
+                        font.pixelSize: Math.round((root.compact ? 28 : 40) * fonts.scale)
                         font.weight: Font.DemiBold
                         color: root.pri
                         MouseArea { anchors.fill: parent; enabled: account.signedIn; cursorShape: Qt.PointingHandCursor; onClicked: root.openProfile() }
@@ -147,7 +147,7 @@ Flickable {
                     textFormat: Text.PlainText
                     visible: account.signedIn
                     text: "@" + account.username
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * fonts.scale)
                     color: root.muted
                 }
             }

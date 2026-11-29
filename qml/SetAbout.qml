@@ -34,7 +34,7 @@ ColumnLayout {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: updater.status !== ""
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: updater.status
             }
             Flow {
@@ -55,7 +55,7 @@ ColumnLayout {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: updater.available && !updater.canInstall
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: !updater.configured ? "This build isn't linked to a release page yet."
                     : Qt.platform.os === "windows" ? "Download the new installer from the release page and run it. Your settings and library stay as they are."
                     : updater.packaged ? "Download the new package from the release page and install it with pacman."
@@ -70,7 +70,7 @@ ColumnLayout {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 visible: updater.installing && !updater.packaged
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: "The new version is built on this computer at low priority, so music keeps playing. This can take a few minutes."
             }
         }
@@ -85,7 +85,7 @@ ColumnLayout {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.muted
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: "No ads, no tracking. Your music stays on your device; an account is optional."
             }
             Flow {
@@ -108,7 +108,7 @@ ColumnLayout {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: 12; lineHeight: 1.3; color: root.pri
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.pri
                 text: updater.notes
             }
         }

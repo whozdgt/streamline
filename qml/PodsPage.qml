@@ -199,7 +199,7 @@ Item {
         textFormat: Text.PlainText
         id: link
         signal clicked()
-        font.pixelSize: 13
+        font.pixelSize: Math.round(13 * fonts.scale)
         color: settings.ink
         MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: link.clicked() }
     }
@@ -214,7 +214,7 @@ Item {
         color: selected ? settings.ink : (pillMa.containsMouse ? settings.boxHover : settings.boxFill)
         border.width: settings.round ? 0 : 1
         border.color: selected ? settings.ink : settings.boxLine
-        Text { font.family: fonts.family; textFormat: Text.PlainText; id: pillText; anchors.centerIn: parent; text: pill.label; font.pixelSize: 13; color: pill.selected ? settings.onInk : settings.ink }
+        Text { font.family: fonts.family; textFormat: Text.PlainText; id: pillText; anchors.centerIn: parent; text: pill.label; font.pixelSize: Math.round(13 * fonts.scale); color: pill.selected ? settings.onInk : settings.ink }
         MouseArea { id: pillMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pill.clicked() }
     }
     component Card: Rectangle {
@@ -233,13 +233,13 @@ Item {
         textFormat: Text.PlainText
         width: parent ? parent.width : 0
         wrapMode: Text.Wrap
-        font.pixelSize: 13
+        font.pixelSize: Math.round(13 * fonts.scale)
         lineHeight: 1.15
         color: settings.inkSoft
     }
     component Label: Text { font.family: fonts.family;      // a small heading in capitals
         textFormat: Text.PlainText
-        font.pixelSize: 11
+        font.pixelSize: Math.round(11 * fonts.scale)
         font.letterSpacing: 0.9
         font.capitalization: Font.AllUppercase
         color: settings.inkSoft
@@ -323,7 +323,7 @@ Item {
             Rectangle {
                 x: 21; y: 46; width: 22; height: 9; radius: 2
                 color: "#3a3a3c"
-                Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: si.ext.toUpperCase().slice(0, 4); font.pixelSize: 6; font.bold: true; color: "white" }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: si.ext.toUpperCase().slice(0, 4); font.pixelSize: Math.round(6 * fonts.scale); font.bold: true; color: "white" }
             }
         }
     }
@@ -386,18 +386,18 @@ Item {
                 spacing: 3
                 opacity: ft.hovered && ft.topic.total > 0 ? 0 : 1
                 Behavior on opacity { NumberAnimation { duration: 180 } }
-                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: !!ft.topic.number; width: parent.width - 8; x: 4; horizontalAlignment: Text.AlignHCenter; text: ft.topic.number; font.pixelSize: 11; font.bold: true; color: settings.ink; elide: Text.ElideRight }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; visible: !!ft.topic.number; width: parent.width - 8; x: 4; horizontalAlignment: Text.AlignHCenter; text: ft.topic.number; font.pixelSize: Math.round(11 * fonts.scale); font.bold: true; color: settings.ink; elide: Text.ElideRight }
                 Text {
                     font.family: fonts.family
                     textFormat: Text.PlainText
                     width: parent.width - 8; x: 4
                     horizontalAlignment: Text.AlignHCenter
                     text: ft.topic.name
-                    font.pixelSize: 11; lineHeight: 1.1
+                    font.pixelSize: Math.round(11 * fonts.scale); lineHeight: 1.1
                     wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight
                     color: ft.topic.other ? settings.inkSoft : settings.ink
                 }
-                Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: ft.topic.total === 0 ? "Empty" : root.plural(ft.topic.total, "file"); font.pixelSize: 11; color: settings.inkSoft }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: ft.topic.total === 0 ? "Empty" : root.plural(ft.topic.total, "file"); font.pixelSize: Math.round(11 * fonts.scale); color: settings.inkSoft }
             }
         }
         MouseArea { id: ftMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ft.clicked() }
@@ -426,7 +426,7 @@ Item {
                 width: parent.width - 8; x: 4
                 horizontalAlignment: Text.AlignHCenter
                 text: st.doc.name
-                font.pixelSize: 11; lineHeight: 1.1
+                font.pixelSize: Math.round(11 * fonts.scale); lineHeight: 1.1
                 wrapMode: Text.WrapAnywhere; maximumLineCount: 2; elide: Text.ElideRight
                 color: settings.ink
             }
@@ -437,7 +437,7 @@ Item {
                 width: parent.width - 8; x: 4
                 horizontalAlignment: Text.AlignHCenter
                 text: st.doc.check ? "Check" : (root.topicLabel(root.topicById(st.doc.topicId)) || "")
-                font.pixelSize: 11; elide: Text.ElideRight
+                font.pixelSize: Math.round(11 * fonts.scale); elide: Text.ElideRight
                 color: st.doc.check ? root.amber : settings.inkSoft
             }
         }
@@ -462,8 +462,8 @@ Item {
             id: r2Col
             anchors { left: r2Icon.right; leftMargin: 14; right: r2Chev.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
             spacing: 2
-            Text { font.family: fonts.family; width: parent.width; text: r2.title; textFormat: Text.StyledText; font.pixelSize: 14; color: settings.ink; elide: Text.ElideRight }
-            Text { font.family: fonts.family; textFormat: Text.PlainText; visible: r2.sub !== ""; width: parent.width; text: r2.sub; font.pixelSize: 12; color: r2.subColour; elide: Text.ElideRight }
+            Text { font.family: fonts.family; width: parent.width; text: r2.title; textFormat: Text.StyledText; font.pixelSize: Math.round(14 * fonts.scale); color: settings.ink; elide: Text.ElideRight }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; visible: r2.sub !== ""; width: parent.width; text: r2.sub; font.pixelSize: Math.round(12 * fonts.scale); color: r2.subColour; elide: Text.ElideRight }
         }
         Icon { id: r2Chev; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } name: "chevron"; size: 16; color: settings.inkSoft }
         MouseArea { id: r2Ma; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: r2.clicked() }
@@ -491,13 +491,13 @@ Item {
     component DocDetails: Column {
         spacing: 12
         readonly property var d: root.docInfo
-        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: parent.d.name || ""; font.pixelSize: root.narrow ? 22 : 15; font.weight: Font.DemiBold; color: settings.ink; wrapMode: Text.Wrap }
+        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: parent.d.name || ""; font.pixelSize: Math.round((root.narrow ? 22 : 15) * fonts.scale); font.weight: Font.DemiBold; color: settings.ink; wrapMode: Text.Wrap }
         Text {
             font.family: fonts.family
             textFormat: Text.PlainText
             width: parent.width
             text: parent.d.path ? (parent.d.ext || "").toUpperCase() + (parent.d.words ? " · " + root.plural(parent.d.words, "word") : "") + (parent.d.folder ? " · " + parent.d.folder : "") : ""
-            font.pixelSize: 12; color: settings.inkSoft; wrapMode: Text.WrapAnywhere
+            font.pixelSize: Math.round(12 * fonts.scale); color: settings.inkSoft; wrapMode: Text.WrapAnywhere
         }
         Rectangle {
             visible: !root.narrow
@@ -512,7 +512,7 @@ Item {
                 id: snip
                 x: 12; y: 10; width: parent.width - 24
                 text: parent.parent.d.readable ? (parent.parent.d.snippet || "") : "Streamline can't read the text of this kind of file, so it was sorted by its name."
-                font.pixelSize: 13; lineHeight: 1.2; wrapMode: Text.Wrap
+                font.pixelSize: Math.round(13 * fonts.scale); lineHeight: 1.2; wrapMode: Text.Wrap
                 color: settings.inkSoft
             }
         }
@@ -525,7 +525,7 @@ Item {
                 textFormat: Text.PlainText
                 width: parent.width; wrapMode: Text.Wrap
                 text: parent.parent.d.other ? "Not in the spec" : (parent.parent.d.topicName || "")
-                font.pixelSize: 13; color: settings.ink
+                font.pixelSize: Math.round(13 * fonts.scale); color: settings.ink
             }
             Text {
                 font.family: fonts.family
@@ -533,7 +533,7 @@ Item {
                 visible: !!parent.parent.d.check
                 width: parent.width; wrapMode: Text.Wrap
                 text: "Streamline isn't sure about this one. Keep it here, or move it."
-                font.pixelSize: 12; color: root.amber
+                font.pixelSize: Math.round(12 * fonts.scale); color: root.amber
             }
             Label { visible: !!parent.parent.d.second && !parent.parent.d.kept; topPadding: 6; text: parent.parent.d.other ? "Closest point" : "Close second" }
             Link {
@@ -580,7 +580,7 @@ Item {
                         height: mvText.implicitHeight + 14
                         radius: settings.round ? 8 : 0
                         color: mvMa.containsMouse ? settings.boxHover : "transparent"
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; id: mvText; x: 8; y: 7; width: parent.width - 16; text: mv.modelData.name; font.pixelSize: 13; color: settings.ink; wrapMode: Text.Wrap }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; id: mvText; x: 8; y: 7; width: parent.width - 16; text: mv.modelData.name; font.pixelSize: Math.round(13 * fonts.scale); color: settings.ink; wrapMode: Text.Wrap }
                         MouseArea {
                             id: mvMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: { pods.moveDoc(root.podId, root.docPath, mv.modelData.id); root.moving = false; root.docNote = "Moved. Documents like it will go there too." }
@@ -654,16 +654,16 @@ Item {
                                         rotation: btMa.containsMouse ? -4 : 0
                                         Behavior on rotation { NumberAnimation { duration: 220 } }
                                     }
-                                    Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width - 8; x: 4; horizontalAlignment: Text.AlignHCenter; text: bt.modelData.name; font.pixelSize: 12; font.bold: true; color: settings.ink; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
+                                    Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width - 8; x: 4; horizontalAlignment: Text.AlignHCenter; text: bt.modelData.name; font.pixelSize: Math.round(12 * fonts.scale); font.bold: true; color: settings.ink; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
                                     Text {
                                         font.family: fonts.family
                                         textFormat: Text.PlainText
                                         width: parent.width - 8; x: 4; horizontalAlignment: Text.AlignHCenter
                                         text: bt.modelData.busy ? bt.modelData.status : bt.modelData.error ? bt.modelData.error : root.plural(bt.modelData.docs, "file")
-                                        font.pixelSize: 11; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
+                                        font.pixelSize: Math.round(11 * fonts.scale); wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
                                         color: bt.modelData.error ? root.warn : bt.modelData.busy ? settings.accent : settings.inkSoft
                                     }
-                                    Text { font.family: fonts.family; textFormat: Text.PlainText; visible: bt.modelData.check > 0 && !bt.modelData.busy; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: bt.modelData.check + " to check"; font.pixelSize: 11; color: root.amber }
+                                    Text { font.family: fonts.family; textFormat: Text.PlainText; visible: bt.modelData.check > 0 && !bt.modelData.busy; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: bt.modelData.check + " to check"; font.pixelSize: Math.round(11 * fonts.scale); color: root.amber }
                                 }
                                 MouseArea { id: btMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.openPod(bt.modelData.id) }
                             }
@@ -675,7 +675,7 @@ Item {
                     id: aiCard
                     readonly property var models: { ai.revision; return ai.models() }
                     readonly property int got: models.filter(function(m) { return m.installed }).length
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "On-device AI"; font.pixelSize: 15; font.weight: Font.DemiBold; color: settings.ink }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "On-device AI"; font.pixelSize: Math.round(15 * fonts.scale); font.weight: Font.DemiBold; color: settings.ink }
                     Para {
                         text: (aiCard.got === aiCard.models.length ? "Both AI models are downloaded: pods sort by meaning, on this device."
                                : aiCard.got > 0 ? aiCard.got + " of " + aiCard.models.length + " AI models downloaded."
@@ -719,11 +719,11 @@ Item {
                     Flow {      // Pods / the pod / its folders
                         width: root.narrow ? parent.width - 92 : Math.max(200, parent.width - 82 - 10 - 230 - 10 - sortPill.width - setPill.width - 20)
                         spacing: 6
-                        Link { height: 36; verticalAlignment: Text.AlignVCenter; text: "Pods"; font.pixelSize: 14; color: settings.inkSoft; onClicked: { root.mode = "list"; root.podId = "" } }
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; height: 36; verticalAlignment: Text.AlignVCenter; text: "/"; font.pixelSize: 14; color: settings.inkSoft }
+                        Link { height: 36; verticalAlignment: Text.AlignVCenter; text: "Pods"; font.pixelSize: Math.round(14 * fonts.scale); color: settings.inkSoft; onClicked: { root.mode = "list"; root.podId = "" } }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; height: 36; verticalAlignment: Text.AlignVCenter; text: "/"; font.pixelSize: Math.round(14 * fonts.scale); color: settings.inkSoft }
                         Link {
                             height: 36; verticalAlignment: Text.AlignVCenter
-                            text: root.info.name || ""; font.pixelSize: 14
+                            text: root.info.name || ""; font.pixelSize: Math.round(14 * fonts.scale)
                             font.bold: root.trail.length === 0
                             color: root.trail.length === 0 ? settings.ink : settings.inkSoft
                             onClicked: root.goTo("")
@@ -734,10 +734,10 @@ Item {
                                 required property var modelData
                                 required property int index
                                 spacing: 6
-                                Text { font.family: fonts.family; textFormat: Text.PlainText; height: 36; verticalAlignment: Text.AlignVCenter; text: "/"; font.pixelSize: 14; color: settings.inkSoft }
+                                Text { font.family: fonts.family; textFormat: Text.PlainText; height: 36; verticalAlignment: Text.AlignVCenter; text: "/"; font.pixelSize: Math.round(14 * fonts.scale); color: settings.inkSoft }
                                 Link {
                                     height: 36; verticalAlignment: Text.AlignVCenter
-                                    text: parent.modelData.name; font.pixelSize: 14
+                                    text: parent.modelData.name; font.pixelSize: Math.round(14 * fonts.scale)
                                     font.bold: parent.index === root.trail.length - 1
                                     color: parent.index === root.trail.length - 1 ? settings.ink : settings.inkSoft
                                     onClicked: root.goTo(parent.modelData.id)
@@ -767,7 +767,7 @@ Item {
                                 : root.info.layout === "spec" && root.info.specName ? "Following <b>" + root.esc(root.info.specName) + "</b>"
                                 : root.plural(root.info.docCount || 0, "document")
                             textFormat: Text.StyledText
-                            font.pixelSize: 13
+                            font.pixelSize: Math.round(13 * fonts.scale)
                             color: root.info.busy ? settings.accent : root.info.error ? root.warn : settings.ink
                             width: Math.min(implicitWidth, banner.width)
                             wrapMode: Text.Wrap
@@ -777,7 +777,7 @@ Item {
                             textFormat: Text.PlainText
                             visible: !root.info.busy && !!root.info.sortedLabel
                             text: (root.info.layout === "spec" ? root.plural(root.info.specPoints || 0, "point") + " · " : "") + (root.info.sortedLabel || "")
-                            font.pixelSize: 13; color: settings.inkSoft
+                            font.pixelSize: Math.round(13 * fonts.scale); color: settings.inkSoft
                             width: Math.min(implicitWidth, banner.width); wrapMode: Text.Wrap
                         }
                         Link {
@@ -802,7 +802,7 @@ Item {
                         x: 14; anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 50; elide: Text.ElideRight
                         text: (root.info.checkCount === 1 ? "1 document might" : root.info.checkCount + " documents might") + " be in the wrong place"
-                        font.pixelSize: 14; color: root.amber
+                        font.pixelSize: Math.round(14 * fonts.scale); color: root.amber
                     }
                     Icon { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } name: "chevron"; size: 16; color: root.amber }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.goTo("check") }
@@ -811,7 +811,7 @@ Item {
                 // ---- the pod's settings: sorting and the spec ----
                 Card {
                     visible: root.panel === "sort"
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Sort again"; font.pixelSize: 13; color: settings.inkSoft }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Sort again"; font.pixelSize: Math.round(13 * fonts.scale); color: settings.inkSoft }
                     Flow {
                         width: parent.width
                         spacing: 8
@@ -923,13 +923,13 @@ Item {
                                             x: 8; y: 8
                                             width: parent.width - 16
                                             spacing: 2
-                                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: specRow.modelData.name; font.pixelSize: 14; color: settings.ink; wrapMode: Text.Wrap }
+                                            Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: specRow.modelData.name; font.pixelSize: Math.round(14 * fonts.scale); color: settings.ink; wrapMode: Text.Wrap }
                                             Text {
                                                 font.family: fonts.family
                                                 textFormat: Text.PlainText
                                                 width: parent.width
                                                 text: (specRow.modelData.exams ? "Exams " + specRow.modelData.exams + " · " : "") + "from " + specRow.modelData.site
-                                                font.pixelSize: 12; color: settings.inkSoft; elide: Text.ElideRight
+                                                font.pixelSize: Math.round(12 * fonts.scale); color: settings.inkSoft; elide: Text.ElideRight
                                             }
                                         }
                                         MouseArea {
@@ -954,7 +954,7 @@ Item {
                                 text: "No specs in the list match that. Try fewer words, or download it from your exam board’s website and choose the file."
                             }
                             Para {
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * fonts.scale)
                                 text: "Each spec is downloaded from its exam board’s own website and read on this device. "
                                       + root.plural(specs.count, "spec") + " in the list."
                             }
@@ -970,7 +970,7 @@ Item {
                                 font.family: fonts.family
                                 textFormat: Text.PlainText
                                 text: specs.busy ? specs.status : "Reading the spec…"
-                                font.pixelSize: 13; color: settings.ink
+                                font.pixelSize: Math.round(13 * fonts.scale); color: settings.ink
                             }
                             Rectangle {
                                 width: Math.min(parent.width, 360); height: 4
@@ -1047,7 +1047,7 @@ Item {
                         visible: !root.renaming
                         width: parent.width
                         spacing: 12
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; text: root.info.name || ""; font.pixelSize: 16; font.weight: Font.DemiBold; color: settings.ink; height: 32; verticalAlignment: Text.AlignVCenter }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; text: root.info.name || ""; font.pixelSize: Math.round(16 * fonts.scale); font.weight: Font.DemiBold; color: settings.ink; height: 32; verticalAlignment: Text.AlignVCenter }
                         Link { height: 32; verticalAlignment: Text.AlignVCenter; text: "Rename"; font.underline: true; onClicked: { podName.text = root.info.name; root.renaming = true; podName.focusInput() } }
                     }
                     Flow {
@@ -1058,7 +1058,7 @@ Item {
                         Btn { label: "Save"; onClicked: { pods.rename(root.podId, podName.text); root.renaming = false } }
                         Btn { label: "Cancel"; primary: false; onClicked: root.renaming = false }
                     }
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; wrapMode: Text.WrapAnywhere; text: root.info.folder || ""; font.pixelSize: 12; color: settings.inkSoft }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; wrapMode: Text.WrapAnywhere; text: root.info.folder || ""; font.pixelSize: Math.round(12 * fonts.scale); color: settings.inkSoft }
 
                     Label { topPadding: 8; text: "Colour" }
                     Swatches { width: parent.width }
@@ -1268,7 +1268,7 @@ Item {
                     font.family: fonts.family
                     width: parent.width
                     wrapMode: Text.Wrap
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * fonts.scale)
                     color: settings.inkSoft
                     textFormat: Text.StyledText
                     text: root.plural(root.info.docCount || 0, "document")
@@ -1283,7 +1283,7 @@ Item {
                 width: parent.width
                 spacing: 14
 
-                Link { text: "‹ " + (root.trail.length ? root.trail[root.trail.length - 1].name : (root.info.name || "Pod")); font.pixelSize: 14; onClicked: root.goBack() }
+                Link { text: "‹ " + (root.trail.length ? root.trail[root.trail.length - 1].name : (root.info.name || "Pod")); font.pixelSize: Math.round(14 * fonts.scale); onClicked: root.goBack() }
                 DocDetails { width: parent.width }
 
                 Label { text: "Preview" }
@@ -1302,7 +1302,7 @@ Item {
                         readOnly: true
                         selectByMouse: !settings.mobile
                         wrapMode: TextEdit.Wrap
-                        font.pixelSize: 14
+                        font.pixelSize: Math.round(14 * fonts.scale)
                         color: settings.ink
                         textFormat: TextEdit.PlainText
                     }
@@ -1313,7 +1313,7 @@ Item {
                         x: 14; y: 14
                         width: parent.width - 28
                         wrapMode: Text.Wrap
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * fonts.scale)
                         color: settings.inkSoft
                         text: "Streamline can't read the text of this kind of file, so it was sorted by its name. Open it to see it."
                     }

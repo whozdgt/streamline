@@ -19,7 +19,7 @@ Rectangle {
         id: input
         anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
         verticalAlignment: TextInput.AlignVCenter
-        font.pixelSize: 14
+        font.pixelSize: Math.round(14 * fonts.scale)
         color: root.valid ? root.pri : "#b91c1c"
         maximumLength: 7
         clip: true

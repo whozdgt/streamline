@@ -264,12 +264,13 @@ void Account::signUp(const QString &username, const QString &password)
     setMessage(QStringLiteral("Creating your account…"));
     const QJsonObject body{{"email", u + "@" + QString::fromLatin1(kEmailDomain)}, {"password", password},
                            {"data", QJsonObject{{"username", u}}}};
-    request("POST", QStringLiteral("/auth/v1/signup"), QJsonDocument(body), [this, u](bool ok, const QJsonDocument &d, int st) {
+    request("POST", QStringLiteral("/auth/v1/signup"), QJsonDocument(body), [this, u, password](bool ok, const QJsonDocument &d, int st) {
         if (!ok || d.object().value(QLatin1String("access_token")).toString().isEmpty()) { fail(friendly(apiError(d, st), true)); return; }
         m_username = u;
         storeSession(d.object());
         emit signedUp(u);
         afterSignIn();
+        makeRecoveryCode(password);      // shown once, straight away: the only way back in without the password
     }, false);
 }
 
@@ -277,15 +278,92 @@ void Account::signIn(const QString &username, const QString &password)
 {
     const QString u = username.trimmed().toLower();
     if (u.isEmpty() || password.isEmpty()) { fail(QStringLiteral("Enter your username and password.")); return; }
+    passwordSignIn(u, password, {});
+}
+
+void Account::passwordSignIn(const QString &u, const QString &password, const std::function<void()> &then)
+{
     m_busy = true;
     setMessage(QStringLiteral("Signing in…"));
     const QJsonObject body{{"email", u + "@" + QString::fromLatin1(kEmailDomain)}, {"password", password}};
     request("POST", QStringLiteral("/auth/v1/token?grant_type=password"), QJsonDocument(body),
-            [this, u](bool ok, const QJsonDocument &d, int st) {
+            [this, u, then](bool ok, const QJsonDocument &d, int st) {
         if (!ok) { fail(friendly(apiError(d, st), false)); return; }
         m_username = u;
         storeSession(d.object());
         afterSignIn();
+        if (then) then();
+    }, false);
+}
+
+// ---------- recovery codes (supabase/recovery.sql) ----------
+void Account::checkRecovery()
+{
+    if (!signedIn()) return;
+    request("POST", QStringLiteral("/rest/v1/rpc/recovery_code_made"), QJsonDocument(QJsonObject{}),
+            [this](bool ok, const QJsonDocument &d, int) {
+        if (!ok) { m_recoveryMade = QStringLiteral("?"); emit changed(); return; }      // the server hasn't had recovery.sql
+        const QDateTime when = QDateTime::fromString(d.object().value(QLatin1String("made")).toString(), Qt::ISODateWithMs);
+        m_recoveryMade = when.isValid() ? when.toLocalTime().toString(QStringLiteral("d MMMM yyyy")) : QString();
+        emit changed();
+    });
+}
+
+void Account::makeRecoveryCode(const QString &password)
+{
+    if (!signedIn() || m_recoveryPending) return;
+    if (password.isEmpty()) { setMessage(QStringLiteral("Enter your password to make a recovery code.")); return; }
+    m_recoveryPending = true;
+    setMessage(QString());
+    request("POST", QStringLiteral("/rest/v1/rpc/make_recovery_code"), QJsonDocument(QJsonObject{{"password", password}}),
+            [this](bool ok, const QJsonDocument &d, int st) {
+        m_recoveryPending = false;
+        const QString code = d.object().value(QLatin1String("code")).toString();
+        static const QRegularExpression shape(QStringLiteral("^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$"));
+        if (ok && shape.match(code).hasMatch()) {
+            m_recoveryCode = code;
+            m_recoveryMade = QDateTime::currentDateTime().toString(QStringLiteral("d MMMM yyyy"));
+            emit changed();
+            return;
+        }
+        const QString err = ok ? QString() : apiError(d, st);
+        if (ok) setMessage(QStringLiteral("Wrong password, so no recovery code was made."));
+        else if (err.contains(QLatin1String("too_many"))) setMessage(QStringLiteral("Too many wrong passwords. Try again in an hour."));
+        else if (err.contains(QLatin1String("make_recovery_code")) || err.contains(QLatin1String("schema cache")))
+            setMessage(QStringLiteral("Recovery codes need a one-time server update first (supabase/recovery.sql)."));
+        else setMessage(err);
+    });
+}
+
+void Account::dismissRecoveryCode()
+{
+    m_recoveryCode.clear();
+    emit changed();
+}
+
+void Account::resetPassword(const QString &username, const QString &code, const QString &newPassword)
+{
+    const QString u = username.trimmed().toLower();
+    if (u.isEmpty() || code.trimmed().isEmpty()) { fail(QStringLiteral("Enter your username and your recovery code.")); return; }
+    if (newPassword.size() < 8) { fail(QStringLiteral("Use a new password of at least 8 characters.")); return; }
+    m_busy = true;
+    setMessage(QStringLiteral("Checking your recovery code…"));
+    request("POST", QStringLiteral("/rest/v1/rpc/reset_password_with_code"),
+            QJsonDocument(QJsonObject{{"uname", u}, {"code", code}, {"new_password", newPassword}}),
+            [this, u, newPassword](bool ok, const QJsonDocument &d, int st) {
+        const QString r = ok ? d.object().value(QLatin1String("result")).toString() : QString();
+        if (r == QLatin1String("ok")) {
+            // in with the new password, and a new code straight away: the old one is used up
+            passwordSignIn(u, newPassword, [this, newPassword]() { makeRecoveryCode(newPassword); });
+            return;
+        }
+        if (r == QLatin1String("wrong")) fail(QStringLiteral("That username and recovery code don't match. Check the code (letters and numbers, no I, O, 0 or 1)."));
+        else if (r == QLatin1String("weak")) fail(QStringLiteral("Use a new password of 8 to 72 characters."));
+        else if (r == QLatin1String("too_many")) fail(QStringLiteral("Too many wrong codes for this username. Try again in an hour."));
+        else if (r == QLatin1String("busy")) fail(QStringLiteral("Too many tries right now. Try again in a minute."));
+        else if (!ok && (apiError(d, st).contains(QLatin1String("schema cache")) || st == 404))
+            fail(QStringLiteral("Password resets aren't set up on the server yet."));
+        else fail(ok ? QStringLiteral("Couldn't reset the password. Try again.") : friendly(apiError(d, st), false));
     }, false);
 }
 
@@ -317,6 +395,7 @@ void Account::afterSignIn()
         m_busy = false;
         setMessage(QString());
         if (m_syncPlaylists) syncNow();
+        checkRecovery();
     });
 }
 
@@ -327,6 +406,7 @@ void Account::signOutLocal()
     m_access.clear(); m_refresh.clear(); m_uid.clear(); m_username.clear(); m_displayName.clear(); m_bio.clear();
     m_visibility = QStringLiteral("private"); m_discoverable = false; m_showPlaylists = false;
     m_listeningPublic = false; m_showCounts = true; m_topArtists = QStringLiteral("friends");
+    m_recoveryCode.clear(); m_recoveryMade = QStringLiteral("?"); m_recoveryPending = false;
     m_busy = false; m_syncing = false; m_jobs.clear(); m_lastSync.clear();
     QSettings st;
     st.remove("account/refresh"); st.remove("account/uid"); st.remove("account/username"); st.remove("account/lastSync");

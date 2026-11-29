@@ -107,6 +107,7 @@ int main(int argc, char *argv[])
     settings->insert("homeOff", st.value("homeOff", "").toString());       // sections the person switched off
     settings->insert("homeTop", st.value("homeTop", "4w").toString());     // top artists: "4w" or "all"
     settings->insert("uiFont", st.value("uiFont").toString());              // Settings › Look › Font (see fonts.h)
+    settings->insert("fontScale", std::clamp(st.value("fontScale", 100).toInt(), 85, 130));   // Settings › Look › Text size, percent
     settings->insert("ringCount", st.value("ringCount", 3).toInt());
     // Settings › Look › Theme. "midnight": pure black, every word in your accent colour, rounded shapes, glass bars.
     // "classic": your own background and text colours, square corners.

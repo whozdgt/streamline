@@ -44,7 +44,7 @@ Item {
             anchors { fill: parent; margins: 16 }
             spacing: 10
 
-            Text { font.family: fonts.family; textFormat: Text.PlainText; text: root.docs ? "Choose a folder of documents" : "Choose your music folder"; font.pixelSize: 18; font.weight: Font.DemiBold; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; text: root.docs ? "Choose a folder of documents" : "Choose your music folder"; font.pixelSize: Math.round(18 * fonts.scale); font.weight: Font.DemiBold; color: root.pri }
 
             RowLayout {      // where you are, and a way back up
                 Layout.fillWidth: true
@@ -53,7 +53,7 @@ Item {
                     visible: root.path !== ""
                     Layout.preferredWidth: 44; Layout.preferredHeight: 44
                     color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.08)
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: "‹"; font.pixelSize: 26; color: root.pri }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; text: "‹"; font.pixelSize: Math.round(26 * fonts.scale); color: root.pri }
                     MouseArea { anchors.fill: parent; onClicked: root.path = folders.parent(root.path) }
                 }
                 Text {
@@ -61,7 +61,7 @@ Item {
                     textFormat: Text.PlainText
                     Layout.fillWidth: true
                     elide: Text.ElideMiddle
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * fonts.scale)
                     color: root.muted
                     text: root.path === "" ? (root.docs ? "Pick the folder to sort" : "Pick where your music is kept") : root.path
                 }
@@ -85,10 +85,10 @@ Item {
                         anchors { left: parent.left; leftMargin: 8; right: chev.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                         text: parent.modelData.name
                         elide: Text.ElideRight
-                        font.pixelSize: 15
+                        font.pixelSize: Math.round(15 * fonts.scale)
                         color: root.pri
                     }
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; id: chev; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } text: "›"; font.pixelSize: 22; color: root.muted }
+                    Text { font.family: fonts.family; textFormat: Text.PlainText; id: chev; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } text: "›"; font.pixelSize: Math.round(22 * fonts.scale); color: root.muted }
                     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.rgba(0, 0, 0, 0.06) }
                     MouseArea { id: ma; anchors.fill: parent; onClicked: root.path = parent.modelData.path }
                 }
@@ -99,7 +99,7 @@ Item {
                     visible: list.count === 0
                     horizontalAlignment: Text.AlignHCenter
                     color: root.muted
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * fonts.scale)
                     text: "No folders in here.\nYou can still use this one."
                 }
             }
@@ -110,7 +110,7 @@ Item {
                 Layout.fillWidth: true
                 visible: root.fromFiles && (root.path === "" || root.importNote !== "" || root.importing)
                 wrapMode: Text.Wrap
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * fonts.scale)
                 color: root.muted
                 text: root.importing ? "Copying the folder…"
                       : root.importNote !== "" ? root.importNote
@@ -123,7 +123,7 @@ Item {
                 Layout.fillWidth: true
                 visible: root.path !== ""
                 wrapMode: Text.Wrap
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * fonts.scale)
                 color: root.songs > 0 ? settings.accent : root.muted
                 readonly property string what: root.docs ? "documents" : "songs"
                 text: root.songs > 0 ? root.songs + " " + what + " directly in this folder. Folders inside it are included too."

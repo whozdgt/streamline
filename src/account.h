@@ -34,6 +34,10 @@ class Account : public QObject {
     Q_PROPERTY(bool uploading READ uploading NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY changed)
     Q_PROPERTY(QString lastSync READ lastSync NOTIFY changed)
+    // Recovery codes (supabase/recovery.sql): a code shown once that resets a forgotten password.
+    Q_PROPERTY(QString recoveryCode READ recoveryCode NOTIFY changed)        // the code just made, until you say it's saved
+    Q_PROPERTY(bool recoveryPending READ recoveryPending NOTIFY changed)     // one is being made
+    Q_PROPERTY(QString recoveryMade READ recoveryMade NOTIFY changed)        // when yours was made; "" none; "?" unknown
 public:
     explicit Account(Playlists *pl, QObject *parent = nullptr);
 
@@ -58,6 +62,9 @@ public:
     void setSyncPlaylists(bool on);
     QString message() const { return m_message; }
     QString lastSync() const { return m_lastSync; }
+    QString recoveryCode() const { return m_recoveryCode; }
+    bool recoveryPending() const { return m_recoveryPending; }
+    QString recoveryMade() const { return m_recoveryMade; }
 
     Q_INVOKABLE void signUp(const QString &username, const QString &password);
     Q_INVOKABLE void signIn(const QString &username, const QString &password);
@@ -79,6 +86,9 @@ public:
     // Turns a pasted path / dropped URL into a file:// URL, or "" if there is no such file.
     Q_INVOKABLE QString localFileUrl(const QString &source) const;
     Q_INVOKABLE void exportData();
+    Q_INVOKABLE void makeRecoveryCode(const QString &password);
+    Q_INVOKABLE void dismissRecoveryCode();
+    Q_INVOKABLE void resetPassword(const QString &username, const QString &code, const QString &newPassword);
     Q_INVOKABLE void deleteAccount();
 
 signals:
@@ -96,6 +106,8 @@ private:
     void ensureToken(const std::function<void(bool)> &cb);
     void storeSession(const QJsonObject &o);
     void afterSignIn();
+    void passwordSignIn(const QString &u, const QString &password, const std::function<void()> &then);
+    void checkRecovery();
     void patchProfile(const QList<QJsonObject> &tries, int i);
     void signOutLocal();
     void setMessage(const QString &m);
@@ -119,6 +131,8 @@ private:
     QList<Job> m_jobs;
     QString m_access, m_refresh, m_uid, m_username, m_displayName, m_bio, m_visibility = QStringLiteral("private");
     QString m_message, m_lastSync;
+    QString m_recoveryCode, m_recoveryMade = QStringLiteral("?");
+    bool m_recoveryPending = false;
     QString m_avatarPath, m_bannerPath, m_avatarUrl, m_bannerUrl;   // storage path / cached file URL
     QSet<QString> m_fetching;
     QList<std::function<void(bool)>> m_tokenWaiters;

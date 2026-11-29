@@ -31,8 +31,8 @@ Rectangle {
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - av.width - parent.spacing
-                Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: root.person.name || ""; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.DemiBold; color: root.pri }
-                Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: "@" + (root.person.username || ""); elide: Text.ElideRight; font.pixelSize: 11; color: root.muted }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: root.person.name || ""; elide: Text.ElideRight; font.pixelSize: Math.round(14 * fonts.scale); font.weight: Font.DemiBold; color: root.pri }
+                Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: "@" + (root.person.username || ""); elide: Text.ElideRight; font.pixelSize: Math.round(11 * fonts.scale); color: root.muted }
             }
         }
         Item {      // what they are playing
@@ -50,7 +50,7 @@ Rectangle {
                     textFormat: Text.PlainText
                     width: parent.width
                     elide: Text.ElideRight
-                    font.pixelSize: 10
+                    font.pixelSize: Math.round(10 * fonts.scale)
                     font.letterSpacing: 1
                     color: root.muted
                     text: root.live ? "NOW PLAYING" : root.recent ? "LAST PLAYED · " + String(root.person.when).toUpperCase() : "NOT LISTENING"
@@ -60,7 +60,7 @@ Rectangle {
                     textFormat: Text.PlainText
                     visible: root.live || root.recent
                     width: parent.width; elide: Text.ElideRight
-                    font.pixelSize: 13; font.weight: root.live ? Font.DemiBold : Font.Normal; color: root.pri
+                    font.pixelSize: Math.round(13 * fonts.scale); font.weight: root.live ? Font.DemiBold : Font.Normal; color: root.pri
                     text: root.person.title || ""
                 }
                 Text {
@@ -68,7 +68,7 @@ Rectangle {
                     textFormat: Text.PlainText
                     visible: root.live || root.recent
                     width: parent.width; elide: Text.ElideRight
-                    font.pixelSize: 12; color: root.muted
+                    font.pixelSize: Math.round(12 * fonts.scale); color: root.muted
                     text: (root.person.artist || "") + (root.live && (root.person.quality || "") !== "" ? " · " + root.person.quality : "")
                 }
             }

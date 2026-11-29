@@ -46,8 +46,8 @@ Item {
                     CoverTile { width: root.tile; height: root.tile; entry: cell.modelData; kind: root.kind }
                     Column {
                         width: parent.width
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.name; elide: Text.ElideRight; font.pixelSize: settings.round ? 14 : 13; font.weight: settings.round ? Font.Bold : Font.Medium; color: root.pri }
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.sub; elide: Text.ElideRight; font.pixelSize: settings.round ? 13 : 11; color: settings.round ? settings.inkSoft : root.muted }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.name; elide: Text.ElideRight; font.pixelSize: Math.round((settings.round ? 14 : 13) * fonts.scale); font.weight: settings.round ? Font.Bold : Font.Medium; color: root.pri }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.sub; elide: Text.ElideRight; font.pixelSize: Math.round((settings.round ? 13 : 11) * fonts.scale); color: settings.round ? settings.inkSoft : root.muted }
                     }
                 }
                 Item {      // Midnight: a big card, the name over the bottom of the picture
@@ -66,8 +66,8 @@ Item {
                     Column {
                         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16 }
                         spacing: 2
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.name; elide: Text.ElideRight; font.pixelSize: 17; font.weight: Font.Black; color: "white" }
-                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.sub; elide: Text.ElideRight; font.pixelSize: 13; color: Qt.rgba(1, 1, 1, 0.82) }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.name; elide: Text.ElideRight; font.pixelSize: Math.round(17 * fonts.scale); font.weight: Font.Black; color: "white" }
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; width: parent.width; text: cell.modelData.sub; elide: Text.ElideRight; font.pixelSize: Math.round(13 * fonts.scale); color: Qt.rgba(1, 1, 1, 0.82) }
                     }
                 }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.picked(cell.modelData.key, cell.modelData.name) }
@@ -80,7 +80,7 @@ Item {
             width: parent.width
             wrapMode: Text.Wrap
             lineHeight: 1.35
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * fonts.scale)
             color: root.muted
             text: root.kind === "playlist" ? "No playlists yet. Open Playlists to make one."
                 : library.scanning ? "Scanning your music…"
