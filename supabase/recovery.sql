@@ -84,12 +84,17 @@ end $$;
 create or replace function public.reset_password_with_code_(uname text, code text, new_password text) returns text
 language plpgsql volatile security definer set search_path = '' as $$
 declare
-  u text := lower(trim(coalesce(uname, '')));
-  c text := upper(regexp_replace(coalesce(code, ''), '[^A-Za-z0-9]', '', 'g'));
+  -- only the start of what was sent is looked at, so a huge "username" or "code" costs nothing to turn down
+  u text := lower(trim(left(coalesce(uname, ''), 64)));
+  c text := upper(regexp_replace(left(coalesce(code, ''), 64), '[^A-Za-z0-9]', '', 'g'));
   uid uuid;
   h text;
+  right_code boolean;
 begin
   if new_password is null or char_length(new_password) < 8 or octet_length(new_password) > 72 then return 'weak'; end if;
+  -- No account can have a name outside the app's rule (hardening-2.sql), and noting each try under whatever name was
+  -- sent would let one person fill the table with junk names.
+  if u !~ '^[a-z0-9_]{3,20}$' then return 'wrong'; end if;
   delete from public.recovery_attempts where at < now() - interval '1 day';
   if (select count(*) from public.recovery_attempts where at > now() - interval '1 minute') >= 60 then return 'busy'; end if;
   if (select count(*) from public.recovery_attempts where username = u and at > now() - interval '1 hour') >= 5 then return 'too_many'; end if;
@@ -101,7 +106,9 @@ begin
     insert into public.recovery_attempts (username) values (u);
     return 'wrong';
   end if;
-  if char_length(c) <> 16 or extensions.crypt(c, h) <> h then
+  -- the code is always checked, even when it's the wrong length, so a real account's answer takes as long as anyone's
+  right_code := extensions.crypt(c, h) = h;
+  if char_length(c) <> 16 or not right_code then
     insert into public.recovery_attempts (username) values (u);
     return 'wrong';
   end if;
