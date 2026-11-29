@@ -14,6 +14,19 @@ Item {
     readonly property color pri: settings.ink
     readonly property color muted: Qt.rgba(pri.r, pri.g, pri.b, 0.72)
 
+    // The first time the spinning record shows: how to use it (once; Settings › Look turns it back on with the record)
+    TipCard {
+        z: 5
+        visible: root.visible && settings.recordCover && !settings.tipRecord && bigCover.visible
+                 && (settings.screenshot !== true || settings.startPanel === "tips")
+        width: Math.min(320, root.width - 32)
+        x: center.x + (center.width - width) / 2
+        y: center.y + bigCover.y + bigCover.height - height / 2
+        title: "Spin the record"
+        body: "Turn it clockwise to speed the song up, anticlockwise to slow it down. Let go and it eases back to normal."
+        onDismissed: settings.tipRecord = true
+    }
+
     IconButton {
         anchors { left: parent.left; leftMargin: 20; top: parent.top; topMargin: 18 }
         filled: true
@@ -28,6 +41,7 @@ Item {
         spacing: 26
 
         Cover {
+            id: bigCover
             visible: !root.lyricsMode
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: Math.max(140, Math.min(settings.round ? 360 : 300, root.height - 340 - root.extra, root.availW - 64))

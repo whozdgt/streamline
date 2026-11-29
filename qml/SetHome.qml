@@ -22,7 +22,15 @@ ColumnLayout {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
-                text: "Switch sections on or off, and use the arrows to move them up or down. Changes show straight away."
+                text: "Choose the layout of your home screen."
+            }
+            TipCard {      // shown once
+                Layout.fillWidth: true
+                Layout.topMargin: 6
+                visible: !settings.tipHome && (settings.screenshot !== true || settings.startPanel === "tips")
+                title: "Arrange your home screen"
+                body: "Turn a section on or off with its switch, and move it up or down with the arrows. Changes show straight away."
+                onDismissed: settings.tipHome = true
             }
         }
         Repeater {
@@ -32,8 +40,7 @@ ColumnLayout {
                 required property string modelData
                 required property int index
                 label: root.lay.titles[modelData]
-                note: root.lay.notes[modelData]
-                keywords: "home page section"
+                keywords: "home page section " + root.lay.notes[modelData]
                 checked: root.lay.isOn(modelData)
                 onToggled: root.lay.toggle(modelData)
                 IconButton {

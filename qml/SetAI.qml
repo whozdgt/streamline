@@ -25,8 +25,9 @@ ColumnLayout {
             }
             Repeater {
                 model: { ai.revision; return ai.models() }
-                AiModelRow { required property var modelData; Layout.fillWidth: true; info: modelData }
+                AiModelRow { required property var modelData; Layout.fillWidth: true; Layout.topMargin: 18; info: modelData }
             }
+            Item { Layout.preferredHeight: 6 }
         }
     }
 }

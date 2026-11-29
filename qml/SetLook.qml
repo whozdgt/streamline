@@ -62,6 +62,13 @@ ColumnLayout {
         SetBlock {
             label: "Font"
             keywords: "font fonts typeface type letters custom own add upload ttf otf system"
+            Text {
+                font.family: fonts.family
+                textFormat: Text.PlainText
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3
+                color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
+                text: "Either upload your own font (a .ttf or .otf file), or choose Streamline's own font."
+            }
             Flow {
                 Layout.fillWidth: true
                 spacing: 12
@@ -164,6 +171,8 @@ ColumnLayout {
     }
 
     SetGroup {
+        // a phone has no window, and only Linux desktops have frosted glass: elsewhere this group isn't shown
+        visible: Qt.platform.os === "linux" && !settings.mobile && !settings.round && (!searching || hits > 0)
         title: "Window"
         section: "Look"
         ToggleRow {
@@ -173,12 +182,6 @@ ColumnLayout {
             keywords: "blur transparent translucent"
             checked: settings.frosted
             onToggled: settings.frosted = !settings.frosted
-        }
-        ToggleRow {
-            label: "Adapt to album colours"
-            keywords: "glow album art colour color"
-            checked: settings.adaptive
-            onToggled: settings.adaptive = !settings.adaptive
         }
     }
 
@@ -190,6 +193,12 @@ ColumnLayout {
             keywords: "theme accent background primary highlight hex rgb sliders swatches colour color dark light"
             chip: settings.accent
             ThemeEditor { Layout.fillWidth: true }
+        }
+        ToggleRow {
+            label: "Adapt to album colours"
+            keywords: "glow album art colour color"
+            checked: settings.adaptive
+            onToggled: settings.adaptive = !settings.adaptive
         }
     }
 
@@ -204,7 +213,7 @@ ColumnLayout {
         }
         ToggleRow {
             label: "Look up lyrics online"
-            note: "For songs without lyrics of their own, sends the artist, title and length to lrclib.net. Found lyrics are kept on this device"
+            note: "All lyrics come from lrclib.net."
             keywords: "lyrics lrclib internet privacy"
             checked: settings.onlineLyrics
             onToggled: settings.onlineLyrics = !settings.onlineLyrics
@@ -223,10 +232,10 @@ ColumnLayout {
         section: "Look"
         ToggleRow {
             label: "Spinning record cover"
-            note: "In the full-screen player, turn the record to change the speed. Let go and it eases back to normal."
+            note: "Turns the music cover into a vinyl record. Spin it clockwise to speed the song up, anticlockwise to slow it down."
             keywords: "vinyl square cover style turntable"
             checked: settings.recordCover
-            onToggled: settings.recordCover = !settings.recordCover
+            onToggled: { settings.recordCover = !settings.recordCover; if (settings.recordCover) settings.tipRecord = false }      // show how, next time the player opens
         }
         SliderRow {
             label: "Rings around the cover"
