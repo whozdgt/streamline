@@ -12,7 +12,7 @@ QtObject {
         playlists: "Playlists", albums: "Albums", songs: "Songs" })
     readonly property var notes: ({
         friends: "What the people you follow are playing", requests: "People asking to follow you",
-        top: "Counted on this device, never uploaded",
+        top: "The artists you play most",
         playlists: "Your playlists", albums: "Your albums", songs: "A short list of songs" })
     readonly property bool signedIn: account.signedIn
     readonly property bool custom: settings.homeCustom

@@ -16,13 +16,6 @@ ColumnLayout {
         SetBlock {
             label: "Theme"
             keywords: "theme midnight classic dark black style look rounded"
-            Text {
-                font.family: fonts.family
-                textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3
-                color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
-                text: "Midnight is pure black with everything in your accent colour, rounded covers and floating glass bars. Classic uses your own background and text colours, with square corners."
-            }
             Flow {
                 Layout.fillWidth: true
                 spacing: 12
@@ -69,13 +62,6 @@ ColumnLayout {
         SetBlock {
             label: "Font"
             keywords: "font fonts typeface type letters custom own add upload ttf otf system"
-            Text {
-                font.family: fonts.family
-                textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3
-                color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
-                text: "The font for everything in Streamline. Add your own from a .ttf or .otf file: Streamline keeps a copy, so it keeps working if the file moves."
-            }
             Flow {
                 Layout.fillWidth: true
                 spacing: 12
@@ -141,7 +127,6 @@ ColumnLayout {
         }
         SliderRow {
             label: "Text size"
-            note: "Makes the writing bigger or smaller, and nothing else. Interface size (below) changes everything."
             keywords: "text size font size bigger smaller larger letters read zoom"
             minValue: 85; maxValue: 130; step: 5
             property int pending: settings.fontScale
@@ -163,7 +148,6 @@ ColumnLayout {
         SliderRow {
             id: scaleRow
             label: "Interface size"
-            note: "Makes everything bigger or smaller. A bigger size needs a bigger window, and also means bigger touch targets."
             keywords: "scale zoom bigger smaller text size larger font"
             minValue: 80; maxValue: 150; step: 10
             property int pending: settings.uiScale
@@ -203,7 +187,6 @@ ColumnLayout {
         section: "Look"
         SetAccordion {
             label: "Theme colours"
-            note: "Accent, background, text and highlight"
             keywords: "theme accent background primary highlight hex rgb sliders swatches colour color dark light"
             chip: settings.accent
             ThemeEditor { Layout.fillWidth: true }
