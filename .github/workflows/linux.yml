@@ -86,26 +86,17 @@ jobs:
             grep -E "(qrc:|qml).*(rror|is not a type|ReferenceError|TypeError)" $1.log | head -10 || true
             if [ -s /tmp/$1.png ]; then echo "=== PNG linux-$1 ==="; base64 -w 76 /tmp/$1.png; echo "=== END ==="; fi
           }
-          shot look-system 393x852 "--mobile --set startSettings=look --set uiFont=system"
-          mkdir -p /tmp/xdg/streamline/streamline/fonts && cp /usr/share/fonts/TTF/DejaVuSerif.ttf /tmp/xdg/streamline/streamline/fonts/ && chmod -R 777 /tmp/xdg
-          shot own-font 1280x800 "--set uiFont=file:DejaVuSerif.ttf" "XDG_DATA_HOME=/tmp/xdg"
-          shot own-font-settings 1280x800 "--set uiFont=file:DejaVuSerif.ttf --set startSettings=look" "XDG_DATA_HOME=/tmp/xdg"
-          # signing in, resetting a password with a recovery code, and a new code being shown (made up for the picture)
-          shot reset 393x852 "--mobile --set startPanel=reset"
-          shot recovery 393x852 "--mobile --set startPanel=recovery"
-          shot look 393x852 "--mobile --set startSettings=look"
-          shot home-tip 393x852 "--mobile --set startSettings=home --set startPanel=tips"
-          shot ai 393x852 "--mobile --set startSettings=ai"
-          shot record-tip 393x852 "--mobile --set startExpanded=true --set recordCover=true --set startPanel=tips"
-          shot search 393x852 "--mobile --set startView=search"
-          shot search-typed 393x852 "--mobile --set startView=search --set startSearch=chem"
-          shot search-desktop 1280x800 "--set startView=search --set startSearch=chem"
-          shot flashcards 393x852 "--mobile --set startView=flashcards"
-          # Settings before and after the tutorial (tutorialSeen hides the notes that explain each setting)
-          for page in look home library sound ai; do
-            shot "set-$page" 393x852 "--mobile --set startSettings=$page"
-            shot "set-$page-tutorial" 393x852 "--mobile --set startSettings=$page --set tutorialSeen=true"
-          done
+          # the welcome screen (settled: pictures skip the intro), each part unfolded, Classic, a computer, and the tutorial
+          shot welcome 393x852 "--mobile --set startScreen=true"
+          shot welcome-account 393x852 "--mobile --set startScreen=true --set startPanel=account"
+          shot welcome-ai 393x852 "--mobile --set startScreen=true --set startPanel=ai"
+          shot welcome-look 393x852 "--mobile --set startScreen=true --set startPanel=look"
+          shot welcome-sliders 393x852 "--mobile --set startScreen=true --set startPanel=sliders --set theme=classic --set accent=#2563eb"
+          shot welcome-signin 393x852 "--mobile --set startScreen=true --set startPanel=auth"
+          shot welcome-desktop 1280x800 "--set startScreen=true --set startPanel=ai"
+          shot tutorial 393x852 "--mobile --set startScreen=true --set startPanel=tutorial"
+          shot tutorial-classic 393x852 "--mobile --set startScreen=true --set startPanel=tutorial --set theme=classic"
+          shot about-help 393x852 "--mobile --set startSettings=about --set tutorialSeen=true"
 
       - uses: actions/upload-artifact@v4
         with:

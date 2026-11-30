@@ -39,6 +39,7 @@ Window {
     property bool sortOpen: false
     property bool searchOpen: false
     property bool authOpen: false
+    property bool tutorialOpen: false          // the tutorial, opened again from Settings › About
     property bool addServerOpen: false
     property bool sourceOpen: false         // the "All sources / This computer / <server>" dropdown
     property real srcX: 0
@@ -77,6 +78,8 @@ Window {
         if (docPicker.visible) { docPicker.visible = false; return true }
         if (addServerOpen) { addServerOpen = false; return true }
         if (authOpen) { authOpen = false; return true }
+        if (startScreen.visible) return startScreen.goBack()                 // the welcome screen: out of its tutorial, else nothing
+        if (tutorialOpen) { tutorialOpen = false; return true }
         if (imagePopup.visible) { imagePopup.visible = false; return true }
         if (prompt.visible) { prompt.visible = false; return true }
         if (menuPath !== "") { menuPath = ""; return true }
@@ -947,6 +950,7 @@ Window {
             onClose: win.settingsOpen = false
             onAddServerRequested: { win.settingsOpen = false; win.addServerOpen = true }
             onChooseFolderRequested: folderPicker.visible = true
+            onTutorialRequested: { win.settingsOpen = false; win.tutorialOpen = true }
         }
 
         FolderPicker {      // Pods: a folder of documents
@@ -970,7 +974,7 @@ Window {
 
         AuthPanel {
             id: auth
-            z: 58
+            z: startScreen.visible ? 121 : 58             // above the welcome screen when opened from it
             anchors.fill: parent
             visible: win.authOpen
             onCloseRequested: win.authOpen = false
@@ -978,13 +982,15 @@ Window {
 
         // A new recovery code, shown once until you say it's saved
         RecoveryCodePanel {
-            z: 59
+            z: startScreen.visible ? 122 : 59
             anchors.fill: parent
         }
 
         // The first time the app opens: a welcome, and the offer of the free on-device AI for Pods
         StartScreen {
+            id: startScreen
             z: 120
+            onSignInRequested: (creating) => { auth.creating = creating; auth.resetting = false; win.authOpen = true }
             visible: settings.startScreen === true || (!ai.offered && settings.screenshot !== true)
             x: -safeArea.left / win.uiS
             y: -safeArea.top / win.uiS
@@ -995,7 +1001,19 @@ Window {
         }
 
         // Confetti and a greeting after a new account is made. Above everything, takes no clicks.
-        Welcome { id: welcome; z: 100; anchors.fill: parent }
+        Welcome { id: welcome; z: startScreen.visible ? 123 : 100; anchors.fill: parent }
+
+        TutorialPage {
+            z: 119
+            visible: win.tutorialOpen
+            x: -safeArea.left / win.uiS
+            y: -safeArea.top / win.uiS
+            width: win.width / win.uiS
+            height: win.height / win.uiS
+            topInset: safeArea.top / win.uiS
+            bottomInset: safeArea.bottom / win.uiS
+            onBack: win.tutorialOpen = false
+        }
         Connections { target: account; function onSignedUp(name) { welcome.play(name) } }
 
         AddServerPanel {
