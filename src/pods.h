@@ -24,6 +24,9 @@ public:
 
     // pods: each is { id, name, folder, docs, topics, busy, status }
     Q_INVOKABLE QVariantList pods() const;
+    // Search (the app's search page): pods and topics by name, documents by name or their opening words.
+    // [{ kind: pod|topic|doc, podId, name, sub, path }]
+    Q_INVOKABLE QVariantList search(const QString &query, int limit) const;
     // one pod: { id, name, folder, detail, method, sortedLabel, busy, status, error, moved, canMove,
     //            topics: [{ id, name, summary, keywords, other, docs: [{ path, name, ext, snippet, words, readable, folder }] }] }
     Q_INVOKABLE QVariantMap pod(const QString &id, const QString &query = QString()) const;

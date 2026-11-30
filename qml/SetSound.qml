@@ -33,6 +33,7 @@ ColumnLayout {
         ToggleRow {
             label: "Match track sample rate"
             note: "Applies on next start"
+            keepNote: true
             keywords: "sample rate hz resample"
             checked: settings.matchRate
             onToggled: settings.matchRate = !settings.matchRate

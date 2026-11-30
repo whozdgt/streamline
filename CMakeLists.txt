@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(musicplayer VERSION 0.8.4 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
+project(musicplayer VERSION 0.8.5 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
 
 if(WIN32)
   enable_language(RC)      # the program's icon and version information
@@ -93,7 +93,7 @@ qt_add_qml_module(musicplayer
     qml/SectionLabel.qml qml/ToggleRow.qml qml/Slider255.qml qml/ColorEditor.qml
     qml/SettingItem.qml qml/SetGroup.qml qml/SetBlock.qml qml/SetAccordion.qml qml/SetSlider.qml qml/SliderRow.qml
     qml/ValueRow.qml qml/SetNavItem.qml qml/SetSearch.qml qml/Swatch.qml qml/HexField.qml qml/ThemeEditor.qml
-    qml/SetLibrary.qml qml/SetSound.qml qml/SetLook.qml qml/SetHome.qml qml/SetAI.qml qml/SetAbout.qml qml/RecoveryCodePanel.qml
+    qml/SetLibrary.qml qml/SetSound.qml qml/SetLook.qml qml/SetHome.qml qml/SetAI.qml qml/SetAbout.qml qml/RecoveryCodePanel.qml qml/TipCard.qml qml/SearchPage.qml qml/TutorialPage.qml qml/IntroGlow.qml
     qml/ArtistPhoto.qml qml/SearchBar.qml qml/NamePrompt.qml
     qml/Btn.qml qml/AuthPanel.qml qml/ProfilePage.qml qml/Avatar.qml qml/ImagePopup.qml
     qml/CoverTile.qml qml/Field.qml qml/AddServerPanel.qml

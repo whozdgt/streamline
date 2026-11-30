@@ -6,6 +6,7 @@ ColumnLayout {
     id: root
     readonly property color pri: settings.ink
     readonly property color muted: Qt.rgba(pri.r, pri.g, pri.b, 0.72)
+    property var panel                      // the SettingsPanel, for its signals
 
     spacing: 0
 
@@ -72,6 +73,26 @@ ColumnLayout {
                 visible: updater.installing && !updater.packaged
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: "The new version is built on this computer at low priority, so music keeps playing. This can take a few minutes."
+            }
+        }
+    }
+
+    SetGroup {
+        title: "Help"
+        section: "About"
+        SetBlock {
+            label: "Tutorial"
+            keywords: "tutorial help guide explain tips how pods spec flashcards record recovery"
+            Text {
+                font.family: fonts.family
+                textFormat: Text.PlainText
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
+                text: "What the less obvious parts of Streamline do: pods, the spec finder, the AI models, flashcards and more."
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 8
+                Btn { large: true; primary: false; label: "Open the tutorial"; onClicked: if (root.panel) root.panel.tutorialRequested() }
             }
         }
     }

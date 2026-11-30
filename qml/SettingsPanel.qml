@@ -8,6 +8,7 @@ Rectangle {
     signal close()
     signal addServerRequested()
     signal chooseFolderRequested()
+    signal tutorialRequested()
     property string cat: "look"            // the section you picked
     property string shownCat: "look"       // the one on screen (it changes halfway through the fade)
     property bool shownList: false         // same for "the list of sections" on a phone
@@ -239,7 +240,7 @@ Rectangle {
                     SetLook { Layout.fillWidth: true; visible: root.searching || root.shownCat === "look" }
                     SetHome { Layout.fillWidth: true; panel: root; visible: root.searching || root.shownCat === "home" }
                     SetAI { Layout.fillWidth: true; visible: root.searching || root.shownCat === "ai" }
-                    SetAbout { Layout.fillWidth: true; visible: root.searching || root.shownCat === "about" }
+                    SetAbout { Layout.fillWidth: true; panel: root; visible: root.searching || root.shownCat === "about" }
                 }
             }
         }

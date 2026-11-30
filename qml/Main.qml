@@ -39,6 +39,7 @@ Window {
     property bool sortOpen: false
     property bool searchOpen: false
     property bool authOpen: false
+    property bool tutorialOpen: false          // the tutorial, opened again from Settings › About
     property bool addServerOpen: false
     property bool sourceOpen: false         // the "All sources / This computer / <server>" dropdown
     property real srcX: 0
@@ -77,6 +78,8 @@ Window {
         if (docPicker.visible) { docPicker.visible = false; return true }
         if (addServerOpen) { addServerOpen = false; return true }
         if (authOpen) { authOpen = false; return true }
+        if (startScreen.visible) return startScreen.goBack()                 // the welcome screen: out of its tutorial, else nothing
+        if (tutorialOpen) { tutorialOpen = false; return true }
         if (imagePopup.visible) { imagePopup.visible = false; return true }
         if (prompt.visible) { prompt.visible = false; return true }
         if (menuPath !== "") { menuPath = ""; return true }
@@ -125,10 +128,10 @@ Window {
     }
     Timer { id: tuckSettle; interval: 450 }      // while the bars change size, the list under them settles
     // Phones: which tab is lit, and what tapping one does
-    readonly property string currentTab: searchOpen ? "search"
+    readonly property string currentTab: (searchOpen || view === "search") ? "search"
         : (view === "home" ? "home" : (view === "flashcards" || view === "pods") ? "study" : view === "todos" ? "todos" : (view === "friends" || view === "user" || view === "friendpl") ? "friends" : "library")
     function openTab(k) {
-        if (k === "search") { navigate("songs"); searchOpen = true; return }
+        if (k === "search") { navigate("search"); return }
         if (k === "study") { navigate(studyView); return }      // the Study tab remembers Flashcards or Pods
         if (k === "todos") { navigate("todos"); return }
         navigate(k)
@@ -357,6 +360,7 @@ Window {
                             : win.view === "flashcards" ? "Flashcards"
                             : win.view === "pods" ? "Pods"
                             : win.view === "todos" ? "To-dos"
+                            : win.view === "search" ? "Search"
                             : (win.view === "albums" ? "Albums" : win.view === "artists" ? "Artists" : win.view === "playlists" ? "Playlists" : win.view === "profile" ? "Profile" : "Songs")
                         font.pixelSize: Math.round((win.phone ? (topLevel ? 32 : 24) : (settings.round ? 34 : 28)) * fonts.scale)
                         font.weight: settings.round ? Font.Black : Font.DemiBold
@@ -613,6 +617,19 @@ Window {
                     onChooseFolder: docPicker.visible = true
                     onOpenAiSettings: { settingsPanel.show("ai"); win.settingsOpen = true }
                 }
+                SearchPage {
+                    id: searchPage
+                    visible: win.view === "search"
+                    gutter: win.gutter
+                    bottomMargin: win.dockSpace
+                    onContentYChanged: win.noteScroll(contentY, scrolling)
+                    anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
+                    onPick: (kind, key, name) => win.pick(kind, key, name, "search")
+                    onOpenPlaylist: (key, name) => win.openPlaylist(key, name, "search")
+                    onOpenTodo: (id) => { win.navigate("todos"); todosPage.openEditor(id) }
+                    onOpenDeck: (id) => { win.navigate("flashcards"); flashcardsPage.openDeck(id) }
+                    onOpenPod: (podId, path) => { win.navigate("pods"); podsPage.openPod(podId); if (path !== "") podsPage.pickDoc(path) }
+                }
                 TodosPage {
                     id: todosPage
                     visible: win.view === "todos"
@@ -856,13 +873,12 @@ Window {
 
         IconButton {
             z: 10
-            visible: !win.phone && !win.settingsOpen && win.view !== "friends" && win.view !== "user" && win.view !== "friendpl" && win.view !== "flashcards" && win.view !== "todos"
+            visible: !win.phone && !win.settingsOpen && win.view !== "search"
             anchors { right: parent.right; rightMargin: 76; top: parent.top; topMargin: 18 }
             filled: true
             name: "search"; box: 44; iconSize: 22
             onClicked: {
-                if (win.view === "home") { win.navigate("songs"); win.searchOpen = true }      // the home page has nothing to search: use the song list
-                else win.searchOpen = !win.searchOpen
+                win.navigate("search")      // one search for everything: songs, to-dos, flashcards, pods…
             }
         }
 
@@ -934,6 +950,7 @@ Window {
             onClose: win.settingsOpen = false
             onAddServerRequested: { win.settingsOpen = false; win.addServerOpen = true }
             onChooseFolderRequested: folderPicker.visible = true
+            onTutorialRequested: { win.settingsOpen = false; win.tutorialOpen = true }
         }
 
         FolderPicker {      // Pods: a folder of documents
@@ -957,7 +974,7 @@ Window {
 
         AuthPanel {
             id: auth
-            z: 58
+            z: startScreen.visible ? 121 : 58             // above the welcome screen when opened from it
             anchors.fill: parent
             visible: win.authOpen
             onCloseRequested: win.authOpen = false
@@ -965,13 +982,15 @@ Window {
 
         // A new recovery code, shown once until you say it's saved
         RecoveryCodePanel {
-            z: 59
+            z: startScreen.visible ? 122 : 59
             anchors.fill: parent
         }
 
         // The first time the app opens: a welcome, and the offer of the free on-device AI for Pods
         StartScreen {
+            id: startScreen
             z: 120
+            onSignInRequested: (creating) => { auth.creating = creating; auth.resetting = false; win.authOpen = true }
             visible: settings.startScreen === true || (!ai.offered && settings.screenshot !== true)
             x: -safeArea.left / win.uiS
             y: -safeArea.top / win.uiS
@@ -982,7 +1001,19 @@ Window {
         }
 
         // Confetti and a greeting after a new account is made. Above everything, takes no clicks.
-        Welcome { id: welcome; z: 100; anchors.fill: parent }
+        Welcome { id: welcome; z: startScreen.visible ? 123 : 100; anchors.fill: parent }
+
+        TutorialPage {
+            z: 119
+            visible: win.tutorialOpen
+            x: -safeArea.left / win.uiS
+            y: -safeArea.top / win.uiS
+            width: win.width / win.uiS
+            height: win.height / win.uiS
+            topInset: safeArea.top / win.uiS
+            bottomInset: safeArea.bottom / win.uiS
+            onBack: win.tutorialOpen = false
+        }
         Connections { target: account; function onSignedUp(name) { welcome.play(name) } }
 
         AddServerPanel {
@@ -1060,6 +1091,7 @@ Window {
         }
     }
 
+    Shortcut { sequence: StandardKey.Find; enabled: !win.settingsOpen; onActivated: { win.navigate("search"); searchPage.focusField() } }
     Shortcut { sequence: "Space"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || (win.view !== "flashcards" && win.view !== "pods" && win.view !== "todos")); onActivated: player.toggle() }
     Shortcut { sequence: "Left"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || win.view === "songs"); onActivated: player.seek(player.position - 5) }
     Shortcut { sequence: "Right"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || win.view === "songs"); onActivated: player.seek(player.position + 5) }

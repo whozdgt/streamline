@@ -8,7 +8,7 @@ Column {
     property bool selected: false
     signal toggled()
     readonly property color warn: "#e5484d"
-    spacing: 6
+    spacing: 10
 
     Item {
         width: parent.width

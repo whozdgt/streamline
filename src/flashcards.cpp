@@ -17,6 +17,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "fuzzy.h"
+
 namespace {
 const qint64 kDay = qint64(24) * 3600 * 1000;
 
@@ -141,6 +143,29 @@ QVariantList Flashcards::decks() const
 {
     QVariantList out;
     for (const Deck &d : m_decks) out.append(summary(d));
+    return out;
+}
+
+QVariantList Flashcards::search(const QString &query, int limit) const
+{
+    if (query.trimmed().isEmpty()) return {};
+    QVector<std::pair<int, QVariantMap>> hits;
+    for (const Deck &d : m_decks) {
+        const int s = Fuzzy::score(query, d.name);
+        if (s >= 400)
+            hits.push_back({s + 50, QVariantMap{{"kind", "deck"}, {"deckId", d.id}, {"name", d.name},
+                                                {"sub", d.cards.size() == 1 ? QStringLiteral("1 card") : QStringLiteral("%1 cards").arg(d.cards.size())}}});
+        for (const Card &c : d.cards) {
+            // a card's text is long: only words it really contains count, not letters scattered through it
+            const int sc = std::max(Fuzzy::score(query, c.front), Fuzzy::score(query, c.back) - 30);
+            if (sc >= 700)
+                hits.push_back({sc, QVariantMap{{"kind", "card"}, {"deckId", d.id}, {"cardId", c.id},
+                                                {"name", c.front.simplified().left(140)}, {"sub", d.name}}});
+        }
+    }
+    std::stable_sort(hits.begin(), hits.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+    QVariantList out;
+    for (int i = 0; i < hits.size() && i < limit; ++i) out.push_back(hits[i].second);
     return out;
 }
 

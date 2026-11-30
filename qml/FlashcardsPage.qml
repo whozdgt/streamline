@@ -104,6 +104,7 @@ Item {
         Column {
             id: col
             x: root.gutter
+            y: 12
             width: Math.min(flick.width - 2 * root.gutter, 760)
             spacing: 14
 
@@ -111,7 +112,7 @@ Item {
             Column {
                 visible: root.mode === "decks"
                 width: parent.width
-                spacing: 14
+                spacing: 12
 
                 Text {
                     font.family: fonts.family
@@ -120,6 +121,7 @@ Item {
                     wrapMode: Text.Wrap
                     font.pixelSize: Math.round(14 * fonts.scale)
                     color: settings.inkSoft
+                    bottomPadding: 8
                     text: root.deckList.length === 0 ? "Make a deck for each module, add cards, and study a little every day."
                         : root.todoAll > 0 ? root.plural(root.todoAll, "card") + " to study today."
                         : "Nothing due today. You're caught up."
@@ -131,9 +133,11 @@ Item {
                         id: deckRow
                         required property var modelData
                         width: col.width
-                        height: 68
+                        height: 76
                         radius: settings.round ? 16 : 0
                         color: dma.containsMouse ? settings.boxHover : settings.boxFill
+                        border.width: settings.round ? 0 : 1
+                        border.color: settings.boxLine
                         Accessible.role: Accessible.Button
                         Accessible.name: modelData.name
                         Accessible.onPressAction: root.openDeck(modelData.id)
@@ -164,6 +168,7 @@ Item {
                 Flow {
                     width: parent.width
                     spacing: 10
+                    topPadding: 12
                     Field {
                         id: newDeckField
                         width: Math.min(parent.width, 340)

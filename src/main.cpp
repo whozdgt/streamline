@@ -6,6 +6,8 @@
 #include <QCommandLineParser>
 #include <QDir>
 #include <QFont>
+#include <cstdlib>
+#include <cstdio>
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -100,7 +102,7 @@ int main(int argc, char *argv[])
     auto *settings = new QQmlPropertyMap(&app);
     const auto flag = [&](const char *k, bool d) { settings->insert(k, st.value(k, d).toBool()); };
     flag("frosted", true); flag("autoUpdateCheck", true); flag("adaptive", true); flag("lyrics", true); flag("onlineLyrics", true); flag("badges", true);
-    flag("recordCover", false); flag("phoneGrid", false); flag("bitPerfect", true); flag("matchRate", true); flag("artistSplit", true); flag("onlineArtistPhotos", true);
+    flag("recordCover", false); flag("tipRecord", false); flag("tipHome", false); flag("tutorialSeen", false); flag("phoneGrid", false); flag("bitPerfect", true); flag("matchRate", true); flag("artistSplit", true); flag("onlineArtistPhotos", true);
     // Home page layout. Until homeCustom is set the page uses its built-in default (which differs for guests and signed-in people).
     flag("homeCustom", false);
     settings->insert("homeOrder", st.value("homeOrder", "").toString());   // comma separated section keys, top to bottom
@@ -301,8 +303,12 @@ int main(int argc, char *argv[])
         const int delay = settings->value(QStringLiteral("shotDelay")).toInt() > 0 ? settings->value(QStringLiteral("shotDelay")).toInt() : 3500;
         QTimer::singleShot(delay, &app, [window, file]() {
             const QImage img = window->grabWindow();
-            if (!img.save(file)) qWarning("screenshot: couldn't save %s", qPrintable(file));
-            QCoreApplication::quit();
+            const bool saved = img.save(file);
+            if (!saved) qWarning("screenshot: couldn't save %s", qPrintable(file));
+            // Leave at once. A normal quit waits for background work to wind down, and in the phone layout that took
+            // until CI's 60-second limit, a whole minute per picture. Only pictures for CI come this way.
+            fflush(stdout); fflush(stderr);
+            std::_Exit(saved ? 0 : 1);
         });
     }
     applyBars();

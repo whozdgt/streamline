@@ -16,13 +16,6 @@ ColumnLayout {
         SetBlock {
             label: "Theme"
             keywords: "theme midnight classic dark black style look rounded"
-            Text {
-                font.family: fonts.family
-                textFormat: Text.PlainText
-                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3
-                color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
-                text: "Midnight is pure black with everything in your accent colour, rounded covers and floating glass bars. Classic uses your own background and text colours, with square corners."
-            }
             Flow {
                 Layout.fillWidth: true
                 spacing: 12
@@ -74,7 +67,8 @@ ColumnLayout {
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3
                 color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
-                text: "The font for everything in Streamline. Add your own from a .ttf or .otf file: Streamline keeps a copy, so it keeps working if the file moves."
+                visible: settings.tutorialSeen !== true
+                text: "Either upload your own font (a .ttf or .otf file), or choose Streamline's own font."
             }
             Flow {
                 Layout.fillWidth: true
@@ -141,7 +135,6 @@ ColumnLayout {
         }
         SliderRow {
             label: "Text size"
-            note: "Makes the writing bigger or smaller, and nothing else. Interface size (below) changes everything."
             keywords: "text size font size bigger smaller larger letters read zoom"
             minValue: 85; maxValue: 130; step: 5
             property int pending: settings.fontScale
@@ -163,7 +156,6 @@ ColumnLayout {
         SliderRow {
             id: scaleRow
             label: "Interface size"
-            note: "Makes everything bigger or smaller. A bigger size needs a bigger window, and also means bigger touch targets."
             keywords: "scale zoom bigger smaller text size larger font"
             minValue: 80; maxValue: 150; step: 10
             property int pending: settings.uiScale
@@ -180,6 +172,8 @@ ColumnLayout {
     }
 
     SetGroup {
+        // a phone has no window, and only Linux desktops have frosted glass: elsewhere this group isn't shown
+        visible: Qt.platform.os === "linux" && !settings.mobile && !settings.round && (!searching || hits > 0)
         title: "Window"
         section: "Look"
         ToggleRow {
@@ -190,12 +184,6 @@ ColumnLayout {
             checked: settings.frosted
             onToggled: settings.frosted = !settings.frosted
         }
-        ToggleRow {
-            label: "Adapt to album colours"
-            keywords: "glow album art colour color"
-            checked: settings.adaptive
-            onToggled: settings.adaptive = !settings.adaptive
-        }
     }
 
     SetGroup {
@@ -203,10 +191,15 @@ ColumnLayout {
         section: "Look"
         SetAccordion {
             label: "Theme colours"
-            note: "Accent, background, text and highlight"
             keywords: "theme accent background primary highlight hex rgb sliders swatches colour color dark light"
             chip: settings.accent
             ThemeEditor { Layout.fillWidth: true }
+        }
+        ToggleRow {
+            label: "Adapt to album colours"
+            keywords: "glow album art colour color"
+            checked: settings.adaptive
+            onToggled: settings.adaptive = !settings.adaptive
         }
     }
 
@@ -221,7 +214,8 @@ ColumnLayout {
         }
         ToggleRow {
             label: "Look up lyrics online"
-            note: "For songs without lyrics of their own, sends the artist, title and length to lrclib.net. Found lyrics are kept on this device"
+            note: "All lyrics come from lrclib.net."
+            keepNote: true
             keywords: "lyrics lrclib internet privacy"
             checked: settings.onlineLyrics
             onToggled: settings.onlineLyrics = !settings.onlineLyrics
@@ -229,6 +223,7 @@ ColumnLayout {
         ToggleRow {
             label: "Fetch artist pictures online"
             note: "Sends artist names to Deezer"
+            keepNote: true
             keywords: "artist photos images deezer internet privacy"
             checked: settings.onlineArtistPhotos
             onToggled: settings.onlineArtistPhotos = !settings.onlineArtistPhotos
@@ -240,10 +235,10 @@ ColumnLayout {
         section: "Look"
         ToggleRow {
             label: "Spinning record cover"
-            note: "In the full-screen player, turn the record to change the speed. Let go and it eases back to normal."
+            note: "Turns the music cover into a vinyl record. Spin it clockwise to speed the song up, anticlockwise to slow it down."
             keywords: "vinyl square cover style turntable"
             checked: settings.recordCover
-            onToggled: settings.recordCover = !settings.recordCover
+            onToggled: { settings.recordCover = !settings.recordCover; if (settings.recordCover) settings.tipRecord = false }      // show how, next time the player opens
         }
         SliderRow {
             label: "Rings around the cover"

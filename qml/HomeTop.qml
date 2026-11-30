@@ -14,6 +14,7 @@ Item {
     Column {
         id: col
         width: parent.width
+        spacing: 12          // the 4 weeks / All time buttons don't sit right on the pictures
         HomeHeading {
             width: parent.width
             text: "YOUR TOP ARTISTS"
@@ -22,8 +23,10 @@ Item {
                 Rectangle {
                     required property var modelData
                     readonly property bool on: settings.homeTop === modelData.k
-                    width: lbl.implicitWidth + 24
-                    height: 36
+                    width: lbl.implicitWidth + 22
+                    height: 30
+                    anchors.verticalCenter: parent.verticalCenter
+                    radius: settings.round ? height / 2 : 0
                     color: on ? (settings.solid ? settings.hiSel : Qt.rgba(1, 1, 1, 0.65)) : "transparent"
                     border.width: 1
                     border.color: on ? settings.accent : Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.25)

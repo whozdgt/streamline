@@ -6,6 +6,10 @@ Item {
     id: root
     property string label
     property string note
+    // After the tutorial (settings.tutorialSeen) the notes that explain a setting are hidden, so Settings is just the
+    // settings. keepNote keeps one that says where something is sent, or when a change takes effect.
+    property bool keepNote: false
+    readonly property bool showNote: note !== "" && (keepNote || settings.tutorialSeen !== true)
     property string keywords                  // extra words the search should find this row by
     property bool available: true             // false takes the row away for good (a setting this system doesn't have)
     readonly property var host: parent

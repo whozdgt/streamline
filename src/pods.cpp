@@ -1,4 +1,5 @@
 #include "pods.h"
+#include "fuzzy.h"
 #include "podsort.h"
 #include "aimodels.h"
 #include "podai.h"
@@ -313,6 +314,32 @@ QVariantList Pods::pods() const
                            {"error", p.error}, {"colour", p.colour}, {"check", check}, {"layout", p.layout},
                            {"specName", p.specName}};
     }
+    return out;
+}
+
+QVariantList Pods::search(const QString &query, int limit) const
+{
+    if (query.trimmed().isEmpty()) return {};
+    QVector<std::pair<int, QVariantMap>> hits;
+    for (const Pod &p : m_pods) {
+        const int s = Fuzzy::score(query, p.name);
+        if (s >= 400) hits.push_back({s + 50, QVariantMap{{"kind", "pod"}, {"podId", p.id}, {"name", p.name},
+                                                         {"sub", p.docs.size() == 1 ? QStringLiteral("1 document") : QStringLiteral("%1 documents").arg(p.docs.size())}}});
+        for (const Topic &t : p.topics) {
+            if (t.other) continue;
+            const int st = Fuzzy::score(query, t.name);
+            if (st >= 600) hits.push_back({st, QVariantMap{{"kind", "topic"}, {"podId", p.id},
+                                                           {"name", t.number.isEmpty() ? t.name : t.number + QLatin1Char(' ') + t.name},
+                                                           {"sub", p.name}}});
+        }
+        for (const Doc &d : p.docs) {
+            const int sd = std::max(Fuzzy::score(query, d.name), d.snippet.contains(query.trimmed(), Qt::CaseInsensitive) ? 650 : 0);
+            if (sd >= 600) hits.push_back({sd, QVariantMap{{"kind", "doc"}, {"podId", p.id}, {"path", d.path}, {"name", d.name}, {"sub", p.name}}});
+        }
+    }
+    std::stable_sort(hits.begin(), hits.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+    QVariantList out;
+    for (int i = 0; i < hits.size() && i < limit; ++i) out.push_back(hits[i].second);
     return out;
 }
 

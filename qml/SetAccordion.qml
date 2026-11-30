@@ -39,7 +39,7 @@ SettingItem {
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
-                visible: root.note !== ""
+                visible: root.showNote
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 text: root.note
