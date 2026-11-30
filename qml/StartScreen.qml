@@ -59,19 +59,21 @@ Rectangle {
         property real p: 1                   // how far its intro has got
         signal tapped()
         width: parent ? parent.width : 0
-        height: 54
+        height: Math.max(54, name.implicitHeight + 24)
         opacity: p
         transform: Translate { y: 18 * (1 - head.p) }
         Accessible.role: Accessible.Button
         Accessible.name: label + ", " + summary
         Accessible.onPressAction: tapped()
         Text {
+            id: name
             font.family: fonts.family
             textFormat: Text.PlainText
             x: 16
             width: Math.max(0, sum.x - 26)
             anchors.verticalCenter: parent.verticalCenter
-            elide: Text.ElideRight
+            wrapMode: Text.Wrap          // a long name on a phone goes onto a second line rather than being cut off
+            lineHeight: 1.15
             text: head.label
             font.pixelSize: Math.round(14 * fonts.scale)
             font.weight: Font.Black
