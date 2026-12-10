@@ -1,3 +1,6 @@
+# Streamline 0.9.1: the white S
+- **Back to the white S.** The icon is the logo as designed again: a white S on the grey gradient, everywhere, and the S on the welcome screen is drawn in your theme's colour.
+
 # Streamline 0.9.0: a new logo
 - **A new icon everywhere.** The white S on a grey gradient is now Streamline's icon on Android (including themed icons and the notification icon), Windows, Mac, iPhone and iPad, Linux, the website and the Play Store listing.
 - **The S in the app.** It opens the welcome screen in your theme's colour, and Settings › About shows the icon with the version. On a computer it's the window and taskbar icon too.
