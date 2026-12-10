@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQmlPropertyMap>
@@ -66,6 +67,7 @@ int main(int argc, char *argv[])
     QQuickWindow::setDefaultAlphaBuffer(true);   // transparent window so the compositor can blur behind it
 #endif
     QGuiApplication app(argc, argv);
+    app.setWindowIcon(QIcon(QStringLiteral(":/brand/musicplayer-256.png")));       // the S, on the window and taskbar
     std::setlocale(LC_NUMERIC, "C");              // libmpv requires this, otherwise mpv_create() fails
     QGuiApplication::setApplicationName("streamline");
     QGuiApplication::setApplicationVersion(QStringLiteral(APP_VERSION));

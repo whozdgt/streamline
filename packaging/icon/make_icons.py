@@ -1,51 +1,72 @@
-"""Renders every icon file the app uses from icon.py.
+"""Renders every icon file the app uses from icon.py: Android, Windows, iPhone/iPad/Mac, Linux, the website and the
+Play Store listing.
 
-Needs Python 3 with Playwright and its Chromium (pip install playwright && playwright install chromium).
+Needs Python 3 with cairosvg and Pillow (pip install cairosvg pillow).
 Run from anywhere:  python3 packaging/icon/make_icons.py
 """
-import base64
+import io
 import os
 import sys
+
+import cairosvg
+from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import icon  # noqa: E402
-from playwright.sync_api import sync_playwright  # noqa: E402
 
-ADAPTIVE_SCALE = 0.80      # keeps the bars inside the part every launcher mask leaves visible
+# Android's layered icon shows the middle two thirds of each layer: at 0.70 the S is a little larger than in the logo,
+# and well inside the part every launcher's mask leaves visible.
+ADAPTIVE_SCALE = 0.70
 LEGACY = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 ADAPTIVE = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
 DESKTOP = (48, 64, 128, 256, 512)
+ICO = (16, 24, 32, 48, 64, 128, 256)
 
 
-def render(page, svg_text, size, out, transparent=False, circle=False):
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    page.set_viewport_size({"width": size, "height": size})
-    b64 = base64.b64encode(svg_text.encode()).decode()
-    style = "border-radius:50%;" if circle else ""
-    page.set_content(f'<body style="margin:0;background:transparent"><img id="i" src="data:image/svg+xml;base64,{b64}" '
-                     f'width="{size}" height="{size}" style="display:block;{style}"></body>')
-    page.wait_for_function("document.getElementById('i').complete")
-    page.screenshot(path=out, omit_background=transparent or circle, clip={"x": 0, "y": 0, "width": size, "height": size})
+def png(svg_text, size, transparent=False):
+    img = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg_text.encode(), output_width=size, output_height=size)))
+    return img.convert("RGBA" if transparent else "RGB")
+
+
+def save(img, path):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path)
+
+
+def circle(img):
+    img = img.convert("RGBA")
+    big = Image.new("L", (img.width * 4, img.height * 4), 0)
+    ImageDraw.Draw(big).ellipse((0, 0, big.width - 1, big.height - 1), fill=255)
+    img.putalpha(big.resize(img.size, Image.LANCZOS))
+    return img
 
 
 def main():
     res = os.path.join(ROOT, "android", "res")
     full = icon.svg("full")
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page()
-        for d, size in LEGACY.items():
-            render(page, full, size, f"{res}/mipmap-{d}/ic_launcher.png")
-            render(page, full, size, f"{res}/mipmap-{d}/ic_launcher_round.png", circle=True)
-        for d, size in ADAPTIVE.items():
-            render(page, icon.svg("background", ADAPTIVE_SCALE), size, f"{res}/mipmap-{d}/ic_launcher_background.png")
-            render(page, icon.svg("foreground", ADAPTIVE_SCALE), size, f"{res}/mipmap-{d}/ic_launcher_foreground.png", transparent=True)
-            render(page, icon.svg("mono", ADAPTIVE_SCALE), size, f"{res}/mipmap-{d}/ic_launcher_monochrome.png", transparent=True)
-        for size in DESKTOP:
-            render(page, full, size, os.path.join(ROOT, "packaging", "icons", f"musicplayer-{size}.png"))
-        browser.close()
+    for d, size in LEGACY.items():
+        save(png(full, size), f"{res}/mipmap-{d}/ic_launcher.png")
+        save(circle(png(full, size)), f"{res}/mipmap-{d}/ic_launcher_round.png")
+    for d, size in ADAPTIVE.items():
+        save(png(icon.svg("background", 2 / 3), size), f"{res}/mipmap-{d}/ic_launcher_background.png")
+        save(png(icon.svg("foreground", ADAPTIVE_SCALE), size, True), f"{res}/mipmap-{d}/ic_launcher_foreground.png")
+        save(png(icon.svg("mono", ADAPTIVE_SCALE), size, True), f"{res}/mipmap-{d}/ic_launcher_monochrome.png")
+    for size in DESKTOP:
+        save(png(full, size), os.path.join(ROOT, "packaging", "icons", f"musicplayer-{size}.png"))
+    big = png(full, 1024)
+    big.save(os.path.join(ROOT, "packaging", "windows", "musicplayer.ico"), sizes=[(s, s) for s in ICO])
+    save(big, os.path.join(ROOT, "packaging", "ios", "Assets.xcassets", "AppIcon.appiconset", "AppIcon-1024.png"))
+    save(png(full, 512), os.path.join(ROOT, "packaging", "icon-512.png"))
+    save(png(full, 512), os.path.join(ROOT, "packaging", "store", "play-icon-512.png"))
+    save(png(full, 128), os.path.join(ROOT, "docs", "icon.png"))
+    # rounded, for Settings › About in the Midnight theme
+    tile = png(full, 128).convert("RGBA")
+    mask = Image.new("L", (512, 512), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, 511, 511), radius=116, fill=255)
+    tile.putalpha(mask.resize((128, 128), Image.LANCZOS))
+    save(tile, os.path.join(ROOT, "packaging", "icons", "musicplayer-rounded-128.png"))
     with open(os.path.join(ROOT, "packaging", "musicplayer.svg"), "w") as f:
         f.write(full)
     print("icons written")
