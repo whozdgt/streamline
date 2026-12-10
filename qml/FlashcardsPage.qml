@@ -9,6 +9,7 @@ Item {
     property alias contentY: flick.contentY
     readonly property alias scrolling: flick.moving       // the person is scrolling it (not a page that changed size)
 
+    signal pointsRequested()               // the points strip was tapped
     property string mode: "decks"          // decks | deck | study
     property string deckId: ""
     // a study session
@@ -68,6 +69,7 @@ Item {
         flashcards.rate(deckId, id, rating)
         shown = false
         queue = q
+        if (q.length === 0) points.finishedSession(sessionTotal)     // the end of the session
     }
     // CI pictures: --set startDeck=<id> opens a deck, startDeckDrop unfolds one of its drop-downs,
     // startCardBack=true shows the new card's back with words on both sides
@@ -122,6 +124,8 @@ Item {
                 visible: root.mode === "decks"
                 width: parent.width
                 spacing: 12
+
+                PointsStrip { width: parent.width; onOpened: root.pointsRequested() }
 
                 Text {
                     font.family: fonts.family

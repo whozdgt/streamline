@@ -136,6 +136,19 @@ ColumnLayout {
     }
 
     SetGroup {
+        title: "Points"
+        section: "To-dos"
+        ToggleRow {
+            label: "Points, streak and badges"
+            note: "Earned for finishing to-dos early and for studying flashcards; finishing late costs a few"
+            keepNote: true
+            keywords: "points score level streak badges reward rewards"
+            checked: settings.pointsOn !== false
+            onToggled: settings.pointsOn = settings.pointsOn === false
+        }
+    }
+
+    SetGroup {
         visible: reminders.supported
         title: "Widgets"
         section: "To-dos"

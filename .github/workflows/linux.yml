@@ -126,6 +126,19 @@ jobs:
           shot cards-back 393x852 "--mobile --set startView=flashcards --set startDeck=geo --set startCardBack=true --set theme=classic" "$F"
           shot cards-spacing 393x852 "--mobile --set startView=flashcards --set startDeck=geo --set startDeckDrop=spacing" "$F"
           shot cards-custom 393x852 "--mobile --set startView=flashcards --set startDeck=bio --set theme=classic" "$F"
+          # made-up points: a streak alive today, a few badges, recent points
+          T0=$(date +%F)
+          cat > /tmp/points-demo.json <<JSON
+          {"total":420,"lastDay":"$T0","streak":6,"best":9,"badges":["first","early10","sessions10"],
+           "counts":{"done":31,"early":12,"cards":84,"sessions":11},
+           "events":[{"t":$(date +%s)000,"p":25,"w":"Finished 3 days early"},{"t":$(date +%s)000,"p":30,"w":"Day 6 of your streak"},
+                     {"t":$(date -d yesterday +%s)000,"p":-10,"w":"Finished 2 days late"},{"t":$(date -d yesterday +%s)000,"p":10,"w":"Finished a study session (12 cards)"}]}
+          JSON
+          chmod 666 /tmp/points-demo.json
+          P="STREAMLINE_POINTS_FILE=/tmp/points-demo.json"
+          shot points 393x852 "--mobile --set startPoints=true" "$P"
+          shot points-classic 393x852 "--mobile --set startPoints=true --set theme=classic" "$P"
+          shot points-todos 393x852 "--mobile --set startView=todos" "$D $P"
           shot brand-welcome 393x852 "--mobile --set startScreen=true"
           shot brand-welcome-classic 393x852 "--mobile --set startScreen=true --set theme=classic"
           shot brand-about 393x852 "--mobile --set startSettings=about"

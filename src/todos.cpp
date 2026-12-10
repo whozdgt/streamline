@@ -438,7 +438,9 @@ void Todos::toggle(const QString &id)
     const int i = indexOf(id);
     if (i < 0) return;
     QJsonObject &o = m_todos[i];
-    if (isDone(o)) {
+    const QString due = str(o, "due");
+    const bool wasDone = isDone(o);
+    if (wasDone) {
         o.insert(QLatin1String("status"), QStringLiteral("todo"));
         o.remove(QLatin1String("doneAt"));
     } else {
@@ -446,15 +448,18 @@ void Todos::toggle(const QString &id)
     }
     stamp(o);
     changed();
+    emit completedChanged(id, due, !wasDone);
 }
 
 bool Todos::tickById(const QString &id)
 {
     const int i = indexOf(id);
     if (i < 0 || isDone(m_todos[i])) return false;
+    const QString due = str(m_todos[i], "due");
     complete(m_todos[i]);
     stamp(m_todos[i]);
     changed();
+    emit completedChanged(id, due, true);
     return true;
 }
 

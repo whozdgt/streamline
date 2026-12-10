@@ -56,6 +56,7 @@ public:
 
 signals:
     void revisionChanged();
+    void reviewed(const QString &rating);      // a card was rated while studying (for points)
 
 private:
     struct Card {

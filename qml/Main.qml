@@ -40,6 +40,7 @@ Window {
     property bool searchOpen: false
     property bool authOpen: false
     property bool tutorialOpen: false          // the tutorial, opened again from Settings › About
+    property bool pointsOpen: settings.startPoints === true      // the points page (startPoints: CI pictures)
     property bool addServerOpen: false
     property bool sourceOpen: false         // the "All sources / This computer / <server>" dropdown
     property real srcX: 0
@@ -80,6 +81,7 @@ Window {
         if (authOpen) { authOpen = false; return true }
         if (startScreen.visible) return startScreen.goBack()                 // the welcome screen: out of its tutorial, else nothing
         if (tutorialOpen) { tutorialOpen = false; return true }
+        if (pointsOpen) { pointsOpen = false; return true }
         if (imagePopup.visible) { imagePopup.visible = false; return true }
         if (prompt.visible) { prompt.visible = false; return true }
         if (menuPath !== "") { menuPath = ""; return true }
@@ -601,6 +603,7 @@ Window {
                 }
                 FlashcardsPage {
                     id: flashcardsPage
+                    onPointsRequested: win.pointsOpen = true
                     visible: win.view === "flashcards"
                     gutter: win.gutter
                     bottomMargin: win.dockSpace
@@ -632,6 +635,7 @@ Window {
                 }
                 TodosPage {
                     id: todosPage
+                    onPointsRequested: win.pointsOpen = true
                     visible: win.view === "todos"
                     gutter: win.gutter
                     bottomMargin: win.dockSpace
@@ -1014,6 +1018,18 @@ Window {
             bottomInset: safeArea.bottom / win.uiS
             onBack: win.tutorialOpen = false
         }
+        PointsPanel {
+            z: 118
+            visible: win.pointsOpen
+            x: -safeArea.left / win.uiS
+            y: -safeArea.top / win.uiS
+            width: win.width / win.uiS
+            height: win.height / win.uiS
+            topInset: safeArea.top / win.uiS
+            bottomInset: safeArea.bottom / win.uiS
+            onBack: win.pointsOpen = false
+        }
+        PointsToast { z: 117; bottomGap: win.dockSpace > 0 ? win.dockSpace + 8 : 40 }
         Connections { target: account; function onSignedUp(name) { welcome.play(name) } }
 
         AddServerPanel {

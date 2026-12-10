@@ -517,6 +517,7 @@ void Flashcards::rate(const QString &deckId, const QString &cardId, const QStrin
     c->due = now() + qint64(n.ivl) * kDay;
     c->updated = d->updated = now();
     changed();
+    emit reviewed(rating);
 }
 
 QString Flashcards::daysLabel(int days)
