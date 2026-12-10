@@ -47,7 +47,10 @@ Item {
     // CI pictures: --set startTodo=<id> opens that to-do's editor, --set startTodoSubject=Maths picks a subject
     Component.onCompleted: {
         if (settings.startTodoSubject) subject = settings.startTodoSubject
-        if (settings.startTodo) Qt.callLater(function() { root.openEditor(settings.startTodo) })
+        if (settings.startTodo) Qt.callLater(function() {
+            root.openEditor(settings.startTodo)
+            if (settings.startTodoScroll) flick.contentY = Number(settings.startTodoScroll)
+        })
     }
 
     function sortName() {
@@ -198,6 +201,8 @@ Item {
                 }
                 visible: parts.length > 0
                 width: parent.width
+                wrapMode: Text.Wrap             // two lines at most: subject, date, steps and the rest all fit on a phone
+                maximumLineCount: 2
                 elide: Text.ElideRight
                 text: parts.join("  ·  ")
                 font.pixelSize: Math.round(12 * fonts.scale)
@@ -314,18 +319,26 @@ Item {
                     }
                 }
 
-                Flow {          // subjects, once a to-do has one
+                Flickable {     // subjects, once a to-do has one: one line that scrolls sideways
                     visible: root.subjects.length > 0
                     width: parent.width
-                    spacing: 8
-                    Pill { label: "All subjects"; selected: root.subject === ""; onClicked: root.subject = "" }
-                    Repeater {
-                        model: root.subjects
-                        Pill {
-                            required property var modelData
-                            label: modelData.name + (modelData.open > 0 ? "  " + modelData.open : "")
-                            selected: root.subject.toLowerCase() === modelData.name.toLowerCase()
-                            onClicked: root.subject = root.subject.toLowerCase() === modelData.name.toLowerCase() ? "" : modelData.name
+                    height: 34
+                    contentWidth: subjectRow.implicitWidth
+                    flickableDirection: Flickable.HorizontalFlick
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
+                    Row {
+                        id: subjectRow
+                        spacing: 8
+                        Pill { label: "All subjects"; selected: root.subject === ""; onClicked: root.subject = "" }
+                        Repeater {
+                            model: root.subjects
+                            Pill {
+                                required property var modelData
+                                label: modelData.name + (modelData.open > 0 ? "  " + modelData.open : "")
+                                selected: root.subject.toLowerCase() === modelData.name.toLowerCase()
+                                onClicked: root.subject = root.subject.toLowerCase() === modelData.name.toLowerCase() ? "" : modelData.name
+                            }
                         }
                     }
                 }

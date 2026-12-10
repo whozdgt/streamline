@@ -104,6 +104,7 @@ jobs:
           shot todos 393x852 "--mobile --set startView=todos" "$D"
           shot todos-subject 393x852 "--mobile --set startView=todos --set startTodoSubject=History" "$D"
           shot todos-edit 393x852 "--mobile --set startView=todos --set startTodo=essay" "$D"
+          shot todos-edit-steps 393x852 "--mobile --set startView=todos --set startTodo=essay --set startTodoScroll=700" "$D"
           shot todos-edit-classic 393x852 "--mobile --set startView=todos --set startTodo=proj --set theme=classic" "$D"
           shot todos-desktop 1280x800 "--set startView=todos" "$D"
           shot set-todos 393x852 "--mobile --set startSettings=todos" "STREAMLINE_REMINDERS_DEMO=1"

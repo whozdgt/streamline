@@ -15,6 +15,7 @@ ColumnLayout {
         readonly property int minutes: Number(settings[key])
         spacing: 2
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+        Accessible.name: "Time " + reminders.timeLabel(minutes)
         function move(d) { settings[key] = ((minutes + d) % 1440 + 1440) % 1440 }
         Repeater {
             model: [{ t: "‹", d: -15, n: "Earlier" }, { t: "", d: 0, n: "" }, { t: "›", d: 15, n: "Later" }]
@@ -45,6 +46,23 @@ ColumnLayout {
         }
     }
 
+    // "At   ‹ 07:30 ›" on a row of its own under its switch
+    component TimeRow: Item {
+        property string key
+        Layout.fillWidth: true
+        implicitHeight: settings.mobile ? 48 : 40
+        Text {
+            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+            font.family: fonts.family
+            textFormat: Text.PlainText
+            text: "At"
+            font.pixelSize: Math.round(13 * fonts.scale)
+            color: root.muted
+        }
+        TimeStep { key: parent.key; anchors.right: parent.right; anchors.rightMargin: -6 }
+        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: root.pri; opacity: 0.08 }
+    }
+
     SetGroup {
         first: true
         title: "Reminders"
@@ -68,8 +86,8 @@ ColumnLayout {
             keywords: "reminder notification morning due today overdue assignments"
             checked: settings.remindMorning
             onToggled: { settings.remindMorning = !settings.remindMorning; if (settings.remindMorning && !reminders.allowed) reminders.ask() }
-            TimeStep { key: "remindMorningAt"; opacity: settings.remindMorning ? 1 : 0.4 }
         }
+        TimeRow { visible: reminders.supported && settings.remindMorning; key: "remindMorningAt" }
         ToggleRow {
             visible: reminders.supported
             label: "The day before"
@@ -78,8 +96,8 @@ ColumnLayout {
             keywords: "reminder notification evening tomorrow due assignments"
             checked: settings.remindEvening
             onToggled: { settings.remindEvening = !settings.remindEvening; if (settings.remindEvening && !reminders.allowed) reminders.ask() }
-            TimeStep { key: "remindEveningAt"; opacity: settings.remindEvening ? 1 : 0.4 }
         }
+        TimeRow { visible: reminders.supported && settings.remindEvening; key: "remindEveningAt" }
         SetBlock {
             visible: reminders.supported && !reminders.allowed && (settings.remindMorning || settings.remindEvening)
             label: "Notifications are off"
