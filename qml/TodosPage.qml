@@ -11,7 +11,8 @@ Item {
     signal signInRequested()
 
     property string filter: "all"          // all | today | doing | overdue | flagged
-    property string sort: "manual"         // manual | due | flag | color | az
+    property string sort: settings.todoSort || "due"    // due | manual | priority | flag | color | az (remembered)
+    onSortChanged: if (settings.todoSort !== sort) settings.todoSort = sort
     property string query: ""
     property string subject: ""            // only this subject's to-dos ("" = every subject)
     property bool showDone: true
@@ -24,7 +25,7 @@ Item {
     property bool dueError: false
     property bool confirmDelete: false
     property string editList: ""
-    property int editPriority: 0
+    property int editPriority: -1          // -1: automatic, from the due date
     property int editProgress: 0
     property string editRepeat: ""
     property var editSteps: []             // [{ id, title, done }], saved with the rest
@@ -50,7 +51,7 @@ Item {
     function priorityIcon(p) { return p === 3 ? "flame" : p === 2 ? "steam" : p === 1 ? "gas" : "" }
 
     readonly property var filters: [{ k: "all", t: "All" }, { k: "today", t: "Today" }, { k: "doing", t: "In progress" }, { k: "overdue", t: "Overdue" }, { k: "flagged", t: "Flagged" }]
-    readonly property var sorts: [{ k: "manual", t: "Newest first" }, { k: "due", t: "Due date" }, { k: "priority", t: "Priority" }, { k: "flag", t: "Flagged first" }, { k: "color", t: "Colour" }, { k: "az", t: "A to Z" }]
+    readonly property var sorts: [{ k: "due", t: "Due date" }, { k: "manual", t: "Newest first" }, { k: "priority", t: "Priority" }, { k: "flag", t: "Flagged first" }, { k: "color", t: "Colour" }, { k: "az", t: "A to Z" }]
     readonly property var openList: { todos.revision; return todos.open(filter, sort, query, "", subject) }
     readonly property var doneList: { todos.revision; return todos.done(filter, query, "", subject) }
     readonly property var subjects: { todos.revision; return todos.lists() }
@@ -82,7 +83,7 @@ Item {
     }
     function nextSort() {
         for (let i = 0; i < sorts.length; ++i) if (sorts[i].k === sort) { sort = sorts[(i + 1) % sorts.length].k; return }
-        sort = "manual"
+        sort = "due"
     }
     function emptyText() {
         if (query.trim() !== "") return "No to-dos match “" + query.trim() + "”."
@@ -109,7 +110,7 @@ Item {
         editList = t.list; listField.text = t.list
         openDrop = ""; newSubject = false
         pickingDate = t.due !== "" && [todos.dayFromToday(0), todos.dayFromToday(1), todos.dayFromToday(7)].indexOf(t.due) < 0
-        editPriority = t.priority; editProgress = t.ownProgress; editRepeat = t.repeat
+        editPriority = t.priorityAuto ? -1 : t.priority; editProgress = t.ownProgress; editRepeat = t.repeat
         editSteps = t.steps.map(function(x) { return { id: x.id, title: x.title, done: x.done } })
         stepField.clear()
         dueError = false; confirmDelete = false
@@ -845,17 +846,31 @@ Item {
                 }
 
                 Drop {
+                    id: prioDrop
+                    // automatic: what the due date in the box gives, updating as the date changes
+                    readonly property int shown: root.editPriority < 0 ? todos.autoPriority(dueField.text) : root.editPriority
                     key: "priority"
                     label: "Priority"
-                    value: ["None", "Low", "Medium", "High"][root.editPriority]
-                    valueIcon: root.priorityIcon(root.editPriority)
-                    valueIconColor: root.priorityColor(root.editPriority)
+                    value: (root.editPriority < 0 ? "Auto · " : "") + ["None", "Low", "Medium", "High"][shown]
+                    valueIcon: root.priorityIcon(shown)
+                    valueIconColor: root.priorityColor(shown)
                     current: root.editPriority
-                    options: [{ k: 0, t: "None" },
+                    options: [{ k: -1, t: "Automatic, from the due date" },
+                              { k: 0, t: "None" },
                               { k: 1, t: "Low", icon: "gas", iconColor: root.priorityColor(1) },
                               { k: 2, t: "Medium", icon: "steam", iconColor: root.priorityColor(2) },
                               { k: 3, t: "High", icon: "flame", iconColor: root.priorityColor(3) }]
                     onPicked: (k) => root.editPriority = k
+                }
+                Text {
+                    font.family: fonts.family
+                    textFormat: Text.PlainText
+                    visible: root.editPriority < 0 && root.openDrop === "priority"
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Math.round(12 * fonts.scale)
+                    color: settings.inkSoft
+                    text: "Automatic: a flame when it's due today or tomorrow (or overdue), steam within three days, gas within a week."
                 }
 
                 SectionLabel { text: "STEPS" }

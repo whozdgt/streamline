@@ -153,7 +153,7 @@ void Reminders::push()
             {QStringLiteral("t"), o.value(QLatin1String("title"))},
             {QStringLiteral("d"), o.value(QLatin1String("due")).toString()},
             {QStringLiteral("s"), o.value(QLatin1String("list")).toString()},
-            {QStringLiteral("p"), o.value(QLatin1String("priority")).toInt()},
+            {QStringLiteral("p"), Todos::effectivePriority(o)},
             {QStringLiteral("c"), hex}});
     }
     root.insert(QLatin1String("todos"), list);

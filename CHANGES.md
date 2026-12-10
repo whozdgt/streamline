@@ -1,3 +1,7 @@
+# Streamline 0.8.8: priority from the due date
+- **Automatic priority.** A to-do's priority now follows its due date unless you set one: a flame when it's due today or tomorrow (or overdue), steam within three days, gas within a week. It moves up by itself as the date gets closer. Pick None, Low, Medium or High in the editor to set it by hand; "Automatic, from the due date" hands it back.
+- **Sorted by due date.** The to-do list now starts sorted by due date, soonest first. A different sort you pick is remembered.
+
 # Streamline 0.8.7: tidier to-dos
 - **Progress on the list.** Each to-do has a small slider under it: drag it to say how far along you are. A to-do with steps fills it in from its steps.
 - **Steps at a glance.** A to-do with steps has an arrow in its own colour; tap it to unfold the steps right there and tick them off.
