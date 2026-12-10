@@ -136,12 +136,31 @@ jobs:
             -DANDROID_VERSION_CODE="${{ github.run_number }}" 2>&1 | tee configure.log
           exit "${PIPESTATUS[0]}"
 
+      # Gradle's downloads, kept between runs: Maven Central has started answering busy CI machines with
+      # "429 Too Many Requests", which failed whole builds before any code was compiled
+      - name: Cached Gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-android-v1-${{ hashFiles('android/**', 'CMakeLists.txt') }}
+          restore-keys: gradle-android-v1-
+
       - name: Build
         run: |
           set +e
           target=apk; [ "${{ matrix.variant }}" = play ] && target=aab
           cmake --build build-android --target "$target" 2>&1 | tee build.log
           rc=${PIPESTATUS[0]}
+          # turned away by Maven for asking too often: wait and try again, up to twice
+          for wait in 90 180; do
+            [ "$rc" -ne 0 ] && grep -q "status code 429" build.log || break
+            echo "Maven said too many requests; trying again in ${wait}s"
+            sleep "$wait"
+            cmake --build build-android --target "$target" 2>&1 | tee build.log
+            rc=${PIPESTATUS[0]}
+          done
           if [ "$rc" -ne 0 ]; then
             # put the useful lines where the Actions API shows them (the full log needs a sign-in)
             esc() { sed -e 's/%/%25/g' | awk '{printf "%s%%0A", substr($0,1,300)}'; }

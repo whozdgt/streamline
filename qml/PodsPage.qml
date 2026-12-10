@@ -22,6 +22,7 @@ Item {
     property var forwardStack: []
     property string docPath: ""             // the document picked
     property string query: ""
+    property string openDrop: ""           // which drop-down is unfolded (DropMenu)
     property string panel: ""               // "" | sort | more: the pod's settings, above its folders
     property bool moving: false             // the list of places to move the picked document to is open
     property string moveQuery: ""
@@ -811,19 +812,14 @@ Item {
                 // ---- the pod's settings: sorting and the spec ----
                 Card {
                     visible: root.panel === "sort"
-                    Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Sort again"; font.pixelSize: Math.round(13 * fonts.scale); color: settings.inkSoft }
-                    Flow {
-                        width: parent.width
-                        spacing: 8
-                        Repeater {
-                            model: [{ k: "nested", t: "Subjects › Topics" }, { k: "topics", t: "Topics only" }, { k: "spec", t: "Match to a spec" }]
-                            Pill {
-                                required property var modelData
-                                label: modelData.t
-                                selected: root.layout === modelData.k
-                                onClicked: { root.layout = modelData.k; pods.setLayout(root.podId, modelData.k); root.specNote = "" }
-                            }
-                        }
+                    DropMenu {
+                        owner: root
+                        key: "layout"
+                        label: "Sort again"
+                        options: [{ k: "nested", t: "Subjects › Topics" }, { k: "topics", t: "Topics only" }, { k: "spec", t: "Match to a spec" }]
+                        current: root.layout
+                        value: { for (const o of options) if (o.k === root.layout) return o.t; return "" }
+                        onPicked: (k) => { root.layout = k; pods.setLayout(root.podId, k); root.specNote = "" }
                     }
                     Para {
                         color: settings.ink
@@ -831,14 +827,15 @@ Item {
                             : root.layout === "topics" ? "One level of topics. Choose how wide they are:"
                             : "Match each document to the point of your course specification it covers, such as “3.2.1 Cell structure”."
                     }
-                    Flow {
+                    DropMenu {
                         visible: root.layout === "topics"
-                        width: parent.width
-                        spacing: 8
-                        Repeater {
-                            model: [{ k: 0, t: "Broad" }, { k: 1, t: "Balanced" }, { k: 2, t: "Specific" }]
-                            Pill { required property var modelData; label: modelData.t; selected: root.detail === modelData.k; onClicked: root.detail = modelData.k }
-                        }
+                        owner: root
+                        key: "detail"
+                        label: "Topics"
+                        options: [{ k: 0, t: "Broad" }, { k: 1, t: "Balanced" }, { k: 2, t: "Specific" }]
+                        current: root.detail
+                        value: ["Broad", "Balanced", "Specific"][root.detail] || ""
+                        onPicked: (k) => root.detail = k
                     }
 
                     // the spec
@@ -887,21 +884,34 @@ Item {
                                 placeholder: "Search, for example “AQA GCSE Biology” or “9700”"
                                 onAccepted: if (root.specResults.length === 1) specs.use(root.podId, root.specResults[0].id)
                             }
-                            Flow {
+                            Grid {
+                                id: specDrops
+                                readonly property int cols: parent.width < 520 ? 1 : 2
+                                readonly property real cellW: (parent.width - (cols - 1) * 10) / cols
                                 width: parent.width
-                                spacing: 8
-                                Repeater {
-                                    model: [{ k: "", t: "All boards" }, { k: "Cambridge", t: "Cambridge" }, { k: "AQA", t: "AQA" },
-                                            { k: "Edexcel", t: "Edexcel" }, { k: "OCR", t: "OCR" }]
-                                    Pill { required property var modelData; label: modelData.t; selected: root.specBoard === modelData.k; onClicked: root.specBoard = modelData.k }
+                                columns: cols
+                                columnSpacing: 10
+                                rowSpacing: 10
+                                DropMenu {
+                                    width: specDrops.cellW
+                                    owner: root
+                                    key: "board"
+                                    label: "Exam board"
+                                    options: [{ k: "", t: "All boards" }, { k: "Cambridge", t: "Cambridge" }, { k: "AQA", t: "AQA" },
+                                              { k: "Edexcel", t: "Edexcel" }, { k: "OCR", t: "OCR" }]
+                                    current: root.specBoard
+                                    value: root.specBoard || "All boards"
+                                    onPicked: (k) => root.specBoard = k
                                 }
-                            }
-                            Flow {
-                                width: parent.width
-                                spacing: 8
-                                Repeater {
-                                    model: [{ k: "", t: "Any level" }, { k: "gcse", t: "GCSE and IGCSE" }, { k: "alevel", t: "AS and A level" }]
-                                    Pill { required property var modelData; label: modelData.t; selected: root.specStage === modelData.k; onClicked: root.specStage = modelData.k }
+                                DropMenu {
+                                    width: specDrops.cellW
+                                    owner: root
+                                    key: "stage"
+                                    label: "Level"
+                                    options: [{ k: "", t: "Any level" }, { k: "gcse", t: "GCSE and IGCSE" }, { k: "alevel", t: "AS and A level" }]
+                                    current: root.specStage
+                                    value: root.specStage === "gcse" ? "GCSE and IGCSE" : root.specStage === "alevel" ? "AS and A level" : "Any level"
+                                    onPicked: (k) => root.specStage = k
                                 }
                             }
                             Column {

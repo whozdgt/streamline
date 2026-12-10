@@ -103,6 +103,8 @@ jobs:
           D="STREAMLINE_TODOS_FILE=/tmp/todos-demo.json"
           shot todos 393x852 "--mobile --set startView=todos --set startTodoExpand=essay" "$D"
           shot todos-classic 393x852 "--mobile --set startView=todos --set theme=classic --set startTodoExpand=essay" "$D"
+          shot todos-drop 393x852 "--mobile --set startView=todos --set startListDrop=subject-filter" "$D"
+          shot todos-drop-classic 393x852 "--mobile --set startView=todos --set theme=classic --set startListDrop=show" "$D"
           shot todos-subject 393x852 "--mobile --set startView=todos --set startTodoSubject=History --set startTodoColour=true" "$D"
           shot todos-edit 393x852 "--mobile --set startView=todos --set startTodo=essay" "$D"
           shot todos-edit-drop 393x852 "--mobile --set startView=todos --set startTodo=proj --set startTodoDrop=priority" "$D"
