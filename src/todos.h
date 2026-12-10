@@ -28,20 +28,33 @@ public:
     bool syncing() const { return m_syncing; }
     QString syncLine() const;
 
-    // Each to-do is { id, title, notes, snippet, due, dueLabel, overdue, color, hex, flag, doing, done }.
-    // filter: all | today | doing | overdue | flagged.   sort: manual | due | flag | color | az.
-    Q_INVOKABLE QVariantList open(const QString &filter, const QString &sort, const QString &query, const QString &color) const;
-    Q_INVOKABLE QVariantList done(const QString &filter, const QString &query, const QString &color) const;
+    // Each to-do is { id, title, notes, snippet, due, dueLabel, overdue, color, hex, flag, doing, done,
+    //                 list, priority (0 none, 1 low, 2 medium, 3 high), progress (0-100; from the steps when it has any),
+    //                 steps [{ id, title, done }], stepsDone, repeat ("" | daily | weekdays | weekly | monthly), repeatLabel }.
+    // filter: all | today | doing | overdue | flagged.   sort: manual | due | priority | flag | color | az.
+    // list: only that subject ("" for all of them).
+    Q_INVOKABLE QVariantList open(const QString &filter, const QString &sort, const QString &query, const QString &color,
+                                  const QString &list = QString()) const;
+    Q_INVOKABLE QVariantList done(const QString &filter, const QString &query, const QString &color, const QString &list = QString()) const;
     Q_INVOKABLE QVariantMap item(const QString &id) const;
     Q_INVOKABLE int attention() const;          // not done, and due today or earlier
     Q_INVOKABLE QVariantList colors() const;    // { key, name, hex }
+    Q_INVOKABLE QVariantList lists() const;     // the subjects in use: { name, open }, A to Z
 
-    Q_INVOKABLE QString add(const QString &title, const QString &filter, const QString &color);
-    Q_INVOKABLE void toggle(const QString &id);
-    Q_INVOKABLE bool update(const QString &id, const QString &title, const QString &notes, const QString &due,
-                            const QString &color, bool flag, bool doing);
+    Q_INVOKABLE QString add(const QString &title, const QString &filter, const QString &color, const QString &list = QString());
+    Q_INVOKABLE void toggle(const QString &id);  // a repeating to-do moves on to its next date instead of being done
+    Q_INVOKABLE void toggleStep(const QString &id, const QString &stepId);
+    // fields: title, notes, due, color, flag, doing, list, priority, progress, repeat, steps ([{ id, title, done }])
+    Q_INVOKABLE bool update(const QString &id, const QVariantMap &fields);
     Q_INVOKABLE void remove(const QString &id);
     Q_INVOKABLE int clearDone();
+    Q_INVOKABLE QString newStepId() const;
+    Q_INVOKABLE QString nextDue(const QString &due, const QString &repeat) const;    // the date a repeat moves on to
+
+    // For reminders and the home-screen widget: open to-dos, those with a date first (soonest first).
+    QVector<QJsonObject> upcoming(int undated) const;
+    // A to-do ticked off somewhere else (the widget): done, or on to its next date. False if it was already done.
+    bool tickById(const QString &id);
 
     // dates are "YYYY-MM-DD"
     Q_INVOKABLE QString dayFromToday(int days) const;
@@ -58,7 +71,8 @@ signals:
 private:
     int indexOf(const QString &id) const;
     QVariantMap view(const QJsonObject &o) const;
-    bool matches(const QJsonObject &o, const QString &filter, const QString &query, const QString &color) const;
+    void complete(QJsonObject &o);               // tick it off, or move a repeating one on
+    bool matches(const QJsonObject &o, const QString &filter, const QString &query, const QString &color, const QString &list) const;
     QString filePath() const;
     void load();
     void save() const;

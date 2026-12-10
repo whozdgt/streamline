@@ -13,6 +13,7 @@ Item {
     property string filter: "all"          // all | today | doing | overdue | flagged
     property string sort: "manual"         // manual | due | flag | color | az
     property string query: ""
+    property string subject: ""            // only this subject's to-dos ("" = every subject)
     property bool showDone: true
     property bool confirmClear: false
     // the editor
@@ -22,15 +23,35 @@ Item {
     property bool editDoing: false
     property bool dueError: false
     property bool confirmDelete: false
+    property string editList: ""
+    property int editPriority: 0
+    property int editProgress: 0
+    property string editRepeat: ""
+    property var editSteps: []             // [{ id, title, done }], saved with the rest
 
     readonly property var filters: [{ k: "all", t: "All" }, { k: "today", t: "Today" }, { k: "doing", t: "In progress" }, { k: "overdue", t: "Overdue" }, { k: "flagged", t: "Flagged" }]
-    readonly property var sorts: [{ k: "manual", t: "Newest first" }, { k: "due", t: "Due date" }, { k: "flag", t: "Flagged first" }, { k: "color", t: "Colour" }, { k: "az", t: "A to Z" }]
-    readonly property var openList: { todos.revision; return todos.open(filter, sort, query, "") }
-    readonly property var doneList: { todos.revision; return todos.done(filter, query, "") }
+    readonly property var sorts: [{ k: "manual", t: "Newest first" }, { k: "due", t: "Due date" }, { k: "priority", t: "Priority" }, { k: "flag", t: "Flagged first" }, { k: "color", t: "Colour" }, { k: "az", t: "A to Z" }]
+    readonly property var openList: { todos.revision; return todos.open(filter, sort, query, "", subject) }
+    readonly property var doneList: { todos.revision; return todos.done(filter, query, "", subject) }
+    readonly property var subjects: { todos.revision; return todos.lists() }
+    readonly property var priorities: [{ k: 0, t: "None" }, { k: 1, t: "Low" }, { k: 2, t: "Medium" }, { k: 3, t: "High" }]
+    readonly property var repeats: [{ k: "", t: "Never" }, { k: "daily", t: "Every day" }, { k: "weekdays", t: "Every weekday" },
+                                    { k: "weekly", t: "Every week" }, { k: "monthly", t: "Every month" }]
+    readonly property var stepsDoneCount: editSteps.filter(function(x) { return x.done }).length
+    function hexOf(key) { for (const c of palette) if (c.key === key) return c.hex; return "#9AA0AE" }
+    function priorityColor(p) { return p === 3 ? warn : p === 2 ? "#E5AE3F" : settings.inkSoft }
     readonly property var palette: todos.colors()
     readonly property color warn: "#e5484d"
 
     onVisibleChanged: if (visible) todos.refresh()
+    // CI pictures: --set startTodo=<id> opens that to-do's editor, --set startTodoSubject=Maths picks a subject
+    Component.onCompleted: {
+        if (settings.startTodoSubject) subject = settings.startTodoSubject
+        if (settings.startTodo) Qt.callLater(function() {
+            root.openEditor(settings.startTodo)
+            if (settings.startTodoScroll) flick.contentY = Number(settings.startTodoScroll)
+        })
+    }
 
     function sortName() {
         for (let i = 0; i < sorts.length; ++i) if (sorts[i].k === sort) return sorts[i].t
@@ -42,6 +63,7 @@ Item {
     }
     function emptyText() {
         if (query.trim() !== "") return "No to-dos match “" + query.trim() + "”."
+        if (subject !== "" && filter === "all") return "Nothing open in " + subject + "."
         return ({ all: "No to-dos yet. Add your first one above.", today: "Nothing due today.", doing: "Nothing in progress.",
                   overdue: "Nothing overdue.", flagged: "Nothing flagged." })[filter]
     }
@@ -51,7 +73,7 @@ Item {
         return false
     }
     function addQuick() {
-        if (todos.add(quickField.text, filter, "") !== "") quickField.clear()
+        if (todos.add(quickField.text, filter, "", subject) !== "") quickField.clear()
         quickField.focusInput()
     }
     function openEditor(id) {
@@ -61,6 +83,10 @@ Item {
         notesBox.text = t.notes
         dueField.text = t.due
         editColor = t.color; editFlag = t.flag; editDoing = t.doing
+        editList = t.list; listField.text = t.list
+        editPriority = t.priority; editProgress = t.ownProgress; editRepeat = t.repeat
+        editSteps = t.steps.map(function(x) { return { id: x.id, title: x.title, done: x.done } })
+        stepField.clear()
         dueError = false; confirmDelete = false
         editingId = id
         flick.contentY = 0
@@ -69,8 +95,30 @@ Item {
         const due = dueField.text.trim()
         if (due !== "" && !todos.validDate(due)) { dueError = true; dueField.focusInput(); return }
         if (titleField.text.trim() === "") { titleField.focusInput(); return }
-        todos.update(editingId, titleField.text, notesBox.text, due, editColor, editFlag, editDoing)
+        if (stepField.text.trim() !== "") addStep()            // a step typed but not yet added still counts
+        // the first date set: ask (once) whether reminders may show, on a phone that needs asking
+        if (due !== "" && reminders.supported && !reminders.allowed && settings.askedNotify !== true) { settings.askedNotify = true; reminders.ask() }
+        todos.update(editingId, { title: titleField.text, notes: notesBox.text, due: due, color: editColor, flag: editFlag,
+                                  doing: editDoing, list: listField.text, priority: editPriority, progress: editProgress,
+                                  repeat: editRepeat, steps: editSteps })
         editingId = ""
+    }
+    function addStep() {
+        const t = stepField.text.trim()
+        if (t === "" || editSteps.length >= 50) return
+        editSteps = editSteps.concat([{ id: todos.newStepId(), title: t, done: false }])
+        stepField.clear()
+        stepField.focusInput()
+    }
+    function tickStep(i) {
+        const a = editSteps.slice()
+        a[i] = { id: a[i].id, title: a[i].title, done: !a[i].done }
+        editSteps = a
+    }
+    function dropStep(i) {
+        const a = editSteps.slice()
+        a.splice(i, 1)
+        editSteps = a
     }
     // A sync can delete the to-do being edited (it was deleted on another device): close the editor then.
     Connections {
@@ -109,7 +157,7 @@ Item {
         id: tr
         required property var modelData
         width: col.width
-        height: Math.max(58, body.implicitHeight + 26)
+        height: Math.max(58, body.implicitHeight + 26 + (tr.modelData.progress > 0 && !tr.modelData.done ? 6 : 0))
         radius: settings.round ? 14 : 0
         color: rowMa.containsMouse ? settings.boxHover : settings.boxFill
 
@@ -125,7 +173,7 @@ Item {
         MouseArea { id: rowMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.openEditor(tr.modelData.id) }
         Column {
             id: body
-            anchors { left: parent.left; leftMargin: 18; right: flagMark.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            anchors { left: parent.left; leftMargin: 18; right: prioMark.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
             spacing: 4
             Text {
                 font.family: fonts.family
@@ -142,18 +190,46 @@ Item {
                 textFormat: Text.PlainText
                 readonly property var parts: {
                     const m = []
+                    if (tr.modelData.list && root.subject === "") m.push(tr.modelData.list)
                     if (tr.modelData.due) m.push((tr.modelData.overdue ? "Overdue · " : "Due ") + tr.modelData.dueLabel)
+                    if (tr.modelData.repeat) m.push("\u21bb " + tr.modelData.repeatLabel)
+                    if (tr.modelData.steps.length > 0) m.push(tr.modelData.stepsDone + "/" + tr.modelData.steps.length + " steps")
+                    else if (tr.modelData.progress > 0 && !tr.modelData.done) m.push(tr.modelData.progress + "%")
                     if (tr.modelData.doing) m.push("In progress")
                     if (tr.modelData.snippet) m.push(tr.modelData.snippet)
                     return m
                 }
                 visible: parts.length > 0
                 width: parent.width
+                wrapMode: Text.Wrap             // two lines at most: subject, date, steps and the rest all fit on a phone
+                maximumLineCount: 2
                 elide: Text.ElideRight
                 text: parts.join("  ·  ")
                 font.pixelSize: Math.round(12 * fonts.scale)
                 color: tr.modelData.overdue ? root.warn : settings.inkSoft
             }
+        }
+        Rectangle {      // how far along it is
+            visible: tr.modelData.progress > 0 && !tr.modelData.done
+            anchors { left: parent.left; leftMargin: 18; bottom: parent.bottom; bottomMargin: 7 }
+            width: (body.width) * tr.modelData.progress / 100
+            height: 3
+            radius: settings.round ? 1.5 : 0
+            color: tr.modelData.hex
+            opacity: 0.8
+        }
+        Text {          // priority: ! low, !! medium, !!! high
+            id: prioMark
+            visible: tr.modelData.priority > 0 && !tr.modelData.done
+            width: visible ? implicitWidth : 0
+            anchors { right: flagMark.left; rightMargin: visible ? 10 : 0; verticalCenter: parent.verticalCenter }
+            font.family: fonts.family
+            textFormat: Text.PlainText
+            text: "!!!".slice(0, tr.modelData.priority)
+            font.pixelSize: Math.round(15 * fonts.scale)
+            font.weight: Font.Black
+            color: root.priorityColor(tr.modelData.priority)
+            Accessible.name: ["", "Low", "Medium", "High"][tr.modelData.priority] + " priority"
         }
         Icon {
             id: flagMark
@@ -239,6 +315,30 @@ Item {
                             label: modelData.t
                             selected: root.filter === modelData.k
                             onClicked: { root.filter = modelData.k; root.confirmClear = false }
+                        }
+                    }
+                }
+
+                Flickable {     // subjects, once a to-do has one: one line that scrolls sideways
+                    visible: root.subjects.length > 0
+                    width: parent.width
+                    height: 34
+                    contentWidth: subjectRow.implicitWidth
+                    flickableDirection: Flickable.HorizontalFlick
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
+                    Row {
+                        id: subjectRow
+                        spacing: 8
+                        Pill { label: "All subjects"; selected: root.subject === ""; onClicked: root.subject = "" }
+                        Repeater {
+                            model: root.subjects
+                            Pill {
+                                required property var modelData
+                                label: modelData.name + (modelData.open > 0 ? "  " + modelData.open : "")
+                                selected: root.subject.toLowerCase() === modelData.name.toLowerCase()
+                                onClicked: root.subject = root.subject.toLowerCase() === modelData.name.toLowerCase() ? "" : modelData.name
+                            }
                         }
                     }
                 }
@@ -329,6 +429,29 @@ Item {
                 Field { id: titleField; width: parent.width; placeholder: "To-do"; nextField: notesBox; onAccepted: root.saveEdit() }
                 TextBox { id: notesBox; width: parent.width; minHeight: 80; placeholder: "Notes"; nextField: dueField }
 
+                SectionLabel { text: "SUBJECT" }
+                Flow {
+                    width: parent.width
+                    spacing: 8
+                    Field {
+                        id: listField
+                        width: 180
+                        height: 34
+                        placeholder: "e.g. Maths"
+                        onTextChanged: root.editList = text
+                    }
+                    Pill { label: "None"; selected: listField.text.trim() === ""; onClicked: listField.text = "" }
+                    Repeater {
+                        model: root.subjects
+                        Pill {
+                            required property var modelData
+                            label: modelData.name
+                            selected: listField.text.trim().toLowerCase() === modelData.name.toLowerCase()
+                            onClicked: listField.text = modelData.name
+                        }
+                    }
+                }
+
                 SectionLabel { text: "DUE DATE" }
                 Flow {
                     width: parent.width
@@ -357,6 +480,136 @@ Item {
                     color: root.dueError ? root.warn : settings.inkSoft
                     text: root.dueError ? "Write the date as year-month-day, for example " + todos.dayFromToday(7) + "."
                                         : todos.dueLabel(dueField.text.trim())
+                }
+
+                SectionLabel { text: "REPEAT" }
+                Flow {
+                    width: parent.width
+                    spacing: 8
+                    Repeater {
+                        model: root.repeats
+                        Pill {
+                            required property var modelData
+                            label: modelData.t
+                            selected: root.editRepeat === modelData.k
+                            onClicked: root.editRepeat = modelData.k
+                        }
+                    }
+                }
+                Text {
+                    font.family: fonts.family
+                    textFormat: Text.PlainText
+                    visible: root.editRepeat !== ""
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Math.round(12 * fonts.scale)
+                    color: settings.inkSoft
+                    text: "Ticking it off moves it on to " + todos.dueLabel(todos.nextDue(dueField.text.trim(), root.editRepeat))
+                          + ", with its steps unticked."
+                }
+
+                SectionLabel { text: "PRIORITY" }
+                Flow {
+                    width: parent.width
+                    spacing: 8
+                    Repeater {
+                        model: root.priorities
+                        Pill {
+                            required property var modelData
+                            label: modelData.t
+                            selected: root.editPriority === modelData.k
+                            onClicked: root.editPriority = modelData.k
+                        }
+                    }
+                }
+
+                SectionLabel { text: "STEPS" }
+                Repeater {
+                    model: root.editSteps
+                    Rectangle {
+                        id: stepRow
+                        required property var modelData
+                        required property int index
+                        width: parent.width
+                        height: Math.max(44, stepText.implicitHeight + 20)
+                        radius: settings.round ? 12 : 0
+                        color: settings.boxFill
+                        Rectangle {
+                            id: stepCheck
+                            x: 12
+                            width: 22; height: 22; radius: 11
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: stepRow.modelData.done ? root.hexOf(root.editColor) : "transparent"
+                            border.width: 2
+                            border.color: root.hexOf(root.editColor)
+                            Accessible.role: Accessible.CheckBox
+                            Accessible.checked: stepRow.modelData.done
+                            Accessible.name: stepRow.modelData.title
+                            Accessible.onToggleAction: root.tickStep(stepRow.index)
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; visible: stepRow.modelData.done; text: "✓"; font.pixelSize: Math.round(12 * fonts.scale); font.bold: true; color: "#12131a" }
+                            MouseArea { anchors.fill: parent; anchors.margins: -10; cursorShape: Qt.PointingHandCursor; onClicked: root.tickStep(stepRow.index) }
+                        }
+                        Text {
+                            id: stepText
+                            font.family: fonts.family
+                            textFormat: Text.PlainText
+                            anchors { left: stepCheck.right; leftMargin: 12; right: dropStep.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                            wrapMode: Text.Wrap
+                            text: stepRow.modelData.title
+                            font.pixelSize: Math.round(13 * fonts.scale)
+                            font.strikeout: stepRow.modelData.done
+                            color: stepRow.modelData.done ? settings.inkSoft : settings.ink
+                        }
+                        Text {
+                            id: dropStep
+                            font.family: fonts.family
+                            textFormat: Text.PlainText
+                            anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                            text: "\u00d7"
+                            font.pixelSize: Math.round(18 * fonts.scale)
+                            color: settings.inkSoft
+                            Accessible.role: Accessible.Button
+                            Accessible.name: "Remove step: " + stepRow.modelData.title
+                            Accessible.onPressAction: root.dropStep(stepRow.index)
+                            MouseArea { anchors.fill: parent; anchors.margins: -10; cursorShape: Qt.PointingHandCursor; onClicked: root.dropStep(stepRow.index) }
+                        }
+                    }
+                }
+                Flow {
+                    width: parent.width
+                    spacing: 10
+                    Field {
+                        id: stepField
+                        width: Math.min(parent.width - stepAdd.width - 10, 420)
+                        height: 38
+                        placeholder: "Add a step and press Enter"
+                        onAccepted: root.addStep()
+                    }
+                    Btn { id: stepAdd; height: 38; primary: false; label: "Add step"; onClicked: root.addStep() }
+                }
+
+                SectionLabel { text: "PROGRESS" }
+                Text {
+                    font.family: fonts.family
+                    textFormat: Text.PlainText
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Math.round(12 * fonts.scale)
+                    color: settings.inkSoft
+                    text: root.editSteps.length > 0
+                          ? root.stepsDoneCount + " of " + root.editSteps.length + " steps done ("
+                            + Math.round(100 * root.stepsDoneCount / root.editSteps.length) + "%). Ticking steps moves it along."
+                          : root.editProgress + "% done"
+                }
+                SetSlider {
+                    visible: root.editSteps.length === 0
+                    width: Math.min(parent.width, 420)
+                    minValue: 0; maxValue: 100; step: 10
+                    value: root.editProgress
+                    fill: root.hexOf(root.editColor)
+                    valueText: root.editProgress + "%"
+                    onMoved: (v) => root.editProgress = v
+                    onCommitted: (v) => root.editProgress = v
                 }
 
                 SectionLabel { text: "COLOUR" }

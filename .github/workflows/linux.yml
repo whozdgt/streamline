@@ -86,17 +86,30 @@ jobs:
             grep -E "(qrc:|qml).*(rror|is not a type|ReferenceError|TypeError)" $1.log | head -10 || true
             if [ -s /tmp/$1.png ]; then echo "=== PNG linux-$1 ==="; base64 -w 76 /tmp/$1.png; echo "=== END ==="; fi
           }
-          # the welcome screen (settled: pictures skip the intro), each part unfolded, Classic, a computer, and the tutorial
-          shot welcome 393x852 "--mobile --set startScreen=true"
-          shot welcome-account 393x852 "--mobile --set startScreen=true --set startPanel=account"
-          shot welcome-ai 393x852 "--mobile --set startScreen=true --set startPanel=ai"
-          shot welcome-look 393x852 "--mobile --set startScreen=true --set startPanel=look"
-          shot welcome-sliders 393x852 "--mobile --set startScreen=true --set startPanel=sliders --set theme=classic --set accent=#2563eb"
-          shot welcome-signin 393x852 "--mobile --set startScreen=true --set startPanel=auth"
-          shot welcome-desktop 1280x800 "--set startScreen=true --set startPanel=ai"
+          # a made-up to-do list: subjects, steps, a repeat, priorities and progress
+          T0=$(date +%F); T1=$(date -d tomorrow +%F); T3=$(date -d '+3 days' +%F); TY=$(date -d yesterday +%F)
+          cat > /tmp/todos-demo.json <<JSON
+          {"todos":[
+           {"id":"essay","title":"History essay: causes of WW1","notes":"1500 words, 3 sources","due":"$T1","color":"coral","flag":false,"status":"doing","created":5,"list":"History","priority":3,
+            "steps":[{"id":"a","title":"Read chapter 4","done":true},{"id":"b","title":"Plan the argument","done":true},{"id":"c","title":"Write the draft","done":false},{"id":"d","title":"Check references","done":false}]},
+           {"id":"maths","title":"Maths homework: quadratics","notes":"","due":"$T0","color":"blue","flag":false,"status":"todo","created":4,"list":"Maths","priority":2},
+           {"id":"vocab","title":"Spanish vocab practice","notes":"","due":"$T0","color":"green","flag":false,"status":"todo","created":3,"list":"Spanish","repeat":"weekdays"},
+           {"id":"lab","title":"Chemistry lab write-up","notes":"","due":"$TY","color":"violet","flag":true,"status":"todo","created":2,"list":"Chemistry","priority":1},
+           {"id":"proj","title":"Geography coursework","notes":"","due":"$T3","color":"teal","flag":false,"status":"doing","created":1,"list":"Geography","progress":60},
+           {"id":"bins","title":"Put the bins out","notes":"","due":"","color":"amber","flag":false,"status":"todo","created":0,"repeat":"weekly"}
+          ]}
+          JSON
+          chmod 666 /tmp/todos-demo.json
+          D="STREAMLINE_TODOS_FILE=/tmp/todos-demo.json"
+          shot todos 393x852 "--mobile --set startView=todos" "$D"
+          shot todos-subject 393x852 "--mobile --set startView=todos --set startTodoSubject=History" "$D"
+          shot todos-edit 393x852 "--mobile --set startView=todos --set startTodo=essay" "$D"
+          shot todos-edit-steps 393x852 "--mobile --set startView=todos --set startTodo=essay --set startTodoScroll=700" "$D"
+          shot todos-edit-classic 393x852 "--mobile --set startView=todos --set startTodo=proj --set theme=classic" "$D"
+          shot todos-desktop 1280x800 "--set startView=todos" "$D"
+          shot set-todos 393x852 "--mobile --set startSettings=todos" "STREAMLINE_REMINDERS_DEMO=1"
+          shot set-todos-desktop 1280x800 "--set startSettings=todos"
           shot tutorial 393x852 "--mobile --set startScreen=true --set startPanel=tutorial"
-          shot tutorial-classic 393x852 "--mobile --set startScreen=true --set startPanel=tutorial --set theme=classic"
-          shot about-help 393x852 "--mobile --set startSettings=about --set tutorialSeen=true"
 
       - uses: actions/upload-artifact@v4
         with:

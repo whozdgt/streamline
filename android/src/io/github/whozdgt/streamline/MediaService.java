@@ -80,6 +80,7 @@ public class MediaService extends Service {
         }
         MAIN.post(new Runnable() {
             @Override public void run() {
+                NowPlayingWidget.show(app, s.title, s.artist, s.playing, s.cover);
                 MediaService svc = instance;
                 if (svc != null) { svc.apply(s); return; }
                 if (!s.playing) return;              // nothing to show until something plays
@@ -99,6 +100,7 @@ public class MediaService extends Service {
         MAIN.post(new Runnable() {
             @Override public void run() {
                 pending = null;
+                NowPlayingWidget.stopped(app);
                 MediaService svc = instance;
                 if (svc != null) svc.shutDown();
             }
@@ -195,6 +197,8 @@ public class MediaService extends Service {
         // control. End the whole process too, so the next launch starts from scratch. (Qt can't start again inside a
         // process that is still holding the old run, which is what made the app refuse to reopen.)
         shutDown();
+        Reminders.appRunning = false;             // the widgets: any tap now opens the app again
+        NowPlayingWidget.stopped(getApplicationContext());
         super.onTaskRemoved(rootIntent);
         android.os.Process.killProcess(android.os.Process.myPid());
     }
@@ -209,6 +213,7 @@ public class MediaService extends Service {
     }
 
     private void shutDown() {
+        NowPlayingWidget.stopped(getApplicationContext());
         releaseLocks();
         abandonFocus();
         try { stopForeground(true); } catch (Throwable t) { /* ignore */ }

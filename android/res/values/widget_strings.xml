@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_todos_name">To-dos</string>
+    <string name="widget_todos_desc">Your next to-dos. Tap the circle to tick one off.</string>
+    <string name="widget_now_name">Now playing</string>
+    <string name="widget_now_desc">The song that\'s playing, with play, pause and skip.</string>
+</resources>
