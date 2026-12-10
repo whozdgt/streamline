@@ -110,7 +110,7 @@ public class TodoWidget extends AppWidgetProvider {
             String sub = o.optString("s");
             String title = o.optString("t");
             int p = o.optInt("p", 0);
-            if (p > 0) title = title + "  " + "!!!".substring(0, Math.min(3, p));
+            if (p > 0) title = Reminders.heat(p) + " " + title;
             v.setTextViewText(res(ctx, "w_check" + i, "id"), "○");
             v.setTextColor(res(ctx, "w_check" + i, "id"), c);
             v.setTextViewText(res(ctx, "w_text" + i, "id"), title);

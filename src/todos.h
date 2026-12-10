@@ -44,6 +44,9 @@ public:
     Q_INVOKABLE QString add(const QString &title, const QString &filter, const QString &color, const QString &list = QString());
     Q_INVOKABLE void toggle(const QString &id);  // a repeating to-do moves on to its next date instead of being done
     Q_INVOKABLE void toggleStep(const QString &id, const QString &stepId);
+    Q_INVOKABLE void setProgress(const QString &id, int percent);          // from the slider on the row
+    // A subject's colour: every to-do in that subject takes it (so it syncs and shows on the widget). Returns how many.
+    Q_INVOKABLE int setListColor(const QString &list, const QString &color);
     // fields: title, notes, due, color, flag, doing, list, priority, progress, repeat, steps ([{ id, title, done }])
     Q_INVOKABLE bool update(const QString &id, const QVariantMap &fields);
     Q_INVOKABLE void remove(const QString &id);

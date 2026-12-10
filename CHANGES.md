@@ -1,3 +1,11 @@
+# Streamline 0.8.7: tidier to-dos
+- **Progress on the list.** Each to-do has a small slider under it: drag it to say how far along you are. A to-do with steps fills it in from its steps.
+- **Steps at a glance.** A to-do with steps has an arrow in its own colour; tap it to unfold the steps right there and tick them off.
+- **Heat for priority.** A flame for high, steam for medium and a few drifting gas particles for low, on the list, in the editor, on the widget and in reminders.
+- **A more compact editor.** Subject, due date, repeat and priority are drop-downs instead of rows of buttons. "New subject…" and "Pick a date…" open a box to type in.
+- **Subject colours (optional).** Choose a subject above the list, then "Give it a colour": every to-do in that subject takes it, and new ones start with it. No colour leaves them as they are.
+- **See a reminder now.** Settings › To-dos › Send a sample reminder shows the morning summary straight away.
+
 # Streamline 0.8.6: more to-dos, reminders and widgets
 - **Subjects.** Give a to-do a subject (Maths, History, anything). Each subject gets a button above the list to show just its to-dos, with how many are open.
 - **Steps.** Break a to-do into steps and tick them off as you go; the row shows "2/4 steps" and a bar of how far along it is.

@@ -28,6 +28,26 @@ Item {
     property int editProgress: 0
     property string editRepeat: ""
     property var editSteps: []             // [{ id, title, done }], saved with the rest
+    property var expanded: ({})            // to-do id -> its steps are shown on the row
+    property string openDrop: ""           // the editor's drop-down that's open: subject, due, repeat, priority
+    property bool newSubject: false        // typing a subject that isn't in the list yet
+    property bool pickingDate: false       // typing a date rather than Today / Tomorrow / In a week
+    property bool pickingSubjectColour: false
+    // a colour for a subject, if one was picked: { "history": "coral" }. Optional; without one, each to-do keeps its own.
+    readonly property var subjectColors: { try { return JSON.parse(settings.subjectColors || "{}") } catch (e) { return {} } }
+    function subjectColor(name) { return name ? (subjectColors[name.toLowerCase()] || "") : "" }
+    function setSubjectColor(name, key) {
+        const m = Object.assign({}, subjectColors)
+        if (key === "") delete m[name.toLowerCase()]; else m[name.toLowerCase()] = key
+        settings.subjectColors = JSON.stringify(m)
+        if (key !== "") todos.setListColor(name, key)          // its to-dos take the colour (and keep it if it's taken away)
+    }
+    function toggleSteps(id) {
+        const m = Object.assign({}, expanded)
+        if (m[id]) delete m[id]; else m[id] = true
+        expanded = m
+    }
+    function priorityIcon(p) { return p === 3 ? "flame" : p === 2 ? "steam" : p === 1 ? "gas" : "" }
 
     readonly property var filters: [{ k: "all", t: "All" }, { k: "today", t: "Today" }, { k: "doing", t: "In progress" }, { k: "overdue", t: "Overdue" }, { k: "flagged", t: "Flagged" }]
     readonly property var sorts: [{ k: "manual", t: "Newest first" }, { k: "due", t: "Due date" }, { k: "priority", t: "Priority" }, { k: "flag", t: "Flagged first" }, { k: "color", t: "Colour" }, { k: "az", t: "A to Z" }]
@@ -39,7 +59,7 @@ Item {
                                     { k: "weekly", t: "Every week" }, { k: "monthly", t: "Every month" }]
     readonly property var stepsDoneCount: editSteps.filter(function(x) { return x.done }).length
     function hexOf(key) { for (const c of palette) if (c.key === key) return c.hex; return "#9AA0AE" }
-    function priorityColor(p) { return p === 3 ? warn : p === 2 ? "#E5AE3F" : settings.inkSoft }
+    function priorityColor(p) { return p === 3 ? "#ff5a1f" : p === 2 ? "#f0a030" : "#5fa8e0" }
     readonly property var palette: todos.colors()
     readonly property color warn: "#e5484d"
 
@@ -47,8 +67,11 @@ Item {
     // CI pictures: --set startTodo=<id> opens that to-do's editor, --set startTodoSubject=Maths picks a subject
     Component.onCompleted: {
         if (settings.startTodoSubject) subject = settings.startTodoSubject
+        if (settings.startTodoColour) pickingSubjectColour = true
+        if (settings.startTodoExpand) { const m = {}; m[settings.startTodoExpand] = true; expanded = m }
         if (settings.startTodo) Qt.callLater(function() {
             root.openEditor(settings.startTodo)
+            if (settings.startTodoDrop) root.openDrop = settings.startTodoDrop
             if (settings.startTodoScroll) flick.contentY = Number(settings.startTodoScroll)
         })
     }
@@ -73,7 +96,7 @@ Item {
         return false
     }
     function addQuick() {
-        if (todos.add(quickField.text, filter, "", subject) !== "") quickField.clear()
+        if (todos.add(quickField.text, filter, subjectColor(subject), subject) !== "") quickField.clear()
         quickField.focusInput()
     }
     function openEditor(id) {
@@ -84,6 +107,8 @@ Item {
         dueField.text = t.due
         editColor = t.color; editFlag = t.flag; editDoing = t.doing
         editList = t.list; listField.text = t.list
+        openDrop = ""; newSubject = false
+        pickingDate = t.due !== "" && [todos.dayFromToday(0), todos.dayFromToday(1), todos.dayFromToday(7)].indexOf(t.due) < 0
         editPriority = t.priority; editProgress = t.ownProgress; editRepeat = t.repeat
         editSteps = t.steps.map(function(x) { return { id: x.id, title: x.title, done: x.done } })
         stepField.clear()
@@ -140,7 +165,8 @@ Item {
         property string label
         property bool selected: false
         signal clicked()
-        implicitWidth: pillText.implicitWidth + 28
+        property string dot: ""               // a subject's colour, when it has one
+        implicitWidth: pillRow.implicitWidth + 28
         implicitHeight: 34
         radius: settings.round ? height / 2 : 0
         color: selected ? settings.ink : (pillMa.containsMouse ? settings.boxHover : settings.boxFill)
@@ -150,14 +176,80 @@ Item {
         Accessible.name: label
         Accessible.checked: selected
         Accessible.onPressAction: pill.clicked()
-        Text { font.family: fonts.family; textFormat: Text.PlainText; id: pillText; anchors.centerIn: parent; text: pill.label; font.pixelSize: Math.round(13 * fonts.scale); color: pill.selected ? settings.onInk : settings.ink }
+        Row {
+            id: pillRow
+            anchors.centerIn: parent
+            spacing: 7
+            Rectangle { visible: pill.dot !== ""; width: 9; height: 9; radius: 4.5; color: pill.dot || "transparent"; anchors.verticalCenter: parent.verticalCenter }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; text: pill.label; font.pixelSize: Math.round(13 * fonts.scale); color: pill.selected ? settings.onInk : settings.ink }
+        }
         MouseArea { id: pillMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pill.clicked() }
     }
+    // How far along a to-do is, under it on the list: drag to set it (in fives). With steps, the steps set it.
+    component MiniSlider: Item {
+        id: ms
+        property string todoId
+        property int value: 0
+        property color fill: settings.ink
+        property bool locked: false
+        property int live: value
+        property bool dragging: false
+        onValueChanged: if (!dragging) live = value
+        implicitHeight: 22
+        Accessible.role: Accessible.Slider
+        Accessible.name: "Progress"
+        Accessible.description: live + "%"
+        Accessible.onIncreaseAction: if (!locked) todos.setProgress(todoId, Math.min(100, value + 10))
+        Accessible.onDecreaseAction: if (!locked) todos.setProgress(todoId, Math.max(0, value - 10))
+        Rectangle {
+            id: track
+            anchors { left: parent.left; right: pct.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            height: 4
+            radius: settings.round ? 2 : 0
+            color: Qt.rgba(settings.ink.r, settings.ink.g, settings.ink.b, 0.13)
+            Rectangle { width: parent.width * ms.live / 100; height: parent.height; radius: parent.radius; color: ms.fill }
+            Rectangle {
+                visible: !ms.locked
+                width: ms.dragging ? 16 : 13; height: width
+                radius: settings.round ? width / 2 : 2
+                x: track.width * ms.live / 100 - width / 2
+                anchors.verticalCenter: parent.verticalCenter
+                color: ms.fill
+                border.width: 2
+                border.color: settings.boxFill
+            }
+        }
+        Text {
+            id: pct
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            width: 38
+            horizontalAlignment: Text.AlignRight
+            font.family: fonts.family
+            textFormat: Text.PlainText
+            text: ms.live + "%"
+            font.pixelSize: Math.round(11 * fonts.scale)
+            color: settings.inkSoft
+        }
+        MouseArea {
+            enabled: !ms.locked
+            anchors { fill: track; topMargin: -10; bottomMargin: -10; leftMargin: -8; rightMargin: -8 }
+            preventStealing: true                       // a sideways drag sets it rather than scrolling the list
+            cursorShape: Qt.PointingHandCursor
+            function at(mx) { return Math.round(Math.max(0, Math.min(1, (mx - 8) / track.width)) * 20) * 5 }
+            onPressed: (m) => { ms.dragging = true; ms.live = at(m.x) }
+            onPositionChanged: (m) => { if (ms.dragging) ms.live = at(m.x) }
+            onReleased: { ms.dragging = false; todos.setProgress(ms.todoId, ms.live) }
+            onCanceled: { ms.dragging = false; ms.live = ms.value }
+        }
+    }
+
     component TodoRow: Rectangle {
         id: tr
         required property var modelData
+        readonly property bool hasSteps: modelData.steps.length > 0
+        readonly property bool stepsOpen: hasSteps && root.expanded[modelData.id] === true
         width: col.width
-        height: Math.max(58, body.implicitHeight + 26 + (tr.modelData.progress > 0 && !tr.modelData.done ? 6 : 0))
+        height: Math.max(58, inner.implicitHeight + 24)
         radius: settings.round ? 14 : 0
         color: rowMa.containsMouse ? settings.boxHover : settings.boxFill
 
@@ -171,88 +263,265 @@ Item {
             opacity: tr.modelData.done ? 0.4 : 1
         }
         MouseArea { id: rowMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.openEditor(tr.modelData.id) }
+
         Column {
-            id: body
-            anchors { left: parent.left; leftMargin: 18; right: prioMark.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            id: inner
+            anchors { left: parent.left; leftMargin: 18; right: parent.right; rightMargin: 16; top: parent.top; topMargin: 12 }
             spacing: 4
-            Text {
-                font.family: fonts.family
-                textFormat: Text.PlainText
+
+            Item {          // the words on the left; steps arrow, heat, flag and the tick on the right
                 width: parent.width
-                wrapMode: Text.Wrap
-                text: tr.modelData.title
-                font.pixelSize: Math.round(14 * fonts.scale)
-                font.strikeout: tr.modelData.done
-                color: tr.modelData.done ? settings.inkSoft : settings.ink
-            }
-            Text {
-                font.family: fonts.family
-                textFormat: Text.PlainText
-                readonly property var parts: {
-                    const m = []
-                    if (tr.modelData.list && root.subject === "") m.push(tr.modelData.list)
-                    if (tr.modelData.due) m.push((tr.modelData.overdue ? "Overdue · " : "Due ") + tr.modelData.dueLabel)
-                    if (tr.modelData.repeat) m.push("\u21bb " + tr.modelData.repeatLabel)
-                    if (tr.modelData.steps.length > 0) m.push(tr.modelData.stepsDone + "/" + tr.modelData.steps.length + " steps")
-                    else if (tr.modelData.progress > 0 && !tr.modelData.done) m.push(tr.modelData.progress + "%")
-                    if (tr.modelData.doing) m.push("In progress")
-                    if (tr.modelData.snippet) m.push(tr.modelData.snippet)
-                    return m
+                height: Math.max(body.implicitHeight, 34)
+                Column {
+                    id: body
+                    anchors { left: parent.left; right: marks.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                    spacing: 4
+                    Text {
+                        font.family: fonts.family
+                        textFormat: Text.PlainText
+                        width: parent.width
+                        wrapMode: Text.Wrap
+                        text: tr.modelData.title
+                        font.pixelSize: Math.round(14 * fonts.scale)
+                        font.strikeout: tr.modelData.done
+                        color: tr.modelData.done ? settings.inkSoft : settings.ink
+                    }
+                    Text {
+                        font.family: fonts.family
+                        textFormat: Text.PlainText
+                        readonly property var parts: {
+                            const m = []
+                            if (tr.modelData.list && root.subject === "") m.push(tr.modelData.list)
+                            if (tr.modelData.due) m.push((tr.modelData.overdue ? "Overdue · " : "Due ") + tr.modelData.dueLabel)
+                            if (tr.modelData.repeat) m.push("\u21bb " + tr.modelData.repeatLabel)
+                            if (tr.hasSteps) m.push(tr.modelData.stepsDone + "/" + tr.modelData.steps.length + " steps")
+                            if (tr.modelData.doing) m.push("In progress")
+                            if (tr.modelData.snippet) m.push(tr.modelData.snippet)
+                            return m
+                        }
+                        visible: parts.length > 0
+                        width: parent.width
+                        wrapMode: Text.Wrap             // two lines at most
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                        text: parts.join("  ·  ")
+                        font.pixelSize: Math.round(12 * fonts.scale)
+                        color: tr.modelData.overdue ? root.warn : settings.inkSoft
+                    }
                 }
-                visible: parts.length > 0
-                width: parent.width
-                wrapMode: Text.Wrap             // two lines at most: subject, date, steps and the rest all fit on a phone
-                maximumLineCount: 2
-                elide: Text.ElideRight
-                text: parts.join("  ·  ")
-                font.pixelSize: Math.round(12 * fonts.scale)
-                color: tr.modelData.overdue ? root.warn : settings.inkSoft
+                Row {
+                    id: marks
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    spacing: 8
+                    Item {      // the steps, folded away: tap to see them here
+                        visible: tr.hasSteps && !tr.modelData.done
+                        width: 30; height: 30
+                        anchors.verticalCenter: parent.verticalCenter
+                        Accessible.role: Accessible.Button
+                        Accessible.name: (tr.stepsOpen ? "Hide the steps of " : "Show the steps of ") + tr.modelData.title
+                        Accessible.onPressAction: root.toggleSteps(tr.modelData.id)
+                        Icon {
+                            anchors.centerIn: parent
+                            name: "chevron"; size: 20
+                            color: tr.modelData.hex
+                            rotation: tr.stepsOpen ? 90 : 0
+                            Behavior on rotation { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                        }
+                        MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSteps(tr.modelData.id) }
+                    }
+                    Icon {      // priority as heat: flame, steam, gas
+                        visible: tr.modelData.priority > 0 && !tr.modelData.done
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: root.priorityIcon(tr.modelData.priority)
+                        size: 20
+                        color: root.priorityColor(tr.modelData.priority)
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: ["", "Low", "Medium", "High"][tr.modelData.priority] + " priority"
+                    }
+                    Icon {
+                        visible: tr.modelData.flag
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "flag"; size: 18
+                        color: tr.modelData.hex
+                    }
+                    Rectangle {      // done or not
+                        width: 26; height: 26; radius: 13
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: tr.modelData.done ? tr.modelData.hex : "transparent"
+                        border.width: 2
+                        border.color: tr.modelData.hex
+                        Accessible.role: Accessible.CheckBox
+                        Accessible.checked: tr.modelData.done
+                        Accessible.name: (tr.modelData.done ? "Mark as not done: " : "Mark as done: ") + tr.modelData.title
+                        Accessible.onToggleAction: todos.toggle(tr.modelData.id)
+                        Accessible.onPressAction: todos.toggle(tr.modelData.id)
+                        Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; visible: tr.modelData.done; text: "✓"; font.pixelSize: Math.round(14 * fonts.scale); font.bold: true; color: "#12131a" }
+                        MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: todos.toggle(tr.modelData.id) }
+                    }
+                }
+            }
+
+            MiniSlider {
+                visible: !tr.modelData.done
+                width: parent.width - 34                    // lines up with the words, not under the tick
+                todoId: tr.modelData.id
+                value: tr.modelData.progress
+                fill: tr.modelData.hex
+                locked: tr.hasSteps
+            }
+
+            Column {        // the steps, when the arrow is open: tick them here
+                visible: tr.stepsOpen
+                width: parent.width - 34
+                topPadding: 2
+                Repeater {
+                    model: tr.stepsOpen ? tr.modelData.steps : []
+                    Item {
+                        id: stepItem
+                        required property var modelData
+                        width: parent.width
+                        height: Math.max(32, stepLabel.implicitHeight + 12)
+                        Accessible.role: Accessible.CheckBox
+                        Accessible.checked: stepItem.modelData.done
+                        Accessible.name: stepItem.modelData.title
+                        Accessible.onToggleAction: todos.toggleStep(tr.modelData.id, stepItem.modelData.id)
+                        Rectangle {
+                            id: stepDot
+                            width: 18; height: 18; radius: 9
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: stepItem.modelData.done ? tr.modelData.hex : "transparent"
+                            border.width: 2
+                            border.color: tr.modelData.hex
+                            Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; visible: stepItem.modelData.done; text: "✓"; font.pixelSize: Math.round(10 * fonts.scale); font.bold: true; color: "#12131a" }
+                        }
+                        Text {
+                            id: stepLabel
+                            anchors { left: stepDot.right; leftMargin: 10; right: parent.right; verticalCenter: parent.verticalCenter }
+                            font.family: fonts.family
+                            textFormat: Text.PlainText
+                            wrapMode: Text.Wrap
+                            text: stepItem.modelData.title
+                            font.pixelSize: Math.round(13 * fonts.scale)
+                            font.strikeout: stepItem.modelData.done
+                            color: stepItem.modelData.done ? settings.inkSoft : settings.ink
+                        }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: todos.toggleStep(tr.modelData.id, stepItem.modelData.id) }
+                    }
+                }
             }
         }
-        Rectangle {      // how far along it is
-            visible: tr.modelData.progress > 0 && !tr.modelData.done
-            anchors { left: parent.left; leftMargin: 18; bottom: parent.bottom; bottomMargin: 7 }
-            width: (body.width) * tr.modelData.progress / 100
-            height: 3
-            radius: settings.round ? 1.5 : 0
-            color: tr.modelData.hex
-            opacity: 0.8
+    }
+
+    // A compact choice in the editor: the name, what's chosen and an arrow; tap to unfold the options under it.
+    component Drop: Column {
+        id: dd
+        property string key
+        property string label
+        property string value
+        property string valueIcon: ""
+        property color valueIconColor: settings.ink
+        property string dot: ""
+        property var options: []        // [{ k, t, icon, iconColor, dot }]
+        property var current
+        signal picked(var k)
+        readonly property bool isOpen: root.openDrop === key
+        width: parent ? parent.width : 0
+        spacing: 4
+        Rectangle {
+            width: parent.width
+            height: 46
+            radius: settings.round ? 12 : 0
+            color: ddMa.containsMouse ? settings.boxHover : settings.boxFill
+            border.width: settings.round ? 0 : 1
+            border.color: settings.boxLine
+            Accessible.role: Accessible.ComboBox
+            Accessible.name: dd.label + ": " + dd.value
+            Accessible.onPressAction: root.openDrop = dd.isOpen ? "" : dd.key
+            Text {
+                anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+                font.family: fonts.family
+                textFormat: Text.PlainText
+                text: dd.label
+                font.pixelSize: Math.round(13 * fonts.scale)
+                color: settings.inkSoft
+            }
+            Row {
+                anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                spacing: 8
+                Rectangle { visible: dd.dot !== ""; width: 10; height: 10; radius: 5; color: dd.dot || "transparent"; anchors.verticalCenter: parent.verticalCenter }
+                Icon { visible: dd.valueIcon !== ""; name: dd.valueIcon; size: 18; color: dd.valueIconColor; anchors.verticalCenter: parent.verticalCenter }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.family: fonts.family
+                    textFormat: Text.PlainText
+                    text: dd.value
+                    font.pixelSize: Math.round(14 * fonts.scale)
+                    font.weight: Font.DemiBold
+                    color: settings.ink
+                }
+                Icon {
+                    name: "down"; size: 18; color: settings.inkSoft
+                    anchors.verticalCenter: parent.verticalCenter
+                    rotation: dd.isOpen ? 180 : 0
+                    Behavior on rotation { NumberAnimation { duration: 160 } }
+                }
+            }
+            MouseArea { id: ddMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.openDrop = dd.isOpen ? "" : dd.key }
         }
-        Text {          // priority: ! low, !! medium, !!! high
-            id: prioMark
-            visible: tr.modelData.priority > 0 && !tr.modelData.done
-            width: visible ? implicitWidth : 0
-            anchors { right: flagMark.left; rightMargin: visible ? 10 : 0; verticalCenter: parent.verticalCenter }
-            font.family: fonts.family
-            textFormat: Text.PlainText
-            text: "!!!".slice(0, tr.modelData.priority)
-            font.pixelSize: Math.round(15 * fonts.scale)
-            font.weight: Font.Black
-            color: root.priorityColor(tr.modelData.priority)
-            Accessible.name: ["", "Low", "Medium", "High"][tr.modelData.priority] + " priority"
-        }
-        Icon {
-            id: flagMark
-            visible: tr.modelData.flag
-            width: visible ? 18 : 0
-            name: "flag"; size: 18
-            color: tr.modelData.hex
-            anchors { right: check.left; rightMargin: visible ? 12 : 0; verticalCenter: parent.verticalCenter }
-        }
-        Rectangle {      // done or not
-            id: check
-            width: 26; height: 26; radius: 13
-            anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-            color: tr.modelData.done ? tr.modelData.hex : "transparent"
-            border.width: 2
-            border.color: tr.modelData.hex
-            Accessible.role: Accessible.CheckBox
-            Accessible.checked: tr.modelData.done
-            Accessible.name: (tr.modelData.done ? "Mark as not done: " : "Mark as done: ") + tr.modelData.title
-            Accessible.onToggleAction: todos.toggle(tr.modelData.id)
-            Accessible.onPressAction: todos.toggle(tr.modelData.id)
-            Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; visible: tr.modelData.done; text: "✓"; font.pixelSize: Math.round(14 * fonts.scale); font.bold: true; color: "#12131a" }
-            MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: todos.toggle(tr.modelData.id) }
+        Rectangle {
+            visible: dd.isOpen
+            width: parent.width
+            height: optCol.implicitHeight + 8
+            radius: settings.round ? 12 : 0
+            color: settings.boxFill
+            border.width: 1
+            border.color: settings.boxLine
+            Column {
+                id: optCol
+                y: 4
+                width: parent.width
+                Repeater {
+                    model: dd.options
+                    Rectangle {
+                        id: opt
+                        required property var modelData
+                        readonly property bool chosen: dd.current === modelData.k
+                        width: optCol.width
+                        height: 42
+                        color: optMa.containsMouse ? settings.boxHover : "transparent"
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.name: modelData.t
+                        Accessible.checked: chosen
+                        Accessible.onPressAction: { dd.picked(opt.modelData.k); root.openDrop = "" }
+                        Row {
+                            anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+                            spacing: 10
+                            Rectangle { visible: !!opt.modelData.dot; width: 10; height: 10; radius: 5; color: opt.modelData.dot || "transparent"; anchors.verticalCenter: parent.verticalCenter }
+                            Icon { visible: !!opt.modelData.icon; name: opt.modelData.icon || ""; size: 18; color: opt.modelData.iconColor || settings.ink; anchors.verticalCenter: parent.verticalCenter }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                font.family: fonts.family
+                                textFormat: Text.PlainText
+                                text: opt.modelData.t
+                                font.pixelSize: Math.round(14 * fonts.scale)
+                                font.weight: opt.chosen ? Font.DemiBold : Font.Normal
+                                color: settings.ink
+                            }
+                        }
+                        Text {
+                            visible: opt.chosen
+                            anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                            font.family: fonts.family
+                            textFormat: Text.PlainText
+                            text: "✓"
+                            font.pixelSize: Math.round(14 * fonts.scale)
+                            font.bold: true
+                            color: settings.ink
+                        }
+                        MouseArea { id: optMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { dd.picked(opt.modelData.k); root.openDrop = "" } }
+                    }
+                }
+            }
         }
     }
 
@@ -330,16 +599,75 @@ Item {
                     Row {
                         id: subjectRow
                         spacing: 8
-                        Pill { label: "All subjects"; selected: root.subject === ""; onClicked: root.subject = "" }
+                        Pill { label: "All subjects"; selected: root.subject === ""; onClicked: { root.subject = ""; root.pickingSubjectColour = false } }
                         Repeater {
                             model: root.subjects
                             Pill {
                                 required property var modelData
                                 label: modelData.name + (modelData.open > 0 ? "  " + modelData.open : "")
+                                dot: root.subjectColor(modelData.name) ? root.hexOf(root.subjectColor(modelData.name)) : ""
                                 selected: root.subject.toLowerCase() === modelData.name.toLowerCase()
-                                onClicked: root.subject = root.subject.toLowerCase() === modelData.name.toLowerCase() ? "" : modelData.name
+                                onClicked: {
+                                    root.pickingSubjectColour = false
+                                    root.subject = root.subject.toLowerCase() === modelData.name.toLowerCase() ? "" : modelData.name
+                                }
                             }
                         }
+                    }
+                }
+                // with a subject chosen: give it a colour, or leave it be
+                Row {
+                    visible: root.subject !== ""
+                    spacing: 10
+                    Link {
+                        font.pixelSize: Math.round(12 * fonts.scale)
+                        text: (root.pickingSubjectColour ? "▾ " : "▸ ") + (root.subjectColor(root.subject) ? "Colour for " + root.subject : "Give " + root.subject + " a colour")
+                        onClicked: root.pickingSubjectColour = !root.pickingSubjectColour
+                    }
+                    Rectangle {
+                        visible: root.subjectColor(root.subject) !== ""
+                        width: 12; height: 12; radius: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: root.subjectColor(root.subject) ? root.hexOf(root.subjectColor(root.subject)) : "transparent"
+                    }
+                }
+                Column {
+                    visible: root.subject !== "" && root.pickingSubjectColour
+                    width: parent.width
+                    spacing: 10
+                    Flow {
+                        width: parent.width
+                        spacing: 10
+                        Repeater {
+                            model: root.palette
+                            Rectangle {
+                                id: subSwatch
+                                required property var modelData
+                                readonly property bool chosen: root.subjectColor(root.subject) === modelData.key
+                                width: 32; height: 32; radius: 16
+                                color: modelData.hex
+                                border.width: chosen ? 3 : 0
+                                border.color: settings.ink
+                                Accessible.role: Accessible.RadioButton
+                                Accessible.name: modelData.name
+                                Accessible.checked: chosen
+                                Accessible.onPressAction: root.setSubjectColor(root.subject, modelData.key)
+                                Text { font.family: fonts.family; textFormat: Text.PlainText; anchors.centerIn: parent; visible: subSwatch.chosen; text: "✓"; font.pixelSize: Math.round(14 * fonts.scale); font.bold: true; color: "#12131a" }
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.setSubjectColor(root.subject, subSwatch.modelData.key) }
+                            }
+                        }
+                        Pill { label: "No colour"; selected: root.subjectColor(root.subject) === ""; onClicked: root.setSubjectColor(root.subject, "") }
+                    }
+                    Text {
+                        font.family: fonts.family
+                        textFormat: Text.PlainText
+                        width: parent.width
+                        wrapMode: Text.Wrap
+                        font.pixelSize: Math.round(12 * fonts.scale)
+                        color: settings.inkSoft
+                        text: root.subjectColor(root.subject)
+                              ? "Every " + root.subject + " to-do takes this colour, and new ones start with it. No colour leaves them as they are."
+                              : "Optional. Pick one and every " + root.subject + " to-do takes it."
                     }
                 }
 
@@ -427,74 +755,82 @@ Item {
                 Link { text: "‹ To-dos"; onClicked: root.editingId = "" }
 
                 Field { id: titleField; width: parent.width; placeholder: "To-do"; nextField: notesBox; onAccepted: root.saveEdit() }
-                TextBox { id: notesBox; width: parent.width; minHeight: 80; placeholder: "Notes"; nextField: dueField }
+                TextBox { id: notesBox; width: parent.width; minHeight: 80; placeholder: "Notes"; nextField: stepField }
 
-                SectionLabel { text: "SUBJECT" }
-                Flow {
-                    width: parent.width
-                    spacing: 8
-                    Field {
-                        id: listField
-                        width: 180
-                        height: 34
-                        placeholder: "e.g. Maths"
-                        onTextChanged: root.editList = text
-                    }
-                    Pill { label: "None"; selected: listField.text.trim() === ""; onClicked: listField.text = "" }
-                    Repeater {
-                        model: root.subjects
-                        Pill {
-                            required property var modelData
-                            label: modelData.name
-                            selected: listField.text.trim().toLowerCase() === modelData.name.toLowerCase()
-                            onClicked: listField.text = modelData.name
+                Drop {
+                    key: "subject"
+                    label: "Subject"
+                    value: listField.text.trim() || "None"
+                    dot: root.subjectColor(listField.text.trim()) ? root.hexOf(root.subjectColor(listField.text.trim())) : ""
+                    current: root.newSubject ? "__new" : listField.text.trim().toLowerCase()
+                    options: {
+                        const o = [{ k: "", t: "None" }]
+                        for (const x of root.subjects) {
+                            const c = root.subjectColor(x.name)
+                            o.push({ k: x.name.toLowerCase(), t: x.name, name: x.name, dot: c ? root.hexOf(c) : "" })
                         }
+                        o.push({ k: "__new", t: "New subject…", icon: "plus" })
+                        return o
+                    }
+                    onPicked: (k) => {
+                        if (k === "__new") { root.newSubject = true; listField.text = ""; Qt.callLater(listField.focusInput); return }
+                        root.newSubject = false
+                        let name = ""
+                        for (const x of root.subjects) if (x.name.toLowerCase() === k) name = x.name
+                        listField.text = name
+                        if (root.subjectColor(name)) root.editColor = root.subjectColor(name)       // the subject's colour, if it has one
                     }
                 }
-
-                SectionLabel { text: "DUE DATE" }
-                Flow {
+                Field {
+                    id: listField
+                    visible: root.newSubject
                     width: parent.width
-                    spacing: 8
-                    Field {
-                        id: dueField
-                        width: 160
-                        height: 34
-                        placeholder: "YYYY-MM-DD"
-                        nextField: titleField
-                        onAccepted: root.saveEdit()
-                        onTextChanged: root.dueError = false
+                    height: 40
+                    placeholder: "Name the subject, e.g. Maths"
+                    onTextChanged: root.editList = text
+                }
+
+                Drop {
+                    key: "due"
+                    label: "Due"
+                    value: dueField.text.trim() === "" ? "None" : (todos.dueLabel(dueField.text.trim()) || dueField.text.trim())
+                    current: root.pickingDate ? "__pick" : dueField.text.trim()
+                    options: [{ k: "", t: "None" }, { k: todos.dayFromToday(0), t: "Today" }, { k: todos.dayFromToday(1), t: "Tomorrow" },
+                              { k: todos.dayFromToday(7), t: "In a week" }, { k: "__pick", t: "Pick a date…" }]
+                    onPicked: (k) => {
+                        if (k === "__pick") { root.pickingDate = true; Qt.callLater(dueField.focusInput); return }
+                        root.pickingDate = false
+                        dueField.text = k
                     }
-                    Pill { label: "None"; selected: dueField.text === ""; onClicked: dueField.text = "" }
-                    Pill { label: "Today"; selected: dueField.text === todos.dayFromToday(0); onClicked: dueField.text = todos.dayFromToday(0) }
-                    Pill { label: "Tomorrow"; selected: dueField.text === todos.dayFromToday(1); onClicked: dueField.text = todos.dayFromToday(1) }
-                    Pill { label: "In a week"; selected: dueField.text === todos.dayFromToday(7); onClicked: dueField.text = todos.dayFromToday(7) }
+                }
+                Field {
+                    id: dueField
+                    visible: root.pickingDate
+                    width: parent.width
+                    height: 40
+                    placeholder: "YYYY-MM-DD, e.g. " + todos.dayFromToday(7)
+                    nextField: titleField
+                    onAccepted: root.saveEdit()
+                    onTextChanged: root.dueError = false
                 }
                 Text {
                     font.family: fonts.family
                     textFormat: Text.PlainText
-                    visible: root.dueError || dueField.text.trim() !== ""
+                    visible: root.dueError
                     width: parent.width
                     wrapMode: Text.Wrap
                     font.pixelSize: Math.round(12 * fonts.scale)
-                    color: root.dueError ? root.warn : settings.inkSoft
-                    text: root.dueError ? "Write the date as year-month-day, for example " + todos.dayFromToday(7) + "."
-                                        : todos.dueLabel(dueField.text.trim())
+                    color: root.warn
+                    text: "Write the date as year-month-day, for example " + todos.dayFromToday(7) + "."
                 }
 
-                SectionLabel { text: "REPEAT" }
-                Flow {
-                    width: parent.width
-                    spacing: 8
-                    Repeater {
-                        model: root.repeats
-                        Pill {
-                            required property var modelData
-                            label: modelData.t
-                            selected: root.editRepeat === modelData.k
-                            onClicked: root.editRepeat = modelData.k
-                        }
-                    }
+                Drop {
+                    key: "repeat"
+                    label: "Repeat"
+                    value: { for (const r of root.repeats) if (r.k === root.editRepeat) return r.t; return "Never" }
+                    current: root.editRepeat
+                    options: root.repeats
+                    onPicked: (k) => root.editRepeat = k
                 }
                 Text {
                     font.family: fonts.family
@@ -508,19 +844,18 @@ Item {
                           + ", with its steps unticked."
                 }
 
-                SectionLabel { text: "PRIORITY" }
-                Flow {
-                    width: parent.width
-                    spacing: 8
-                    Repeater {
-                        model: root.priorities
-                        Pill {
-                            required property var modelData
-                            label: modelData.t
-                            selected: root.editPriority === modelData.k
-                            onClicked: root.editPriority = modelData.k
-                        }
-                    }
+                Drop {
+                    key: "priority"
+                    label: "Priority"
+                    value: ["None", "Low", "Medium", "High"][root.editPriority]
+                    valueIcon: root.priorityIcon(root.editPriority)
+                    valueIconColor: root.priorityColor(root.editPriority)
+                    current: root.editPriority
+                    options: [{ k: 0, t: "None" },
+                              { k: 1, t: "Low", icon: "gas", iconColor: root.priorityColor(1) },
+                              { k: 2, t: "Medium", icon: "steam", iconColor: root.priorityColor(2) },
+                              { k: 3, t: "High", icon: "flame", iconColor: root.priorityColor(3) }]
+                    onPicked: (k) => root.editPriority = k
                 }
 
                 SectionLabel { text: "STEPS" }
@@ -586,30 +921,6 @@ Item {
                         onAccepted: root.addStep()
                     }
                     Btn { id: stepAdd; height: 38; primary: false; label: "Add step"; onClicked: root.addStep() }
-                }
-
-                SectionLabel { text: "PROGRESS" }
-                Text {
-                    font.family: fonts.family
-                    textFormat: Text.PlainText
-                    width: parent.width
-                    wrapMode: Text.Wrap
-                    font.pixelSize: Math.round(12 * fonts.scale)
-                    color: settings.inkSoft
-                    text: root.editSteps.length > 0
-                          ? root.stepsDoneCount + " of " + root.editSteps.length + " steps done ("
-                            + Math.round(100 * root.stepsDoneCount / root.editSteps.length) + "%). Ticking steps moves it along."
-                          : root.editProgress + "% done"
-                }
-                SetSlider {
-                    visible: root.editSteps.length === 0
-                    width: Math.min(parent.width, 420)
-                    minValue: 0; maxValue: 100; step: 10
-                    value: root.editProgress
-                    fill: root.hexOf(root.editColor)
-                    valueText: root.editProgress + "%"
-                    onMoved: (v) => root.editProgress = v
-                    onCommitted: (v) => root.editProgress = v
                 }
 
                 SectionLabel { text: "COLOUR" }

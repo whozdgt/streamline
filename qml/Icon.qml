@@ -6,7 +6,7 @@ Item {
     property string name
     property color color: "black"
     property real size: 22
-    readonly property bool filled: name === "play" || name === "pause" || name === "more" || name === "ff" || name === "rw" || name === "homefill" || name === "heart"
+    readonly property bool filled: name === "play" || name === "pause" || name === "more" || name === "ff" || name === "rw" || name === "homefill" || name === "heart" || name === "flame"
     readonly property var paths: ({
         prev: "M19 20 9 12l10-8zM5 5v14",
         next: "M5 4l10 8-10 8zM19 5v14",
@@ -25,6 +25,10 @@ Item {
         camera: "M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
         cloud: "M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z",
         chevron: "M9 6l6 6-6 6",
+        // to-do priority, as heat: a flame (high), rising steam (medium), a few drifting gas particles (low)
+        flame: "M12.4 2.2c.5 3 2.4 4.8 3.9 6.6 1.3 1.6 2.2 3.2 2.2 5.3a6.5 6.5 0 0 1-13 0c0-2.6 1.2-4.6 2.9-6.1.1 1.9.9 3.2 2.2 3.9-.5-3.6.2-6.8 1.8-9.7z",
+        steam: "M7.5 21c-1.6-1.6-1.6-3.4 0-5s1.6-3.4 0-5-1.6-3.4 0-5M12 19c-1.6-1.6-1.6-3.4 0-5s1.6-3.4 0-5-1.6-3.4 0-5M16.5 21c-1.6-1.6-1.6-3.4 0-5s1.6-3.4 0-5-1.6-3.4 0-5",
+        gas: "M9.5 15.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM16.5 8a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0zM20.5 16.5a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0zM12 4.2a.9.9 0 1 1-1.8 0 .9.9 0 0 1 1.8 0z",
         back: "M15 6l-6 6 6 6",
         doc: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
         pod: "M4 6a2 2 0 0 1 2-2h4v7H4zM14 4h4a2 2 0 0 1 2 2v3h-6zM14 13h6v5a2 2 0 0 1-2 2h-4zM4 15h6v5H6a2 2 0 0 1-2-2z",
