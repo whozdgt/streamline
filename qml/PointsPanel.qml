@@ -159,7 +159,7 @@ Rectangle {
                         color: settings.boxFill
                         border.width: settings.round ? 0 : 1
                         border.color: settings.boxLine
-                        opacity: modelData.got ? 1 : 0.45
+                        opacity: modelData.got ? 1 : 0.55
                         Accessible.role: Accessible.StaticText
                         Accessible.name: modelData.name + (modelData.got ? ", earned" : ", not yet") + ". " + modelData.blurb
                         Column {

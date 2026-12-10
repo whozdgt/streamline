@@ -52,7 +52,7 @@ public:
     Q_INVOKABLE QVariantList presets() const;
     Q_INVOKABLE void setSpacing(const QString &deckId, const QString &preset);
     Q_INVOKABLE void setCustomDays(const QString &deckId, const QString &rating, int days);
-    Q_INVOKABLE QString dayWord(int days) const { return daysLabel(days); }
+    Q_INVOKABLE QString dayWord(int days) const { return days <= 0 ? QStringLiteral("today") : daysLabel(days); }
 
 signals:
     void revisionChanged();
