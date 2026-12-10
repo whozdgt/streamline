@@ -1,3 +1,7 @@
+# Streamline 0.9.2: a sharper S
+- **Smooth edges on the S.** The S on the welcome screen is now drawn from a large picture of the logo instead of as a shape, so its edges are smooth instead of stepped.
+- **A cleaner outline.** The S's traced outline is smoother everywhere (the stacked letters in the logo file left tiny ripples), with its four sharp points kept. Every icon is redrawn from it.
+
 # Streamline 0.9.1: the white S
 - **Back to the white S.** The icon is the logo as designed again: a white S on the grey gradient, everywhere, and the S on the welcome screen is drawn in your theme's colour.
 

@@ -61,6 +61,9 @@ def main():
     save(png(full, 512), os.path.join(ROOT, "packaging", "icon-512.png"))
     save(png(full, 512), os.path.join(ROOT, "packaging", "store", "play-icon-512.png"))
     save(png(full, 128), os.path.join(ROOT, "docs", "icon.png"))
+    # the S alone, white on clear, for the app to tint (LogoMark.qml): twice the size it has in the logo
+    mark = png(icon.svg("mono"), 2048, True).crop((698, 792, 1352, 1256))     # with 4 px to spare round it
+    save(mark, os.path.join(ROOT, "packaging", "icons", "logo-mark.png"))
     # rounded, for Settings › About in the Midnight theme
     tile = png(full, 128).convert("RGBA")
     mask = Image.new("L", (512, 512), 0)
