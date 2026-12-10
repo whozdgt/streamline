@@ -1,0 +1,1066 @@
+[1/675] Copying musicplayer qml resources into build dir
+[2/675] Copying musicplayer qml sources into build dir
+[3/675] Populating .qmlls.ini file at /home/runner/work/streamline/streamline/build-android/.qt/.qmlls.build.ini
+[4/675] Automatic MOC and UIC for target ggml-base
+[5/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-base_autogen/mocs_compilation.cpp.o
+[6/675] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-alloc.c.o
+[7/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-threading.cpp.o
+[8/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml.cpp.o
+[9/675] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml.c.o
+[10/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-opt.cpp.o
+[11/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-backend.cpp.o
+[12/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-backend-meta.cpp.o
+[13/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.o
+[14/675] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.o
+[15/675] Linking CXX static library _deps/llama-build/ggml/src/libggml-base.a
+[16/675] Automatic MOC and UIC for target ggml-cpu
+[17/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu_autogen/mocs_compilation.cpp.o
+[18/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o
+[19/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o
+[20/675] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
+[21/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o
+[22/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
+[23/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled-kernel.cpp.o
+[24/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o
+[25/675] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o
+[26/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o
+[27/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled.cpp.o
+[28/675] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/arm/quants.c.o
+[29/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o
+[30/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/arm/repack.cpp.o
+[31/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o
+[32/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o
+[33/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o
+[34/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o
+[35/675] Linking CXX static library _deps/llama-build/ggml/src/libggml-cpu.a
+[36/675] Automatic MOC and UIC for target ggml
+[37/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml.dir/ggml_autogen/mocs_compilation.cpp.o
+[38/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml.dir/ggml-backend-dl.cpp.o
+[39/675] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml.dir/ggml-backend-reg.cpp.o
+[40/675] Linking CXX static library _deps/llama-build/ggml/src/libggml.a
+[41/675] Automatic MOC and UIC for target llama
+[42/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-chat.cpp for CXX dependencies
+[43/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-batch.cpp for CXX dependencies
+[44/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-adapter.cpp for CXX dependencies
+[45/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama.cpp for CXX dependencies
+[46/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-arch.cpp for CXX dependencies
+[47/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-context.cpp for CXX dependencies
+[48/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-cparams.cpp for CXX dependencies
+[49/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-impl.cpp for CXX dependencies
+[50/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-grammar.cpp for CXX dependencies
+[51/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-hparams.cpp for CXX dependencies
+[52/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-graph.cpp for CXX dependencies
+[53/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-io.cpp for CXX dependencies
+[54/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-kv-cache.cpp for CXX dependencies
+[55/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-kv-cache-dsa.cpp for CXX dependencies
+[56/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-kv-cache-msa.cpp for CXX dependencies
+[57/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-kv-cache-dsv4.cpp for CXX dependencies
+[58/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-kv-cache-iswa.cpp for CXX dependencies
+[59/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-memory.cpp for CXX dependencies
+[60/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-kv-cache-dsa-iswa.cpp for CXX dependencies
+[61/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-memory-hybrid-iswa.cpp for CXX dependencies
+[62/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-moe-cache.cpp for CXX dependencies
+[63/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-mmap.cpp for CXX dependencies
+[64/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-memory-recurrent.cpp for CXX dependencies
+[65/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-memory-hybrid.cpp for CXX dependencies
+[66/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-model-loader.cpp for CXX dependencies
+[67/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-memory-hybrid-idx.cpp for CXX dependencies
+[68/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-model-saver.cpp for CXX dependencies
+[69/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-sampler.cpp for CXX dependencies
+[70/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-vocab.cpp for CXX dependencies
+[71/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-model.cpp for CXX dependencies
+[72/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/llama-quant.cpp for CXX dependencies
+[73/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/unicode-data.cpp for CXX dependencies
+[74/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/afmoe.cpp for CXX dependencies
+[75/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/unicode.cpp for CXX dependencies
+[76/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/apertus.cpp for CXX dependencies
+[77/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/arctic.cpp for CXX dependencies
+[78/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/baichuan.cpp for CXX dependencies
+[79/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/arcee.cpp for CXX dependencies
+[80/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/arwkv7.cpp for CXX dependencies
+[81/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/bailingmoe.cpp for CXX dependencies
+[82/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/bailingmoe2.cpp for CXX dependencies
+[83/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/bailingmoe3.cpp for CXX dependencies
+[84/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/bert.cpp for CXX dependencies
+[85/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/beam.cpp for CXX dependencies
+[86/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/bitnet.cpp for CXX dependencies
+[87/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/chatglm.cpp for CXX dependencies
+[88/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/chameleon.cpp for CXX dependencies
+[89/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/bloom.cpp for CXX dependencies
+[90/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/clip.cpp for CXX dependencies
+[91/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/clef.cpp for CXX dependencies
+[92/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/clover-moe.cpp for CXX dependencies
+[93/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/cohere2.cpp for CXX dependencies
+[94/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/codeshell.cpp for CXX dependencies
+[95/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/cogvlm.cpp for CXX dependencies
+[96/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/cohere2moe.cpp for CXX dependencies
+[97/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/dbrx.cpp for CXX dependencies
+[98/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/deci.cpp for CXX dependencies
+[99/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/command-r.cpp for CXX dependencies
+[100/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/deepseek.cpp for CXX dependencies
+[101/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/deepseek2.cpp for CXX dependencies
+[102/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/deepseek32.cpp for CXX dependencies
+[103/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/deepseek2ocr.cpp for CXX dependencies
+[104/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/deepseek41.cpp for CXX dependencies
+[105/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/deepseek4.cpp for CXX dependencies
+[106/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/delta-net-base.cpp for CXX dependencies
+[107/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/dflash.cpp for CXX dependencies
+[108/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/dots3note.cpp for CXX dependencies
+[109/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/dots1.cpp for CXX dependencies
+[110/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/eagle3.cpp for CXX dependencies
+[111/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/dream.cpp for CXX dependencies
+[112/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/ernie4-5.cpp for CXX dependencies
+[113/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/eurobert.cpp for CXX dependencies
+[114/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/ernie4-5-moe.cpp for CXX dependencies
+[115/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/exaone-moe.cpp for CXX dependencies
+[116/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/exaone.cpp for CXX dependencies
+[117/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/exaone4.cpp for CXX dependencies
+[118/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/falcon-h1.cpp for CXX dependencies
+[119/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/flint.cpp for CXX dependencies
+[120/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/falcon.cpp for CXX dependencies
+[121/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/gemma-embedding.cpp for CXX dependencies
+[122/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/gemma-embedding2.cpp for CXX dependencies
+[123/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/gemma.cpp for CXX dependencies
+[124/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/gemma2.cpp for CXX dependencies
+[125/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/gemma3n.cpp for CXX dependencies
+[126/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/gemma3.cpp for CXX dependencies
+[127/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/glm4-moe.cpp for CXX dependencies
+[128/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/gemma4.cpp for CXX dependencies
+[129/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/glm-dsa.cpp for CXX dependencies
+[130/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/glm4.cpp for CXX dependencies
+[131/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/gemma4-assistant.cpp for CXX dependencies
+[132/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/glm5-next.cpp for CXX dependencies
+[133/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/gpt2.cpp for CXX dependencies
+[134/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/granite-moe.cpp for CXX dependencies
+[135/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/granite-switch.cpp for CXX dependencies
+[136/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/granite.cpp for CXX dependencies
+[137/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/grok.cpp for CXX dependencies
+[138/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/granite-hybrid.cpp for CXX dependencies
+[139/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/grovemoe.cpp for CXX dependencies
+[140/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/gptneox.cpp for CXX dependencies
+[141/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/granite-swa.cpp for CXX dependencies
+[142/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/hunyuan-moe.cpp for CXX dependencies
+[143/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/hunyuan-vl.cpp for CXX dependencies
+[144/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/hrm-text.cpp for CXX dependencies
+[145/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/hy-v3.cpp for CXX dependencies
+[146/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/hy-v4.cpp for CXX dependencies
+[147/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/hunyuan-dense.cpp for CXX dependencies
+[148/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/jais2.cpp for CXX dependencies
+[149/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/jina-bert-v2.cpp for CXX dependencies
+[150/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/internlm2.cpp for CXX dependencies
+[151/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/jais.cpp for CXX dependencies
+[152/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/jamba.cpp for CXX dependencies
+[153/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/k2-horizon.cpp for CXX dependencies
+[154/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/jina-bert-v3.cpp for CXX dependencies
+[155/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/kolibri1.cpp for CXX dependencies
+[156/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/lfm-base.cpp for CXX dependencies
+[157/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/kimi-k3.cpp for CXX dependencies
+[158/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/kimi-linear.cpp for CXX dependencies
+[159/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/laguna.cpp for CXX dependencies
+[160/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/lfm2.cpp for CXX dependencies
+[161/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/lfm2moe.cpp for CXX dependencies
+[162/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/lfm3.cpp for CXX dependencies
+[163/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/llada-moe.cpp for CXX dependencies
+[164/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/llada.cpp for CXX dependencies
+[165/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/limite.cpp for CXX dependencies
+[166/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/llama-embed.cpp for CXX dependencies
+[167/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/maincoder.cpp for CXX dependencies
+[168/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/llama4.cpp for CXX dependencies
+[169/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/llama.cpp for CXX dependencies
+[170/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/maion-coder.cpp for CXX dependencies
+[171/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/mamba-base.cpp for CXX dependencies
+[172/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/maple.cpp for CXX dependencies
+[173/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/mamba.cpp for CXX dependencies
+[174/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/metis16.cpp for CXX dependencies
+[175/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/mellum.cpp for CXX dependencies
+[176/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/mamba2.cpp for CXX dependencies
+[177/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/mimo2.cpp for CXX dependencies
+[178/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/minicpm3.cpp for CXX dependencies
+[179/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/minicpm.cpp for CXX dependencies
+[180/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/minimax-01.cpp for CXX dependencies
+[181/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/minimax-m3.cpp for CXX dependencies
+[182/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/minimax-m2.cpp for CXX dependencies
+[183/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/mistral3.cpp for CXX dependencies
+[184/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/mistral4.cpp for CXX dependencies
+[185/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/mistral-large4.cpp for CXX dependencies
+[186/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/mpt.cpp for CXX dependencies
+[187/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/modern-bert.cpp for CXX dependencies
+[188/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/muse-glimmer.cpp for CXX dependencies
+[189/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/nanbeige.cpp for CXX dependencies
+[190/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/muse-spark.cpp for CXX dependencies
+[191/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/nemotron-h-moe.cpp for CXX dependencies
+[192/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/nemotron-h.cpp for CXX dependencies
+[193/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/nomic-bert.cpp for CXX dependencies
+[194/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/nomic-bert-moe.cpp for CXX dependencies
+[195/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/nemotron.cpp for CXX dependencies
+[196/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/neo-bert.cpp for CXX dependencies
+[197/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/olmo.cpp for CXX dependencies
+[198/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/olmo2.cpp for CXX dependencies
+[199/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/olmoe.cpp for CXX dependencies
+[200/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/orion.cpp for CXX dependencies
+[201/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/openelm.cpp for CXX dependencies
+[202/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/openai-moe.cpp for CXX dependencies
+[203/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/phi2.cpp for CXX dependencies
+[204/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/paddleocr.cpp for CXX dependencies
+[205/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/pangu-embed.cpp for CXX dependencies
+[206/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/phimoe.cpp for CXX dependencies
+[207/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/phi3.cpp for CXX dependencies
+[208/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/plamo.cpp for CXX dependencies
+[209/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/plm.cpp for CXX dependencies
+[210/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/plamo2.cpp for CXX dependencies
+[211/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/plamo3.cpp for CXX dependencies
+[212/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/qwen2.cpp for CXX dependencies
+[213/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/pockettts.cpp for CXX dependencies
+[214/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/qwen.cpp for CXX dependencies
+[215/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/qwen2vl.cpp for CXX dependencies
+[216/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/qwen2moe.cpp for CXX dependencies
+[217/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/qwen3.cpp for CXX dependencies
+[218/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/qwen35moe.cpp for CXX dependencies
+[219/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/qwen3vlmoe.cpp for CXX dependencies
+[220/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/qwen35.cpp for CXX dependencies
+[221/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/qwen3moe.cpp for CXX dependencies
+[222/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/qwen3tts.cpp for CXX dependencies
+[223/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/qwen3vl.cpp for CXX dependencies
+[224/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/qwen3next.cpp for CXX dependencies
+[225/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/rnd1.cpp for CXX dependencies
+[226/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/refact.cpp for CXX dependencies
+[227/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/qwen4exp.cpp for CXX dependencies
+[228/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/rwkv6-base.cpp for CXX dependencies
+[229/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/rwkv7-base.cpp for CXX dependencies
+[230/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/rwkv6.cpp for CXX dependencies
+[231/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/seed-oss.cpp for CXX dependencies
+[232/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/rwkv6qwen2.cpp for CXX dependencies
+[233/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/sensenova-u1.cpp for CXX dependencies
+[234/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/rwkv7.cpp for CXX dependencies
+[235/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/smallthinker.cpp for CXX dependencies
+[236/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/smollm3.cpp for CXX dependencies
+[237/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/spark2-5.cpp for CXX dependencies
+[238/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/stablelm.cpp for CXX dependencies
+[239/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/t5.cpp for CXX dependencies
+[240/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/starcoder2.cpp for CXX dependencies
+[241/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/starcoder.cpp for CXX dependencies
+[242/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/step35.cpp for CXX dependencies
+[243/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/Unity/unity_0_cxx.cxx.o
+[244/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/wavtokenizer-dec.cpp for CXX dependencies
+[245/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/t5encoder.cpp for CXX dependencies
+[246/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/talkie.cpp for CXX dependencies
+[247/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/vllm-decision2.cpp for CXX dependencies
+[248/675] Scanning /home/runner/work/streamline/streamline/build-android/_deps/llama-src/src/models/xverse.cpp for CXX dependencies
+[249/675] Generating CXX dyndep file _deps/llama-build/src/CMakeFiles/llama.dir/CXX.dd
+[250/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-arch.cpp.o
+[251/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-cparams.cpp.o
+[252/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama.cpp.o
+[253/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-chat.cpp.o
+[254/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-adapter.cpp.o
+[255/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-batch.cpp.o
+[256/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-hparams.cpp.o
+[257/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-io.cpp.o
+[258/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-impl.cpp.o
+[259/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-iswa.cpp.o
+[260/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-dsa.cpp.o
+[261/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-context.cpp.o
+[262/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-graph.cpp.o
+[263/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-dsa-iswa.cpp.o
+[264/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-msa.cpp.o
+[265/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory.cpp.o
+[266/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-grammar.cpp.o
+[267/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-moe-cache.cpp.o
+[268/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory-hybrid.cpp.o
+[269/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory-hybrid-iswa.cpp.o
+[270/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-mmap.cpp.o
+[271/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-dsv4.cpp.o
+[272/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory-recurrent.cpp.o
+[273/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory-hybrid-idx.cpp.o
+[274/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache.cpp.o
+[275/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-model-saver.cpp.o
+[276/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-model-loader.cpp.o
+[277/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-quant.cpp.o
+[278/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-sampler.cpp.o
+[279/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/afmoe.cpp.o
+[280/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/apertus.cpp.o
+[281/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-vocab.cpp.o
+[282/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/arcee.cpp.o
+[283/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/arctic.cpp.o
+[284/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/arwkv7.cpp.o
+[285/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/baichuan.cpp.o
+[286/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/unicode-data.cpp.o
+[287/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bailingmoe.cpp.o
+[288/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bailingmoe3.cpp.o
+[289/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bailingmoe2.cpp.o
+[290/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/beam.cpp.o
+[291/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bitnet.cpp.o
+[292/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bloom.cpp.o
+[293/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bert.cpp.o
+[294/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/chameleon.cpp.o
+[295/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/clip.cpp.o
+[296/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/chatglm.cpp.o
+[297/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-model.cpp.o
+[298/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/codeshell.cpp.o
+[299/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/clover-moe.cpp.o
+[300/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/clef.cpp.o
+[301/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/cogvlm.cpp.o
+[302/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/unicode.cpp.o
+[303/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/cohere2.cpp.o
+[304/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/cohere2moe.cpp.o
+[305/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dbrx.cpp.o
+[306/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deci.cpp.o
+[307/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/command-r.cpp.o
+[308/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek.cpp.o
+[309/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek2.cpp.o
+[310/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek2ocr.cpp.o
+[311/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek32.cpp.o
+[312/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/delta-net-base.cpp.o
+[313/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek4.cpp.o
+[314/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dots1.cpp.o
+[315/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dflash.cpp.o
+[316/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dream.cpp.o
+[317/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/eagle3.cpp.o
+[318/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dots3note.cpp.o
+[319/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek41.cpp.o
+[320/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/ernie4-5-moe.cpp.o
+[321/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/ernie4-5.cpp.o
+[322/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/eurobert.cpp.o
+[323/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/exaone.cpp.o
+[324/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/exaone-moe.cpp.o
+[325/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/falcon.cpp.o
+[326/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/falcon-h1.cpp.o
+[327/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/exaone4.cpp.o
+[328/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/flint.cpp.o
+[329/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma-embedding.cpp.o
+[330/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma3.cpp.o
+[331/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma.cpp.o
+[332/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma-embedding2.cpp.o
+[333/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma2.cpp.o
+[334/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma4-assistant.cpp.o
+[335/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma3n.cpp.o
+[336/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/glm-dsa.cpp.o
+[337/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma4.cpp.o
+[338/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/glm4-moe.cpp.o
+[339/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/glm4.cpp.o
+[340/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gptneox.cpp.o
+[341/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite-hybrid.cpp.o
+[342/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gpt2.cpp.o
+[343/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/glm5-next.cpp.o
+[344/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite-moe.cpp.o
+[345/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite-swa.cpp.o
+[346/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite-switch.cpp.o
+[347/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite.cpp.o
+[348/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hrm-text.cpp.o
+[349/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/grovemoe.cpp.o
+[350/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/grok.cpp.o
+[351/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hunyuan-moe.cpp.o
+[352/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hunyuan-vl.cpp.o
+[353/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hunyuan-dense.cpp.o
+[354/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jais.cpp.o
+[355/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jais2.cpp.o
+[356/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hy-v3.cpp.o
+[357/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/internlm2.cpp.o
+[358/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hy-v4.cpp.o
+[359/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jina-bert-v2.cpp.o
+[360/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jamba.cpp.o
+[361/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jina-bert-v3.cpp.o
+[362/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/kimi-linear.cpp.o
+[363/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/kimi-k3.cpp.o
+[364/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/laguna.cpp.o
+[365/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/k2-horizon.cpp.o
+[366/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/kolibri1.cpp.o
+[367/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/lfm-base.cpp.o
+[368/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/lfm2.cpp.o
+[369/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/limite.cpp.o
+[370/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/lfm3.cpp.o
+[371/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/lfm2moe.cpp.o
+[372/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llada-moe.cpp.o
+[373/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llada.cpp.o
+[374/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llama.cpp.o
+[375/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/maincoder.cpp.o
+[376/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llama4.cpp.o
+[377/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llama-embed.cpp.o
+[378/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/maion-coder.cpp.o
+[379/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mamba.cpp.o
+[380/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mamba-base.cpp.o
+[381/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/maple.cpp.o
+[382/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mamba2.cpp.o
+[383/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/metis16.cpp.o
+[384/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mellum.cpp.o
+[385/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mimo2.cpp.o
+[386/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minicpm.cpp.o
+[387/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minicpm3.cpp.o
+[388/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minimax-m2.cpp.o
+[389/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minimax-01.cpp.o
+[390/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mistral3.cpp.o
+[391/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mistral4.cpp.o
+[392/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minimax-m3.cpp.o
+[393/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mistral-large4.cpp.o
+[394/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mpt.cpp.o
+[395/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/modern-bert.cpp.o
+[396/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/muse-spark.cpp.o
+[397/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/muse-glimmer.cpp.o
+[398/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nanbeige.cpp.o
+[399/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nemotron-h.cpp.o
+[400/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nemotron-h-moe.cpp.o
+[401/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nemotron.cpp.o
+[402/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/neo-bert.cpp.o
+[403/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nomic-bert-moe.cpp.o
+[404/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nomic-bert.cpp.o
+[405/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/olmo2.cpp.o
+[406/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/olmo.cpp.o
+[407/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/openai-moe.cpp.o
+[408/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/orion.cpp.o
+[409/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/olmoe.cpp.o
+[410/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/openelm.cpp.o
+[411/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/phi2.cpp.o
+[412/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/paddleocr.cpp.o
+[413/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/pangu-embed.cpp.o
+[414/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/phimoe.cpp.o
+[415/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/plamo.cpp.o
+[416/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/phi3.cpp.o
+[417/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/plamo2.cpp.o
+[418/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/pockettts.cpp.o
+[419/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/plm.cpp.o
+[420/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen.cpp.o
+[421/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen2moe.cpp.o
+[422/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/plamo3.cpp.o
+[423/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen2.cpp.o
+[424/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen2vl.cpp.o
+[425/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen35.cpp.o
+[426/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3moe.cpp.o
+[427/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3.cpp.o
+[428/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3next.cpp.o
+[429/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen35moe.cpp.o
+[430/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/refact.cpp.o
+[431/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3tts.cpp.o
+[432/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rnd1.cpp.o
+[433/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3vl.cpp.o
+[434/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3vlmoe.cpp.o
+[435/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv6qwen2.cpp.o
+[436/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv6-base.cpp.o
+[437/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen4exp.cpp.o
+[438/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv7-base.cpp.o
+[439/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv6.cpp.o
+[440/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv7.cpp.o
+[441/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/smallthinker.cpp.o
+[442/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/smollm3.cpp.o
+[443/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/seed-oss.cpp.o
+[444/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/sensenova-u1.cpp.o
+[445/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/stablelm.cpp.o
+[446/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/spark2-5.cpp.o
+[447/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/starcoder.cpp.o
+[448/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/starcoder2.cpp.o
+[449/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/t5.cpp.o
+[450/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/t5encoder.cpp.o
+[451/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/step35.cpp.o
+[452/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/talkie.cpp.o
+[453/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/wavtokenizer-dec.cpp.o
+[454/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/vllm-decision2.cpp.o
+[455/675] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/xverse.cpp.o
+[456/675] Linking CXX static library _deps/llama-build/src/libllama.a
+[457/675] Automatic MOC and UIC for target musicplayer
+[458/675] Running rcc for resource qmake_Music
+[459/675] Running AUTOMOC file extraction for target musicplayer
+[460/675] Running rcc for resource speccatalog
+[461/675] Generating .rcc/qmlcache/musicplayer_qmlcache_loader.cpp
+[462/675] Running moc --collect-json for target musicplayer
+[463/675] Running rcc for resource musicplayer_raw_qml_0
+[464/675] Automatic QML type registration for target musicplayer
+[465/675] Running rcc for resource fonts
+[466/675] Generating .rcc/qmlcache/musicplayer_qml/Icon_qml.cpp, .rcc/qmlcache/musicplayer_qml/Icon_qml.cpp.aotstats
+[467/675] Generating .rcc/qmlcache/musicplayer_qml/AiModelRow_qml.cpp, .rcc/qmlcache/musicplayer_qml/AiModelRow_qml.cpp.aotstats
+[468/675] Generating .rcc/qmlcache/musicplayer_qml/Cover_qml.cpp, .rcc/qmlcache/musicplayer_qml/Cover_qml.cpp.aotstats
+[469/675] Generating .rcc/qmlcache/musicplayer_qml/IconButton_qml.cpp, .rcc/qmlcache/musicplayer_qml/IconButton_qml.cpp.aotstats
+[470/675] Generating .rcc/qmlcache/musicplayer_qml/StartScreen_qml.cpp, .rcc/qmlcache/musicplayer_qml/StartScreen_qml.cpp.aotstats
+[471/675] Generating .rcc/qmlcache/musicplayer_qml/Progress_qml.cpp, .rcc/qmlcache/musicplayer_qml/Progress_qml.cpp.aotstats
+[472/675] Generating .rcc/qmlcache/musicplayer_qml/QualityChip_qml.cpp, .rcc/qmlcache/musicplayer_qml/QualityChip_qml.cpp.aotstats
+[473/675] Generating .rcc/qmlcache/musicplayer_qml/RoundImage_qml.cpp, .rcc/qmlcache/musicplayer_qml/RoundImage_qml.cpp.aotstats
+[474/675] Generating .rcc/qmlcache/musicplayer_qml/NavItem_qml.cpp, .rcc/qmlcache/musicplayer_qml/NavItem_qml.cpp.aotstats
+[475/675] Generating .rcc/qmlcache/musicplayer_qml/LibraryPage_qml.cpp, .rcc/qmlcache/musicplayer_qml/LibraryPage_qml.cpp.aotstats
+[476/675] Generating .rcc/qmlcache/musicplayer_qml/PodsPage_qml.cpp, .rcc/qmlcache/musicplayer_qml/PodsPage_qml.cpp.aotstats
+[477/675] Generating .rcc/qmlcache/musicplayer_qml/AlbumHeader_qml.cpp, .rcc/qmlcache/musicplayer_qml/AlbumHeader_qml.cpp.aotstats
+[478/675] Generating .rcc/qmlcache/musicplayer_qml/SongList_qml.cpp, .rcc/qmlcache/musicplayer_qml/SongList_qml.cpp.aotstats
+[479/675] Generating .rcc/qmlcache/musicplayer_qml/Sidebar_qml.cpp, .rcc/qmlcache/musicplayer_qml/Sidebar_qml.cpp.aotstats
+[480/675] Generating .rcc/qmlcache/musicplayer_qml/Groups_qml.cpp, .rcc/qmlcache/musicplayer_qml/Groups_qml.cpp.aotstats
+[481/675] Generating .rcc/qmlcache/musicplayer_qml/Dock_qml.cpp, .rcc/qmlcache/musicplayer_qml/Dock_qml.cpp.aotstats
+[482/675] Generating .rcc/qmlcache/musicplayer_qml/ExpandedPlayer_qml.cpp, .rcc/qmlcache/musicplayer_qml/ExpandedPlayer_qml.cpp.aotstats
+[483/675] Generating .rcc/qmlcache/musicplayer_qml/SectionLabel_qml.cpp, .rcc/qmlcache/musicplayer_qml/SectionLabel_qml.cpp.aotstats
+[484/675] Generating .rcc/qmlcache/musicplayer_qml/PlayerBar_qml.cpp, .rcc/qmlcache/musicplayer_qml/PlayerBar_qml.cpp.aotstats
+[485/675] Generating .rcc/qmlcache/musicplayer_qml/ToggleRow_qml.cpp, .rcc/qmlcache/musicplayer_qml/ToggleRow_qml.cpp.aotstats
+[486/675] Generating .rcc/qmlcache/musicplayer_qml/Carousel_qml.cpp, .rcc/qmlcache/musicplayer_qml/Carousel_qml.cpp.aotstats
+[487/675] Generating .rcc/qmlcache/musicplayer_qml/SettingItem_qml.cpp, .rcc/qmlcache/musicplayer_qml/SettingItem_qml.cpp.aotstats
+[488/675] Generating .rcc/qmlcache/musicplayer_qml/Main_qml.cpp, .rcc/qmlcache/musicplayer_qml/Main_qml.cpp.aotstats
+[489/675] Generating .rcc/qmlcache/musicplayer_qml/Slider255_qml.cpp, .rcc/qmlcache/musicplayer_qml/Slider255_qml.cpp.aotstats
+[490/675] Generating .rcc/qmlcache/musicplayer_qml/ColorEditor_qml.cpp, .rcc/qmlcache/musicplayer_qml/ColorEditor_qml.cpp.aotstats
+[491/675] Generating .rcc/qmlcache/musicplayer_qml/SettingsPanel_qml.cpp, .rcc/qmlcache/musicplayer_qml/SettingsPanel_qml.cpp.aotstats
+[492/675] Generating .rcc/qmlcache/musicplayer_qml/SetGroup_qml.cpp, .rcc/qmlcache/musicplayer_qml/SetGroup_qml.cpp.aotstats
+[493/675] Generating .rcc/qmlcache/musicplayer_qml/SetAccordion_qml.cpp, .rcc/qmlcache/musicplayer_qml/SetAccordion_qml.cpp.aotstats
+[494/675] Generating .rcc/qmlcache/musicplayer_qml/SetBlock_qml.cpp, .rcc/qmlcache/musicplayer_qml/SetBlock_qml.cpp.aotstats
+[495/675] Generating .rcc/qmlcache/musicplayer_qml/SetSlider_qml.cpp, .rcc/qmlcache/musicplayer_qml/SetSlider_qml.cpp.aotstats
+[496/675] Generating .rcc/qmlcache/musicplayer_qml/ValueRow_qml.cpp, .rcc/qmlcache/musicplayer_qml/ValueRow_qml.cpp.aotstats
+[497/675] Generating .rcc/qmlcache/musicplayer_qml/SliderRow_qml.cpp, .rcc/qmlcache/musicplayer_qml/SliderRow_qml.cpp.aotstats
+[498/675] Generating .rcc/qmlcache/musicplayer_qml/SetNavItem_qml.cpp, .rcc/qmlcache/musicplayer_qml/SetNavItem_qml.cpp.aotstats
+[499/675] Generating .rcc/qmlcache/musicplayer_qml/Swatch_qml.cpp, .rcc/qmlcache/musicplayer_qml/Swatch_qml.cpp.aotstats
+[500/675] Generating .rcc/qmlcache/musicplayer_qml/SetSearch_qml.cpp, .rcc/qmlcache/musicplayer_qml/SetSearch_qml.cpp.aotstats
+[501/675] Generating .rcc/qmlcache/musicplayer_qml/HexField_qml.cpp, .rcc/qmlcache/musicplayer_qml/HexField_qml.cpp.aotstats
+[502/675] Generating .rcc/qmlcache/musicplayer_qml/SetLibrary_qml.cpp, .rcc/qmlcache/musicplayer_qml/SetLibrary_qml.cpp.aotstats
+[503/675] Generating .rcc/qmlcache/musicplayer_qml/SetSound_qml.cpp, .rcc/qmlcache/musicplayer_qml/SetSound_qml.cpp.aotstats
+[504/675] Generating .rcc/qmlcache/musicplayer_qml/SetHome_qml.cpp, .rcc/qmlcache/musicplayer_qml/SetHome_qml.cpp.aotstats
+[505/675] Generating .rcc/qmlcache/musicplayer_qml/ThemeEditor_qml.cpp, .rcc/qmlcache/musicplayer_qml/ThemeEditor_qml.cpp.aotstats
+[506/675] Generating .rcc/qmlcache/musicplayer_qml/SetAI_qml.cpp, .rcc/qmlcache/musicplayer_qml/SetAI_qml.cpp.aotstats
+[507/675] Generating .rcc/qmlcache/musicplayer_qml/SetAbout_qml.cpp, .rcc/qmlcache/musicplayer_qml/SetAbout_qml.cpp.aotstats
+[508/675] Generating .rcc/qmlcache/musicplayer_qml/RecoveryCodePanel_qml.cpp, .rcc/qmlcache/musicplayer_qml/RecoveryCodePanel_qml.cpp.aotstats
+[509/675] Generating .rcc/qmlcache/musicplayer_qml/SetLook_qml.cpp, .rcc/qmlcache/musicplayer_qml/SetLook_qml.cpp.aotstats
+[510/675] Generating .rcc/qmlcache/musicplayer_qml/SetTodos_qml.cpp, .rcc/qmlcache/musicplayer_qml/SetTodos_qml.cpp.aotstats
+[511/675] Generating .rcc/qmlcache/musicplayer_qml/TipCard_qml.cpp, .rcc/qmlcache/musicplayer_qml/TipCard_qml.cpp.aotstats
+[512/675] Generating .rcc/qmlcache/musicplayer_qml/IntroGlow_qml.cpp, .rcc/qmlcache/musicplayer_qml/IntroGlow_qml.cpp.aotstats
+[513/675] Generating .rcc/qmlcache/musicplayer_qml/SearchBar_qml.cpp, .rcc/qmlcache/musicplayer_qml/SearchBar_qml.cpp.aotstats
+[514/675] Generating .rcc/qmlcache/musicplayer_qml/TutorialPage_qml.cpp, .rcc/qmlcache/musicplayer_qml/TutorialPage_qml.cpp.aotstats
+[515/675] Generating .rcc/qmlcache/musicplayer_qml/SearchPage_qml.cpp, .rcc/qmlcache/musicplayer_qml/SearchPage_qml.cpp.aotstats
+[516/675] Generating .rcc/qmlcache/musicplayer_qml/NamePrompt_qml.cpp, .rcc/qmlcache/musicplayer_qml/NamePrompt_qml.cpp.aotstats
+[517/675] Generating .rcc/qmlcache/musicplayer_qml/ArtistPhoto_qml.cpp, .rcc/qmlcache/musicplayer_qml/ArtistPhoto_qml.cpp.aotstats
+[518/675] Generating .rcc/qmlcache/musicplayer_qml/Avatar_qml.cpp, .rcc/qmlcache/musicplayer_qml/Avatar_qml.cpp.aotstats
+[519/675] Generating .rcc/qmlcache/musicplayer_qml/Btn_qml.cpp, .rcc/qmlcache/musicplayer_qml/Btn_qml.cpp.aotstats
+[520/675] Generating .rcc/qmlcache/musicplayer_qml/CoverTile_qml.cpp, .rcc/qmlcache/musicplayer_qml/CoverTile_qml.cpp.aotstats
+[521/675] Generating .rcc/qmlcache/musicplayer_qml/Field_qml.cpp, .rcc/qmlcache/musicplayer_qml/Field_qml.cpp.aotstats
+[522/675] Generating .rcc/qmlcache/musicplayer_qml/ImagePopup_qml.cpp, .rcc/qmlcache/musicplayer_qml/ImagePopup_qml.cpp.aotstats
+[523/675] Generating .rcc/qmlcache/musicplayer_qml/AuthPanel_qml.cpp, .rcc/qmlcache/musicplayer_qml/AuthPanel_qml.cpp.aotstats
+[524/675] Generating .rcc/qmlcache/musicplayer_qml/AddServerPanel_qml.cpp, .rcc/qmlcache/musicplayer_qml/AddServerPanel_qml.cpp.aotstats
+[525/675] Generating .rcc/qmlcache/musicplayer_qml/PersonRow_qml.cpp, .rcc/qmlcache/musicplayer_qml/PersonRow_qml.cpp.aotstats
+[526/675] Generating .rcc/qmlcache/musicplayer_qml/TwoColumns_qml.cpp, .rcc/qmlcache/musicplayer_qml/TwoColumns_qml.cpp.aotstats
+[527/675] Generating .rcc/qmlcache/musicplayer_qml/Chip_qml.cpp, .rcc/qmlcache/musicplayer_qml/Chip_qml.cpp.aotstats
+[528/675] Generating .rcc/qmlcache/musicplayer_qml/ProfilePage_qml.cpp, .rcc/qmlcache/musicplayer_qml/ProfilePage_qml.cpp.aotstats
+[529/675] Generating .rcc/qmlcache/musicplayer_qml/FollowButton_qml.cpp, .rcc/qmlcache/musicplayer_qml/FollowButton_qml.cpp.aotstats
+[530/675] Generating .rcc/qmlcache/musicplayer_qml/FolderPicker_qml.cpp, .rcc/qmlcache/musicplayer_qml/FolderPicker_qml.cpp.aotstats
+[531/675] Generating .rcc/qmlcache/musicplayer_qml/PublicProfile_qml.cpp, .rcc/qmlcache/musicplayer_qml/PublicProfile_qml.cpp.aotstats
+[532/675] Generating .rcc/qmlcache/musicplayer_qml/ProfilePreview_qml.cpp, .rcc/qmlcache/musicplayer_qml/ProfilePreview_qml.cpp.aotstats
+[533/675] Generating .rcc/qmlcache/musicplayer_qml/FriendsPage_qml.cpp, .rcc/qmlcache/musicplayer_qml/FriendsPage_qml.cpp.aotstats
+[534/675] Generating .rcc/qmlcache/musicplayer_qml/GalleryPicker_qml.cpp, .rcc/qmlcache/musicplayer_qml/GalleryPicker_qml.cpp.aotstats
+[535/675] Generating .rcc/qmlcache/musicplayer_qml/FriendPlaylist_qml.cpp, .rcc/qmlcache/musicplayer_qml/FriendPlaylist_qml.cpp.aotstats
+[536/675] Generating .rcc/qmlcache/musicplayer_qml/Welcome_qml.cpp, .rcc/qmlcache/musicplayer_qml/Welcome_qml.cpp.aotstats
+[537/675] Generating .rcc/qmlcache/musicplayer_qml/LyricsView_qml.cpp, .rcc/qmlcache/musicplayer_qml/LyricsView_qml.cpp.aotstats
+[538/675] Generating .rcc/qmlcache/musicplayer_qml/HomeLayout_qml.cpp, .rcc/qmlcache/musicplayer_qml/HomeLayout_qml.cpp.aotstats
+[539/675] Generating .rcc/qmlcache/musicplayer_qml/HomePage_qml.cpp, .rcc/qmlcache/musicplayer_qml/HomePage_qml.cpp.aotstats
+[540/675] Generating .rcc/qmlcache/musicplayer_qml/HomeHeading_qml.cpp, .rcc/qmlcache/musicplayer_qml/HomeHeading_qml.cpp.aotstats
+[541/675] Generating .rcc/qmlcache/musicplayer_qml/HomePerson_qml.cpp, .rcc/qmlcache/musicplayer_qml/HomePerson_qml.cpp.aotstats
+[542/675] Generating .rcc/qmlcache/musicplayer_qml/HomeRequests_qml.cpp, .rcc/qmlcache/musicplayer_qml/HomeRequests_qml.cpp.aotstats
+[543/675] Generating .rcc/qmlcache/musicplayer_qml/HomeSongs_qml.cpp, .rcc/qmlcache/musicplayer_qml/HomeSongs_qml.cpp.aotstats
+[544/675] Generating .rcc/qmlcache/musicplayer_qml/HomeFriends_qml.cpp, .rcc/qmlcache/musicplayer_qml/HomeFriends_qml.cpp.aotstats
+[545/675] Generating .rcc/qmlcache/musicplayer_qml/HomeTop_qml.cpp, .rcc/qmlcache/musicplayer_qml/HomeTop_qml.cpp.aotstats
+[546/675] Generating .rcc/qmlcache/musicplayer_qml/HomeStrip_qml.cpp, .rcc/qmlcache/musicplayer_qml/HomeStrip_qml.cpp.aotstats
+[547/675] Generating .rcc/qmlcache/musicplayer_qml/TextBox_qml.cpp, .rcc/qmlcache/musicplayer_qml/TextBox_qml.cpp.aotstats
+[548/675] Generating .rcc/qmlcache/musicplayer_qml/FlashcardsPage_qml.cpp, .rcc/qmlcache/musicplayer_qml/FlashcardsPage_qml.cpp.aotstats
+[549/675] Generating .rcc/qmlcache/musicplayer_qml/DropMenu_qml.cpp, .rcc/qmlcache/musicplayer_qml/DropMenu_qml.cpp.aotstats
+[550/675] Generating .rcc/qmlcache/musicplayer_qml/TodosPage_qml.cpp, .rcc/qmlcache/musicplayer_qml/TodosPage_qml.cpp.aotstats
+[551/675] Building CXX object CMakeFiles/musicplayer.dir/src/cover.cpp.o
+[552/675] Building CXX object CMakeFiles/musicplayer.dir/src/lyrics.cpp.o
+[553/675] Building CXX object CMakeFiles/musicplayer.dir/src/player.cpp.o
+[554/675] Building CXX object CMakeFiles/musicplayer.dir/musicplayer_autogen/mocs_compilation.cpp.o
+[555/675] Building CXX object CMakeFiles/musicplayer.dir/src/main.cpp.o
+[556/675] Building CXX object CMakeFiles/musicplayer.dir/src/updater.cpp.o
+[557/675] Building CXX object CMakeFiles/musicplayer.dir/src/artistimages.cpp.o
+[558/675] Building CXX object CMakeFiles/musicplayer.dir/src/library.cpp.o
+[559/675] Building C object CMakeFiles/musicplayer.dir/src/third_party/monocypher/monocypher-ed25519.c.o
+[560/675] Building CXX object CMakeFiles/musicplayer.dir/src/updatesig.cpp.o
+[561/675] Building C object CMakeFiles/musicplayer.dir/src/third_party/monocypher/monocypher.c.o
+[562/675] Building CXX object CMakeFiles/musicplayer.dir/src/playlists.cpp.o
+[563/675] Building CXX object CMakeFiles/musicplayer.dir/src/folders.cpp.o
+[564/675] Building CXX object CMakeFiles/musicplayer.dir/src/servers.cpp.o
+[565/675] Building CXX object CMakeFiles/musicplayer.dir/src/account.cpp.o
+[566/675] Building CXX object CMakeFiles/musicplayer.dir/src/flashcards.cpp.o
+[567/675] Building CXX object CMakeFiles/musicplayer.dir/src/playstats.cpp.o
+[568/675] Building CXX object CMakeFiles/musicplayer.dir/src/fonts.cpp.o
+[569/675] Building CXX object CMakeFiles/musicplayer.dir/src/social.cpp.o
+[570/675] Building CXX object CMakeFiles/musicplayer.dir/src/reminders.cpp.o
+[571/675] Building CXX object CMakeFiles/musicplayer.dir/src/podai.cpp.o
+[572/675] Building CXX object CMakeFiles/musicplayer.dir/src/todos.cpp.o
+[573/675] Building CXX object CMakeFiles/musicplayer.dir/src/aimodels.cpp.o
+[574/675] Building CXX object CMakeFiles/musicplayer.dir/src/pdfcrypto.cpp.o
+[575/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.qt/rcc/qrc_speccatalog.cpp.o
+[576/675] Building CXX object CMakeFiles/musicplayer.dir/src/podsort.cpp.o
+[577/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.qt/rcc/qrc_qmake_Music.cpp.o
+[578/675] Building CXX object CMakeFiles/musicplayer.dir/musicplayer_qmltyperegistrations.cpp.o
+[579/675] Building CXX object CMakeFiles/musicplayer.dir/src/speccatalog.cpp.o
+[580/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qmlcache_loader.cpp.o
+[581/675] Building CXX object CMakeFiles/musicplayer.dir/src/pods.cpp.o
+[582/675] Building CXX object CMakeFiles/musicplayer.dir/src/pdftext.cpp.o
+[583/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/StartScreen_qml.cpp.o
+[584/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/AiModelRow_qml.cpp.o
+[585/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Icon_qml.cpp.o
+[586/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/IconButton_qml.cpp.o
+[587/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/PodsPage_qml.cpp.o
+[588/675] Building CXX object CMakeFiles/musicplayer.dir/src/specread.cpp.o
+[589/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/QualityChip_qml.cpp.o
+[590/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Progress_qml.cpp.o
+[591/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Cover_qml.cpp.o
+[592/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/RoundImage_qml.cpp.o
+[593/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/NavItem_qml.cpp.o
+[594/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SongList_qml.cpp.o
+[595/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Sidebar_qml.cpp.o
+[596/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Main_qml.cpp.o
+[597/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/LibraryPage_qml.cpp.o
+[598/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/AlbumHeader_qml.cpp.o
+[599/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Dock_qml.cpp.o
+[600/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Groups_qml.cpp.o
+[601/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/PlayerBar_qml.cpp.o
+[602/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Carousel_qml.cpp.o
+[603/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/ExpandedPlayer_qml.cpp.o
+[604/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SectionLabel_qml.cpp.o
+[605/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SettingsPanel_qml.cpp.o
+[606/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/ToggleRow_qml.cpp.o
+[607/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Slider255_qml.cpp.o
+[608/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/ColorEditor_qml.cpp.o
+[609/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SettingItem_qml.cpp.o
+[610/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SetGroup_qml.cpp.o
+[611/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SetBlock_qml.cpp.o
+[612/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SetSlider_qml.cpp.o
+[613/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SetAccordion_qml.cpp.o
+[614/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SliderRow_qml.cpp.o
+[615/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SetNavItem_qml.cpp.o
+[616/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/ValueRow_qml.cpp.o
+[617/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Swatch_qml.cpp.o
+[618/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SetSearch_qml.cpp.o
+[619/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/HexField_qml.cpp.o
+[620/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SetSound_qml.cpp.o
+[621/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SetLibrary_qml.cpp.o
+[622/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/ThemeEditor_qml.cpp.o
+[623/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SetLook_qml.cpp.o
+[624/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SetTodos_qml.cpp.o
+[625/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SetAI_qml.cpp.o
+[626/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SetHome_qml.cpp.o
+[627/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SetAbout_qml.cpp.o
+[628/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/TipCard_qml.cpp.o
+[629/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/RecoveryCodePanel_qml.cpp.o
+[630/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/ArtistPhoto_qml.cpp.o
+[631/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/IntroGlow_qml.cpp.o
+[632/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/TutorialPage_qml.cpp.o
+[633/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SearchBar_qml.cpp.o
+[634/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/SearchPage_qml.cpp.o
+[635/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/NamePrompt_qml.cpp.o
+[636/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Btn_qml.cpp.o
+[637/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Avatar_qml.cpp.o
+[638/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/CoverTile_qml.cpp.o
+[639/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/AuthPanel_qml.cpp.o
+[640/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/ImagePopup_qml.cpp.o
+[641/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Field_qml.cpp.o
+[642/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/FollowButton_qml.cpp.o
+[643/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/ProfilePage_qml.cpp.o
+[644/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/PersonRow_qml.cpp.o
+[645/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/TwoColumns_qml.cpp.o
+[646/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/AddServerPanel_qml.cpp.o
+[647/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Chip_qml.cpp.o
+[648/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/ProfilePreview_qml.cpp.o
+[649/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/GalleryPicker_qml.cpp.o
+[650/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/FriendPlaylist_qml.cpp.o
+[651/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/FolderPicker_qml.cpp.o
+[652/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/PublicProfile_qml.cpp.o
+[653/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/FriendsPage_qml.cpp.o
+[654/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/LyricsView_qml.cpp.o
+[655/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/HomeLayout_qml.cpp.o
+[656/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/Welcome_qml.cpp.o
+[657/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/HomeHeading_qml.cpp.o
+[658/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/HomePerson_qml.cpp.o
+[659/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/HomePage_qml.cpp.o
+[660/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/HomeFriends_qml.cpp.o
+[661/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/HomeRequests_qml.cpp.o
+[662/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/HomeTop_qml.cpp.o
+[663/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/HomeStrip_qml.cpp.o
+[664/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.qt/rcc/qrc_musicplayer_raw_qml_0.cpp.o
+[665/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/HomeSongs_qml.cpp.o
+[666/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/TextBox_qml.cpp.o
+[667/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.qt/rcc/qrc_fonts.cpp.o
+[668/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/FlashcardsPage_qml.cpp.o
+[669/675] Building CXX object CMakeFiles/musicplayer.dir/src/android.cpp.o
+[670/675] Building CXX object CMakeFiles/musicplayer.dir/src/androidmedia.cpp.o
+[671/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/DropMenu_qml.cpp.o
+[672/675] Building CXX object CMakeFiles/musicplayer.dir/build-android/.rcc/qmlcache/musicplayer_qml/TodosPage_qml.cpp.o
+[673/675] Linking CXX shared module libmusicplayer_arm64-v8a.so
+[674/675] Copying musicplayer binary to apk folder
+[675/675] Creating APK for musicplayer
+FAILED: [code=14] android-build/musicplayer.apk /home/runner/work/streamline/streamline/build-android/android-build/musicplayer.apk 
+cd /home/runner/work/streamline/streamline/build-android && /home/runner/work/streamline/streamline/qt/Qt/6.10.3/gcc_64/bin/androiddeployqt --input /home/runner/work/streamline/streamline/build-android/android-musicplayer-deployment-settings.json --output /home/runner/work/streamline/streamline/build-android/android-build --apk /home/runner/work/streamline/streamline/build-android/android-build/musicplayer.apk --depfile /home/runner/work/streamline/streamline/build-android/android-build/musicplayer.d --builddir /home/runner/work/streamline/streamline/build-android --release && /usr/local/bin/cmake -E cmake_transform_depfile Ninja gccdepfile /home/runner/work/streamline/streamline /home/runner/work/streamline/streamline /home/runner/work/streamline/streamline/build-android /home/runner/work/streamline/streamline/build-android /home/runner/work/streamline/streamline/build-android/android-build/musicplayer.d /home/runner/work/streamline/streamline/build-android/CMakeFiles/d/7166c3e885ea27132ce6a282af570dc6d93a782f9809418a0127495fa2874088.d
+Generating Android Package
+  Input file: /home/runner/work/streamline/streamline/build-android/android-musicplayer-deployment-settings.json
+  Output directory: /home/runner/work/streamline/streamline/build-android/android-build/
+  Application binary: musicplayer
+  Android build platform: android-36
+  Install to device: No
+Warning: QML import could not be resolved in any of the import paths: QtQuick.Controls.Windows
+Warning: QML import could not be resolved in any of the import paths: QtQuick.Controls.macOS
+Warning: QML import could not be resolved in any of the import paths: QtQuick.Controls.iOS
+Downloading https://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%..............100%
+
+Welcome to Gradle 8.14.3!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.3/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+A problem occurred configuring root project 'android-build'.
+> Could not resolve all artifacts for configuration 'classpath'.
+   > Could not resolve org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:gradle-settings-api:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:repository:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:aaptcompiler:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.analytics-library:shared:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.lint:lint-model:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > androidx.databinding:databinding-compiler-common:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder-model:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:gradle-api:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1 > com.android.tools:common:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1 > com.android.tools.analytics-library:tracker:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1 > com.android.tools.build:manifest-merger:31.10.1
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/2.1.0/kotlin-stdlib-jdk8-2.1.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/2.1.0/kotlin-stdlib-jdk8-2.1.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.apache.httpcomponents:httpmime:4.5.6.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdklib:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.analytics-library:crash:31.10.1
+      > Could not resolve org.apache.httpcomponents:httpmime:4.5.6.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpmime/4.5.6/httpmime-4.5.6.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpmime/4.5.6/httpmime-4.5.6.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve commons-io:commons-io:2.16.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > androidx.databinding:databinding-compiler-common:8.10.1
+      > Could not resolve commons-io:commons-io:2.16.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/commons-io/commons-io/2.16.1/commons-io-2.16.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/commons-io/commons-io/2.16.1/commons-io-2.16.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.ow2.asm:asm:9.7.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.lint:lint-typedef-remover:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:gradle-api:8.10.1
+      > Could not resolve org.ow2.asm:asm:9.7.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.7.1/asm-9.7.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.7.1/asm-9.7.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.ow2.asm:asm-analysis:9.7.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+      > Could not resolve org.ow2.asm:asm-analysis:9.7.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-analysis/9.7.1/asm-analysis-9.7.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-analysis/9.7.1/asm-analysis-9.7.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.ow2.asm:asm-commons:9.7.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1
+      > Could not resolve org.ow2.asm:asm-commons:9.7.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.7.1/asm-commons-9.7.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.7.1/asm-commons-9.7.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.ow2.asm:asm-util:9.7.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+      > Could not resolve org.ow2.asm:asm-util:9.7.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-util/9.7.1/asm-util-9.7.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-util/9.7.1/asm-util-9.7.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.bouncycastle:bcpkix-jdk18on:1.79.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1 > com.android.tools.build:apkzlib:8.10.1
+      > Could not resolve org.bouncycastle:bcpkix-jdk18on:1.79.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/bouncycastle/bcpkix-jdk18on/1.79/bcpkix-jdk18on-1.79.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/bouncycastle/bcpkix-jdk18on/1.79/bcpkix-jdk18on-1.79.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.glassfish.jaxb:jaxb-runtime:2.3.2.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdklib:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:repository:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > androidx.databinding:databinding-compiler-common:8.10.1
+      > Could not resolve org.glassfish.jaxb:jaxb-runtime:2.3.2.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/2.3.2/jaxb-runtime-2.3.2.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/2.3.2/jaxb-runtime-2.3.2.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve net.sf.jopt-simple:jopt-simple:4.9.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+      > Could not resolve net.sf.jopt-simple:jopt-simple:4.9.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/net/sf/jopt-simple/jopt-simple/4.9/jopt-simple-4.9.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/net/sf/jopt-simple/jopt-simple/4.9/jopt-simple-4.9.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.squareup:javapoet:1.10.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > androidx.databinding:databinding-compiler-common:8.10.1
+      > Could not resolve com.squareup:javapoet:1.10.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/squareup/javapoet/1.10.0/javapoet-1.10.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/squareup/javapoet/1.10.0/javapoet-1.10.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.protobuf:protobuf-java:3.25.5.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.ddms:ddmlib:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:aapt2-proto:8.10.1-12782657
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:aaptcompiler:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-device-provider-ddmlib-proto:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-device-provider-gradle-proto:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-device-provider-profile-proto:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-host-additional-test-output-proto:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-host-coverage-proto:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-host-logcat-proto:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-host-apk-installer-proto:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.analytics-library:shared:31.10.1 > com.android.tools.analytics-library:protos:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1 > com.android.tools.analytics-library:tracker:31.10.1
+      > Could not resolve com.google.protobuf:protobuf-java:3.25.5.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/3.25.5/protobuf-java-3.25.5.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/3.25.5/protobuf-java-3.25.5.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.protobuf:protobuf-java-util:3.25.5.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+      > Could not resolve com.google.protobuf:protobuf-java-util:3.25.5.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java-util/3.25.5/protobuf-java-util-3.25.5.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java-util/3.25.5/protobuf-java-util-3.25.5.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.code.gson:gson:2.11.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdklib:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.analytics-library:shared:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > androidx.databinding:databinding-compiler-common:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1 > com.android.tools.build:manifest-merger:31.10.1
+      > Could not resolve com.google.code.gson:gson:2.11.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve io.grpc:grpc-core:1.69.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.10.1
+      > Could not resolve io.grpc:grpc-core:1.69.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-core/1.69.1/grpc-core-1.69.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-core/1.69.1/grpc-core-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve io.grpc:grpc-netty:1.69.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.10.1
+      > Could not resolve io.grpc:grpc-netty:1.69.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-netty/1.69.1/grpc-netty-1.69.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-netty/1.69.1/grpc-netty-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve io.grpc:grpc-protobuf:1.69.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.10.1
+      > Could not resolve io.grpc:grpc-protobuf:1.69.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-protobuf/1.69.1/grpc-protobuf-1.69.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-protobuf/1.69.1/grpc-protobuf-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve io.grpc:grpc-stub:1.69.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.10.1
+      > Could not resolve io.grpc:grpc-stub:1.69.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-stub/1.69.1/grpc-stub-1.69.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-stub/1.69.1/grpc-stub-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve io.grpc:grpc-inprocess:1.69.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.10.1
+      > Could not resolve io.grpc:grpc-inprocess:1.69.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-inprocess/1.69.1/grpc-inprocess-1.69.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-inprocess/1.69.1/grpc-inprocess-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.crypto.tink:tink:1.7.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+      > Could not resolve com.google.crypto.tink:tink:1.7.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/crypto/tink/tink/1.7.0/tink-1.7.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/crypto/tink/tink/1.7.0/tink-1.7.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.flatbuffers:flatbuffers-java:1.12.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+      > Could not resolve com.google.flatbuffers:flatbuffers-java:1.12.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/flatbuffers/flatbuffers-java/1.12.0/flatbuffers-java-1.12.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/flatbuffers/flatbuffers-java/1.12.0/flatbuffers-java-1.12.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.tensorflow:tensorflow-lite-metadata:0.2.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1
+      > Could not resolve org.tensorflow:tensorflow-lite-metadata:0.2.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/tensorflow/tensorflow-lite-metadata/0.2.0/tensorflow-lite-metadata-0.2.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/tensorflow/tensorflow-lite-metadata/0.2.0/tensorflow-lite-metadata-0.2.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.guava:guava:33.3.1-jre.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:aaptcompiler:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.analytics-library:crash:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.analytics-library:shared:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.lint:lint-typedef-remover:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > androidx.databinding:databinding-compiler-common:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder-test-api:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:gradle-api:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1 > com.android.tools:common:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1 > com.android.tools.analytics-library:tracker:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1 > com.android.tools.build:apkzlib:8.10.1
+      > Could not resolve com.google.guava:guava:33.3.1-jre.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve javax.inject:javax.inject:1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:bundletool:1.18.0
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1
+      > Could not resolve javax.inject:javax.inject:1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/javax/inject/javax.inject/1/javax.inject-1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/javax/inject/javax.inject/1/javax.inject-1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve net.sf.kxml:kxml2:2.3.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.ddms:ddmlib:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.lint:lint-model:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.layoutlib:layoutlib-api:31.10.1
+      > Could not resolve net.sf.kxml:kxml2:2.3.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/net/sf/kxml/kxml2/2.3.0/kxml2-2.3.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/net/sf/kxml/kxml2/2.3.0/kxml2-2.3.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.apache.commons:commons-compress:1.21.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdklib:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:repository:31.10.1
+      > Could not resolve org.apache.commons:commons-compress:1.21.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.21/commons-compress-1.21.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.21/commons-compress-1.21.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.bouncycastle:bcprov-jdk18on:1.79.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1 > com.android.tools.build:apkzlib:8.10.1
+      > Could not resolve org.bouncycastle:bcprov-jdk18on:1.79.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.79/bcprov-jdk18on-1.79.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.79/bcprov-jdk18on-1.79.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.jetbrains.kotlin:kotlin-reflect:2.1.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1
+      > Could not resolve org.jetbrains.kotlin:kotlin-reflect:2.1.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/2.1.0/kotlin-reflect-2.1.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/2.1.0/kotlin-reflect-2.1.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.apache.httpcomponents:httpcore:4.4.16.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdklib:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.analytics-library:crash:31.10.1
+      > Could not resolve org.apache.httpcomponents:httpcore:4.4.16.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.jimfs:jimfs:1.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:repository:31.10.1
+      > Could not resolve com.google.jimfs:jimfs:1.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/jimfs/jimfs/1.1/jimfs-1.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/jimfs/jimfs/1.1/jimfs-1.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.sun.activation:javax.activation:1.2.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:repository:31.10.1
+      > Could not resolve com.sun.activation:javax.activation:1.2.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/sun/activation/javax.activation/1.2.0/javax.activation-1.2.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/sun/activation/javax.activation/1.2.0/javax.activation-1.2.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.jetbrains:annotations:23.0.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.ddms:ddmlib:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.layoutlib:layoutlib-api:31.10.1
+      > Could not resolve org.jetbrains:annotations:23.0.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/annotations/23.0.0/annotations-23.0.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/annotations/23.0.0/annotations-23.0.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.apache.httpcomponents:httpclient:4.5.14.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.analytics-library:crash:31.10.1
+      > Could not resolve org.apache.httpcomponents:httpclient:4.5.14.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.14/httpclient-4.5.14.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.14/httpclient-4.5.14.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve net.java.dev.jna:jna-platform:5.6.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.analytics-library:shared:31.10.1
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools:sdk-common:31.10.1 > com.android.tools:common:31.10.1
+      > Could not resolve net.java.dev.jna:jna-platform:5.6.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/net/java/dev/jna/jna-platform/5.6.0/jna-platform-5.6.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/net/java/dev/jna/jna-platform/5.6.0/jna-platform-5.6.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.googlecode.juniversalchardet:juniversalchardet:1.0.3.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > androidx.databinding:databinding-compiler-common:8.10.1
+      > Could not resolve com.googlecode.juniversalchardet:juniversalchardet:1.0.3.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/googlecode/juniversalchardet/juniversalchardet/1.0.3/juniversalchardet-1.0.3.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/googlecode/juniversalchardet/juniversalchardet/1.0.3/juniversalchardet-1.0.3.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve javax.annotation:javax.annotation-api:1.3.2.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.10.1
+      > Could not resolve javax.annotation:javax.annotation-api:1.3.2.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.auto.value:auto-value-annotations:1.6.2.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:bundletool:1.18.0
+      > Could not resolve com.google.auto.value:auto-value-annotations:1.6.2.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/auto/value/auto-value-annotations/1.6.2/auto-value-annotations-1.6.2.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/auto/value/auto-value-annotations/1.6.2/auto-value-annotations-1.6.2.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.errorprone:error_prone_annotations:2.3.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:bundletool:1.18.0
+      > Could not resolve com.google.errorprone:error_prone_annotations:2.3.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.3.1/error_prone_annotations-2.3.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.3.1/error_prone_annotations-2.3.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.dagger:dagger:2.28.3.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:bundletool:1.18.0
+      > Could not resolve com.google.dagger:dagger:2.28.3.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/dagger/dagger/2.28.3/dagger-2.28.3.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/dagger/dagger/2.28.3/dagger-2.28.3.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.bitbucket.b_c:jose4j:0.9.5.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:bundletool:1.18.0
+      > Could not resolve org.bitbucket.b_c:jose4j:0.9.5.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.5/jose4j-0.9.5.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.5/jose4j-0.9.5.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.slf4j:slf4j-api:1.7.30.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:bundletool:1.18.0
+      > Could not resolve org.slf4j:slf4j-api:1.7.30.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:1.3.71.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build.jetifier:jetifier-core:1.0.0-beta10
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build.jetifier:jetifier-processor:1.0.0-beta10
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:1.3.71.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.3.71/kotlin-stdlib-1.3.71.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.3.71/kotlin-stdlib-1.3.71.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.jdom:jdom2:2.0.6.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build.jetifier:jetifier-processor:1.0.0-beta10
+      > Could not resolve org.jdom:jdom2:2.0.6.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6/jdom2-2.0.6.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6/jdom2-2.0.6.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.squareup:javawriter:2.5.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1
+      > Could not resolve com.squareup:javawriter:2.5.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/squareup/javawriter/2.5.0/javawriter-2.5.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/squareup/javawriter/2.5.0/javawriter-2.5.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.code.findbugs:jsr305:3.0.2.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.10.1 > com.android.tools.build:builder:8.10.1 > com.android.tools.build:apkzlib:8.10.1
+      > Could not resolve com.google.code.findbugs:jsr305:3.0.2.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom'. Received status code 429 from server: Too Many Requests
+> There are 8 more failures with identical causes.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 12s
+Building the android package failed!
+  -- For more information, run this command with --verbose.
+ninja: build stopped: subcommand failed.
