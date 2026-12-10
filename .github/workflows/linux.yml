@@ -110,6 +110,10 @@ jobs:
           shot todos-edit-drop 393x852 "--mobile --set startView=todos --set startTodo=proj --set startTodoDrop=priority" "$D"
           shot todos-edit-classic 393x852 "--mobile --set startView=todos --set startTodo=proj --set theme=classic --set startTodoDrop=subject" "$D"
           shot todos-desktop 1280x800 "--set startView=todos --set startTodoExpand=essay" "$D"
+          shot brand-welcome 393x852 "--mobile --set startScreen=true"
+          shot brand-welcome-classic 393x852 "--mobile --set startScreen=true --set theme=classic"
+          shot brand-about 393x852 "--mobile --set startSettings=about"
+          shot brand-about-classic 393x852 "--mobile --set startSettings=about --set theme=classic"
           shot set-todos 393x852 "--mobile --set startSettings=todos" "STREAMLINE_REMINDERS_DEMO=1"
 
       - uses: actions/upload-artifact@v4

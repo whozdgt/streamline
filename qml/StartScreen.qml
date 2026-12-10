@@ -159,25 +159,14 @@ Rectangle {
                            : Math.max(root.topInset + 32, (root.height - implicitHeight - bottomPart.height - 28) / 2)
             spacing: 18
 
-            Item {      // the app's mark; tap it to see the intro again
-                width: 44; height: 44
+            Item {      // Streamline's S; tap it to see the intro again
+                width: 56; height: 44
                 opacity: root.rise(0.35)
                 transform: Translate { y: 18 * (1 - root.rise(0.35)) }
                 Accessible.role: Accessible.Button
                 Accessible.name: "Play the intro again"
                 Accessible.onPressAction: root.play()
-                Repeater {
-                    model: [[3, 3, 7, 7], [14, 3, 7, 5], [3, 14, 7, 7], [14, 12, 7, 9]]
-                    Rectangle {
-                        required property var modelData
-                        x: 4 + modelData[0] * 1.5; y: 4 + modelData[1] * 1.5
-                        width: modelData[2] * 1.5; height: modelData[3] * 1.5
-                        radius: settings.round ? 2.25 : 0
-                        color: "transparent"
-                        border.width: 3
-                        border.color: settings.ink
-                    }
-                }
+                Icon { anchors.centerIn: parent; name: "logo"; size: 52; color: settings.ink }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.play() }
             }
 

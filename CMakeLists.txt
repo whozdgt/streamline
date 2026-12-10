@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(musicplayer VERSION 0.8.9 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
+project(musicplayer VERSION 0.9.0 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
 
 if(WIN32)
   enable_language(RC)      # the program's icon and version information
@@ -76,6 +76,8 @@ qt_add_executable(musicplayer
   src/specread.cpp src/specread.h src/pdftext.cpp src/pdftext.h src/pdfcrypto.cpp src/pdfcrypto.h src/pdfglyphs.inc
   src/speccatalog.cpp src/speccatalog.h)
 # The exam boards' specifications the spec finder knows: links only (see specs/catalog.json)
+# the app's icon, for Settings › About and the window
+qt_add_resources(musicplayer brand PREFIX "/brand" BASE "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icons" FILES packaging/icons/musicplayer-128.png packaging/icons/musicplayer-rounded-128.png packaging/icons/musicplayer-256.png)
 qt_add_resources(musicplayer speccatalog PREFIX "/specs" BASE "${CMAKE_CURRENT_SOURCE_DIR}/specs" FILES specs/catalog.json)
 
 target_compile_definitions(musicplayer PRIVATE APP_VERSION="${PROJECT_VERSION}")

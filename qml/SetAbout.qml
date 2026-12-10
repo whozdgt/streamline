@@ -10,8 +10,26 @@ ColumnLayout {
 
     spacing: 0
 
+    RowLayout {         // the app's icon and name
+        Layout.fillWidth: true
+        Layout.topMargin: 6
+        Layout.bottomMargin: 18
+        spacing: 14
+        Image {         // Midnight's rounded corners, Classic's square ones
+            source: settings.round ? "qrc:/brand/musicplayer-rounded-128.png" : "qrc:/brand/musicplayer-128.png"
+            Layout.preferredWidth: 56; Layout.preferredHeight: 56
+            sourceSize: Qt.size(128, 128)
+            smooth: true
+            Accessible.ignored: true
+        }
+        ColumnLayout {
+            spacing: 2
+            Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Streamline"; font.pixelSize: Math.round(18 * fonts.scale); font.weight: Font.Black; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Version " + updater.current; font.pixelSize: Math.round(12 * fonts.scale); color: root.muted }
+        }
+    }
+
     SetGroup {
-        first: true
         title: "Updates"
         section: "About"
         ValueRow {
