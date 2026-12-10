@@ -106,6 +106,7 @@ int main(int argc, char *argv[])
     flag("recordCover", false); flag("tipRecord", false); flag("tipHome", false); flag("tutorialSeen", false); flag("phoneGrid", false); flag("bitPerfect", true); flag("matchRate", true); flag("artistSplit", true); flag("onlineArtistPhotos", true);
     // Home page layout. Until homeCustom is set the page uses its built-in default (which differs for guests and signed-in people).
     flag("homeCustom", false);
+    settings->insert("todoSort", st.value("todoSort", "due").toString());     // the to-do list's sort, remembered
     settings->insert("subjectColors", st.value("subjectColors", "{}").toString());   // to-do subject -> colour key (TodosPage)
     flag("remindMorning", true); flag("remindEvening", true); flag("askedNotify", false);          // to-do reminders on phones (see reminders.h)
     settings->insert("remindMorningAt", std::clamp(st.value("remindMorningAt", 450).toInt(), 0, 1439));    // 07:30

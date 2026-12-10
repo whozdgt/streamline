@@ -36,7 +36,21 @@ QString today() { return QDate::currentDate().toString(Qt::ISODate); }
 QString str(const QJsonObject &o, const char *k) { return o.value(QLatin1String(k)).toString(); }
 qint64 num(const QJsonObject &o, const char *k) { return qint64(o.value(QLatin1String(k)).toDouble()); }
 bool isDone(const QJsonObject &o) { return str(o, "status") == QLatin1String("done"); }
-int priorityOf(const QJsonObject &o) { return qBound(0, int(o.value(QLatin1String("priority")).toDouble()), 3); }
+// Priority set by hand is kept as "priority" (0 = none on purpose). Without it, the due date decides:
+// overdue, today or tomorrow -> high (a flame), within three days -> medium (steam), within a week -> low (gas).
+int autoPriorityFor(const QString &due)
+{
+    const QDate d = QDate::fromString(due, Qt::ISODate);
+    if (!d.isValid()) return 0;
+    const qint64 days = QDate::currentDate().daysTo(d);
+    return days <= 1 ? 3 : days <= 3 ? 2 : days <= 7 ? 1 : 0;
+}
+bool priorityByHand(const QJsonObject &o) { return o.contains(QLatin1String("priority")); }
+int priorityOf(const QJsonObject &o)
+{
+    if (priorityByHand(o)) return qBound(0, int(o.value(QLatin1String("priority")).toDouble()), 3);
+    return isDone(o) ? 0 : autoPriorityFor(o.value(QLatin1String("due")).toString());
+}
 QString cleanList(const QString &l) { return l.simplified().left(40); }
 bool validRepeat(const QString &r)
 {
@@ -206,6 +220,7 @@ QVariantMap Todos::view(const QJsonObject &o) const
     m.insert(QStringLiteral("done"), done);
     m.insert(QStringLiteral("list"), str(o, "list"));
     m.insert(QStringLiteral("priority"), priorityOf(o));
+    m.insert(QStringLiteral("priorityAuto"), !priorityByHand(o));
     m.insert(QStringLiteral("progress"), progressOf(o));
     m.insert(QStringLiteral("ownProgress"), qBound(0, int(o.value(QLatin1String("progress")).toDouble()), 100));
     QVariantList steps;
@@ -460,6 +475,9 @@ void Todos::toggleStep(const QString &id, const QString &stepId)
     }
 }
 
+int Todos::autoPriority(const QString &due) const { return autoPriorityFor(due.trimmed()); }
+int Todos::effectivePriority(const QJsonObject &o) { return priorityOf(o); }
+
 void Todos::setProgress(const QString &id, int percent)
 {
     const int i = indexOf(id);
@@ -511,8 +529,8 @@ bool Todos::update(const QString &id, const QVariantMap &f)
     };
     const QString list = cleanList(f.value(QStringLiteral("list")).toString());
     setOrDrop("list", list, !list.isEmpty());
-    const int pr = qBound(0, f.value(QStringLiteral("priority")).toInt(), 3);
-    setOrDrop("priority", pr, pr > 0);
+    const int pr = f.value(QStringLiteral("priority")).toInt();       // -1: worked out from the due date
+    setOrDrop("priority", qBound(0, pr, 3), pr >= 0);
     const int pg = qBound(0, f.value(QStringLiteral("progress")).toInt(), 100);
     setOrDrop("progress", pg, pg > 0);
     setOrDrop("repeat", repeat, !repeat.isEmpty());

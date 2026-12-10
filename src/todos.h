@@ -29,7 +29,7 @@ public:
     QString syncLine() const;
 
     // Each to-do is { id, title, notes, snippet, due, dueLabel, overdue, color, hex, flag, doing, done,
-    //                 list, priority (0 none, 1 low, 2 medium, 3 high), progress (0-100; from the steps when it has any),
+    //                 list, priority (0 none, 1 low, 2 medium, 3 high; from the due date unless set by hand), priorityAuto, progress (0-100; from the steps when it has any),
     //                 steps [{ id, title, done }], stepsDone, repeat ("" | daily | weekdays | weekly | monthly), repeatLabel }.
     // filter: all | today | doing | overdue | flagged.   sort: manual | due | priority | flag | color | az.
     // list: only that subject ("" for all of them).
@@ -44,7 +44,9 @@ public:
     Q_INVOKABLE QString add(const QString &title, const QString &filter, const QString &color, const QString &list = QString());
     Q_INVOKABLE void toggle(const QString &id);  // a repeating to-do moves on to its next date instead of being done
     Q_INVOKABLE void toggleStep(const QString &id, const QString &stepId);
-    Q_INVOKABLE void setProgress(const QString &id, int percent);          // from the slider on the row
+    Q_INVOKABLE void setProgress(const QString &id, int percent);
+    Q_INVOKABLE int autoPriority(const QString &due) const;     // what a date gives when priority is left automatic
+    static int effectivePriority(const QJsonObject &o);           // set by hand, or from the due date          // from the slider on the row
     // A subject's colour: every to-do in that subject takes it (so it syncs and shows on the widget). Returns how many.
     Q_INVOKABLE int setListColor(const QString &list, const QString &color);
     // fields: title, notes, due, color, flag, doing, list, priority, progress, repeat, steps ([{ id, title, done }])
