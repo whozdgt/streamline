@@ -155,7 +155,22 @@ public class Reminders extends BroadcastReceiver {
 
     // ---- the notifications ----
 
-    private static void morning(Context ctx) {
+    /** From Settings › To-dos: the morning summary now, as it would come; if nothing is due, a note saying so. */
+    public static void sample(Context ctx) {
+        Context app = ctx.getApplicationContext();
+        if (!morning(app)) {
+            List<String> lines = new ArrayList<String>();
+            lines.add("This is how the morning summary looks. On a day with nothing due or overdue, it doesn't come.");
+            post(app, NOTE_MORNING, "Nothing due today", lines);
+        }
+    }
+
+    /** The priority as a symbol: a flame for high, steam for medium, gas for low. */
+    static String heat(int p) {
+        return p >= 3 ? "\uD83D\uDD25" : p == 2 ? "\u2668\uFE0F" : p == 1 ? "\uD83D\uDCA8" : "";
+    }
+
+    private static boolean morning(Context ctx) {
         String t = today();
         List<String> lines = new ArrayList<String>();
         int dueToday = 0, overdue = 0;
@@ -167,13 +182,14 @@ public class Reminders extends BroadcastReceiver {
             if (first == null) first = o.optString("t");
             lines.add(line(o, d.equals(t) ? "" : "Overdue"));
         }
-        if (lines.isEmpty()) return;
+        if (lines.isEmpty()) return false;
         String title;
         if (dueToday == 1 && overdue == 0) title = "Due today: " + first;
         else if (overdue == 0) title = dueToday + " to-dos due today";
         else if (dueToday == 0) title = overdue == 1 ? "1 to-do overdue" : overdue + " to-dos overdue";
         else title = dueToday + " due today, " + overdue + " overdue";
         post(ctx, NOTE_MORNING, title, lines);
+        return true;
     }
 
     private static void evening(Context ctx) {
@@ -196,7 +212,7 @@ public class Reminders extends BroadcastReceiver {
         if (!s.isEmpty()) b.append(s).append(" — ");
         b.append(o.optString("t"));
         int p = o.optInt("p", 0);
-        if (p > 0) b.append("  ").append("!!!".substring(0, Math.min(3, p)));
+        if (p > 0) b.append("  ").append(heat(p));
         return b.toString();
     }
 

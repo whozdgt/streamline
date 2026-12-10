@@ -21,7 +21,8 @@ public:
     bool allowed() const { return m_allowed; }
     Q_INVOKABLE void ask();                                         // Android's "allow notifications?" question
     Q_INVOKABLE QString timeLabel(int minutes) const;               // 450 -> "07:30"
-    Q_INVOKABLE void pullTicks();                                   // collect what was ticked on the widget
+    Q_INVOKABLE void pullTicks();
+    Q_INVOKABLE void sample();                                      // show the morning summary now, to see how it looks                                   // collect what was ticked on the widget
 
 signals:
     void allowedChanged();

@@ -98,6 +98,19 @@ QString Reminders::timeLabel(int minutes) const
 
 void Reminders::schedule() { m_delay.start(); }
 
+void Reminders::sample()
+{
+#ifdef Q_OS_ANDROID
+    push();                                         // with the latest to-dos
+    if (!m_allowed) ask();
+    const QJniObject ctx = QNativeInterface::QAndroidApplication::context();
+    if (!ctx.isValid()) return;
+    QJniObject::callStaticMethod<void>(kClass, "sample", "(Landroid/content/Context;)V", ctx.object());
+    QJniEnvironment env;
+    env.checkAndClearExceptions();
+#endif
+}
+
 void Reminders::pullTicks()
 {
 #ifdef Q_OS_ANDROID

@@ -460,6 +460,31 @@ void Todos::toggleStep(const QString &id, const QString &stepId)
     }
 }
 
+void Todos::setProgress(const QString &id, int percent)
+{
+    const int i = indexOf(id);
+    if (i < 0) return;
+    const int pg = qBound(0, percent, 100);
+    if (int(m_todos[i].value(QLatin1String("progress")).toDouble()) == pg) return;
+    if (pg > 0) m_todos[i].insert(QLatin1String("progress"), pg); else m_todos[i].remove(QLatin1String("progress"));
+    stamp(m_todos[i]);
+    changed();
+}
+
+int Todos::setListColor(const QString &list, const QString &color)
+{
+    if (list.trimmed().isEmpty() || color.isEmpty() || QLatin1String(kColours[colourIndex(color)].key) != color) return 0;
+    int n = 0;
+    for (QJsonObject &o : m_todos) {
+        if (QString::compare(str(o, "list"), list.trimmed(), Qt::CaseInsensitive) != 0 || str(o, "color") == color) continue;
+        o.insert(QLatin1String("color"), color);
+        stamp(o);
+        ++n;
+    }
+    if (n > 0) changed();
+    return n;
+}
+
 QString Todos::newStepId() const { return QUuid::createUuid().toString(QUuid::WithoutBraces).left(8); }
 
 bool Todos::update(const QString &id, const QVariantMap &f)

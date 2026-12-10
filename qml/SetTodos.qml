@@ -112,6 +112,18 @@ ColumnLayout {
         }
         SetBlock {
             visible: reminders.supported
+            label: "See one now"
+            keywords: "test sample reminder notification preview"
+            Text {
+                font.family: fonts.family
+                textFormat: Text.PlainText
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
+                text: "Shows the morning summary straight away, with your to-dos as they are now."
+            }
+            Flow { Layout.fillWidth: true; Btn { large: true; primary: false; label: "Send a sample reminder"; onClicked: reminders.sample() } }
+        }
+        SetBlock {
+            visible: reminders.supported
             label: "Exact times"
             keywords: "time late delay battery"
             Text {
