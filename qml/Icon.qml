@@ -6,7 +6,6 @@ Item {
     property string name
     property color color: "black"
     property real size: 22
-    property bool colourful: false        // the logo in its colours (red, pink, purple, blue, green) instead of one colour
     readonly property bool filled: name === "play" || name === "pause" || name === "more" || name === "ff" || name === "rw" || name === "homefill" || name === "heart" || name === "flame" || name === "logo"
     readonly property var paths: ({
         prev: "M19 20 9 12l10-8zM5 5v14",
@@ -75,20 +74,9 @@ Item {
             strokeColor: root.filled ? "transparent" : root.color
             strokeWidth: root.filled ? -1 : 1.8
             fillColor: root.filled ? root.color : "transparent"
-            fillGradient: root.colourful ? logoColours : null
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
             PathSvg { path: root.paths[root.name] || "" }
         }
-    }
-    // the logo's colours, laid across the S as packaging/icon/icon.py lays them (in the 24-unit square)
-    LinearGradient {
-        id: logoColours
-        x1: 4.34; y1: 5.73; x2: 19.66; y2: 18.26
-        GradientStop { position: 0.0; color: "#F0806A" }
-        GradientStop { position: 0.25; color: "#F27DB5" }
-        GradientStop { position: 0.5; color: "#9D8CFF" }
-        GradientStop { position: 0.75; color: "#4C9BFF" }
-        GradientStop { position: 1.0; color: "#5CC98A" }
     }
 }
