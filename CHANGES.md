@@ -1,6 +1,6 @@
 # Streamline 0.9.0: a new logo
-- **A new icon everywhere.** The white S on a grey gradient is now Streamline's icon on Android (including themed icons and the notification icon), Windows, Mac, iPhone and iPad, Linux, the website and the Play Store listing.
-- **The S in the app.** It opens the welcome screen in your theme's colour, and Settings › About shows the icon with the version. On a computer it's the window and taskbar icon too.
+- **A new icon everywhere.** An S in the to-do colours (red, pink, purple, blue and green, blending into each other) on a grey gradient is now Streamline's icon on Android (including themed icons and the notification icon), Windows, Mac, iPhone and iPad, Linux, the website and the Play Store listing.
+- **The S in the app.** It opens the welcome screen in its colours, and Settings › About shows the icon with the version. On a computer it's the window and taskbar icon too.
 
 # Streamline 0.8.9: drop-downs instead of rows of buttons
 - **Priority before the name.** A to-do's flame, steam or gas now sits just before its name instead of on the right.

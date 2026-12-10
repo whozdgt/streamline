@@ -166,7 +166,7 @@ Rectangle {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Play the intro again"
                 Accessible.onPressAction: root.play()
-                Icon { anchors.centerIn: parent; name: "logo"; size: 52; color: settings.ink }
+                Icon { anchors.centerIn: parent; name: "logo"; size: 52; colourful: true }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.play() }
             }
 
