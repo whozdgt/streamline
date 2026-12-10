@@ -1,3 +1,8 @@
+# Streamline 0.8.9: drop-downs instead of rows of buttons
+- **Priority before the name.** A to-do's flame, steam or gas now sits just before its name instead of on the right.
+- **Drop-downs on the to-do list.** Show (All, Today, In progress, Overdue, Flagged), Subject and Sort are three compact drop-downs, two to a row on a phone, instead of rows of buttons.
+- **Drop-downs in a pod's settings.** How it sorts, how broad its topics are, and the exam board and level for the spec finder are drop-downs too.
+
 # Streamline 0.8.8: priority from the due date
 - **Automatic priority.** A to-do's priority now follows its due date unless you set one: a flame when it's due today or tomorrow (or overdue), steam within three days, gas within a week. It moves up by itself as the date gets closer. Pick None, Low, Medium or High in the editor to set it by hand; "Automatic, from the due date" hands it back.
 - **Sorted by due date.** The to-do list now starts sorted by due date, soonest first. A different sort you pick is remembered.

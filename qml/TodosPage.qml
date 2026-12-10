@@ -69,6 +69,7 @@ Item {
     Component.onCompleted: {
         if (settings.startTodoSubject) subject = settings.startTodoSubject
         if (settings.startTodoColour) pickingSubjectColour = true
+        if (settings.startListDrop) openDrop = settings.startListDrop
         if (settings.startTodoExpand) { const m = {}; m[settings.startTodoExpand] = true; expanded = m }
         if (settings.startTodo) Qt.callLater(function() {
             root.openEditor(settings.startTodo)
@@ -278,14 +279,27 @@ Item {
                     anchors { left: parent.left; right: marks.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
                     spacing: 4
                     Text {
+                        id: titleText
+                        readonly property bool heat: tr.modelData.priority > 0 && !tr.modelData.done
                         font.family: fonts.family
                         textFormat: Text.PlainText
                         width: parent.width
                         wrapMode: Text.Wrap
+                        leftPadding: heat ? 24 : 0          // room for the priority's flame, steam or gas, just before the name
                         text: tr.modelData.title
                         font.pixelSize: Math.round(14 * fonts.scale)
                         font.strikeout: tr.modelData.done
                         color: tr.modelData.done ? settings.inkSoft : settings.ink
+                        Icon {      // priority as heat
+                            visible: titleText.heat
+                            x: 0
+                            y: Math.max(0, (titleText.font.pixelSize * 1.3 - 18) / 2)
+                            name: root.priorityIcon(tr.modelData.priority)
+                            size: 18
+                            color: root.priorityColor(tr.modelData.priority)
+                            Accessible.role: Accessible.StaticText
+                            Accessible.name: ["", "Low", "Medium", "High"][tr.modelData.priority] + " priority"
+                        }
                     }
                     Text {
                         font.family: fonts.family
@@ -329,15 +343,6 @@ Item {
                             Behavior on rotation { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                         }
                         MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSteps(tr.modelData.id) }
-                    }
-                    Icon {      // priority as heat: flame, steam, gas
-                        visible: tr.modelData.priority > 0 && !tr.modelData.done
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: root.priorityIcon(tr.modelData.priority)
-                        size: 20
-                        color: root.priorityColor(tr.modelData.priority)
-                        Accessible.role: Accessible.StaticText
-                        Accessible.name: ["", "Low", "Medium", "High"][tr.modelData.priority] + " priority"
                     }
                     Icon {
                         visible: tr.modelData.flag
@@ -413,118 +418,6 @@ Item {
         }
     }
 
-    // A compact choice in the editor: the name, what's chosen and an arrow; tap to unfold the options under it.
-    component Drop: Column {
-        id: dd
-        property string key
-        property string label
-        property string value
-        property string valueIcon: ""
-        property color valueIconColor: settings.ink
-        property string dot: ""
-        property var options: []        // [{ k, t, icon, iconColor, dot }]
-        property var current
-        signal picked(var k)
-        readonly property bool isOpen: root.openDrop === key
-        width: parent ? parent.width : 0
-        spacing: 4
-        Rectangle {
-            width: parent.width
-            height: 46
-            radius: settings.round ? 12 : 0
-            color: ddMa.containsMouse ? settings.boxHover : settings.boxFill
-            border.width: settings.round ? 0 : 1
-            border.color: settings.boxLine
-            Accessible.role: Accessible.ComboBox
-            Accessible.name: dd.label + ": " + dd.value
-            Accessible.onPressAction: root.openDrop = dd.isOpen ? "" : dd.key
-            Text {
-                anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-                font.family: fonts.family
-                textFormat: Text.PlainText
-                text: dd.label
-                font.pixelSize: Math.round(13 * fonts.scale)
-                color: settings.inkSoft
-            }
-            Row {
-                anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                spacing: 8
-                Rectangle { visible: dd.dot !== ""; width: 10; height: 10; radius: 5; color: dd.dot || "transparent"; anchors.verticalCenter: parent.verticalCenter }
-                Icon { visible: dd.valueIcon !== ""; name: dd.valueIcon; size: 18; color: dd.valueIconColor; anchors.verticalCenter: parent.verticalCenter }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    font.family: fonts.family
-                    textFormat: Text.PlainText
-                    text: dd.value
-                    font.pixelSize: Math.round(14 * fonts.scale)
-                    font.weight: Font.DemiBold
-                    color: settings.ink
-                }
-                Icon {
-                    name: "down"; size: 18; color: settings.inkSoft
-                    anchors.verticalCenter: parent.verticalCenter
-                    rotation: dd.isOpen ? 180 : 0
-                    Behavior on rotation { NumberAnimation { duration: 160 } }
-                }
-            }
-            MouseArea { id: ddMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.openDrop = dd.isOpen ? "" : dd.key }
-        }
-        Rectangle {
-            visible: dd.isOpen
-            width: parent.width
-            height: optCol.implicitHeight + 8
-            radius: settings.round ? 12 : 0
-            color: settings.boxFill
-            border.width: 1
-            border.color: settings.boxLine
-            Column {
-                id: optCol
-                y: 4
-                width: parent.width
-                Repeater {
-                    model: dd.options
-                    Rectangle {
-                        id: opt
-                        required property var modelData
-                        readonly property bool chosen: dd.current === modelData.k
-                        width: optCol.width
-                        height: 42
-                        color: optMa.containsMouse ? settings.boxHover : "transparent"
-                        Accessible.role: Accessible.RadioButton
-                        Accessible.name: modelData.t
-                        Accessible.checked: chosen
-                        Accessible.onPressAction: { dd.picked(opt.modelData.k); root.openDrop = "" }
-                        Row {
-                            anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-                            spacing: 10
-                            Rectangle { visible: !!opt.modelData.dot; width: 10; height: 10; radius: 5; color: opt.modelData.dot || "transparent"; anchors.verticalCenter: parent.verticalCenter }
-                            Icon { visible: !!opt.modelData.icon; name: opt.modelData.icon || ""; size: 18; color: opt.modelData.iconColor || settings.ink; anchors.verticalCenter: parent.verticalCenter }
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                font.family: fonts.family
-                                textFormat: Text.PlainText
-                                text: opt.modelData.t
-                                font.pixelSize: Math.round(14 * fonts.scale)
-                                font.weight: opt.chosen ? Font.DemiBold : Font.Normal
-                                color: settings.ink
-                            }
-                        }
-                        Text {
-                            visible: opt.chosen
-                            anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                            font.family: fonts.family
-                            textFormat: Text.PlainText
-                            text: "✓"
-                            font.pixelSize: Math.round(14 * fonts.scale)
-                            font.bold: true
-                            color: settings.ink
-                        }
-                        MouseArea { id: optMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { dd.picked(opt.modelData.k); root.openDrop = "" } }
-                    }
-                }
-            }
-        }
-    }
 
     Flickable {
         id: flick
@@ -575,47 +468,61 @@ Item {
                     Btn { id: addBtn; height: 44; label: "Add"; onClicked: root.addQuick() }
                 }
 
-                Flow {
+                // what's shown, which subject, and the order: three drop-downs, two to a row on a phone
+                Grid {
+                    id: listDrops
+                    readonly property int cols: parent.width < 560 ? 2 : 3
+                    readonly property real cellW: (parent.width - (cols - 1) * 10) / cols
                     width: parent.width
-                    spacing: 8
-                    Repeater {
-                        model: root.filters
-                        Pill {
-                            required property var modelData
-                            label: modelData.t
-                            selected: root.filter === modelData.k
-                            onClicked: { root.filter = modelData.k; root.confirmClear = false }
+                    columns: cols
+                    columnSpacing: 10
+                    rowSpacing: 10
+                    DropMenu {
+                        width: listDrops.cellW
+                        owner: root
+                        key: "show"
+                        label: "Show"
+                        value: { for (const f of root.filters) if (f.k === root.filter) return f.t; return "All" }
+                        current: root.filter
+                        options: root.filters
+                        onPicked: (k) => { root.filter = k; root.confirmClear = false }
+                    }
+                    DropMenu {
+                        visible: root.subjects.length > 0
+                        width: listDrops.cellW
+                        owner: root
+                        key: "subject-filter"
+                        label: "Subject"
+                        value: root.subject || "All"
+                        dot: root.subjectColor(root.subject) ? root.hexOf(root.subjectColor(root.subject)) : ""
+                        current: root.subject.toLowerCase()
+                        options: {
+                            const o = [{ k: "", t: "All subjects" }]
+                            for (const x of root.subjects) {
+                                const c = root.subjectColor(x.name)
+                                o.push({ k: x.name.toLowerCase(), t: x.name + (x.open > 0 ? "  (" + x.open + ")" : ""), dot: c ? root.hexOf(c) : "" })
+                            }
+                            return o
                         }
+                        onPicked: (k) => {
+                            root.pickingSubjectColour = false
+                            let name = ""
+                            for (const x of root.subjects) if (x.name.toLowerCase() === k) name = x.name
+                            root.subject = name
+                        }
+                    }
+                    DropMenu {
+                        width: listDrops.cellW
+                        owner: root
+                        key: "sort"
+                        label: "Sort"
+                        value: root.sortName()
+                        current: root.sort
+                        options: root.sorts
+                        onPicked: (k) => root.sort = k
                     }
                 }
 
-                Flickable {     // subjects, once a to-do has one: one line that scrolls sideways
-                    visible: root.subjects.length > 0
-                    width: parent.width
-                    height: 34
-                    contentWidth: subjectRow.implicitWidth
-                    flickableDirection: Flickable.HorizontalFlick
-                    boundsBehavior: Flickable.StopAtBounds
-                    clip: true
-                    Row {
-                        id: subjectRow
-                        spacing: 8
-                        Pill { label: "All subjects"; selected: root.subject === ""; onClicked: { root.subject = ""; root.pickingSubjectColour = false } }
-                        Repeater {
-                            model: root.subjects
-                            Pill {
-                                required property var modelData
-                                label: modelData.name + (modelData.open > 0 ? "  " + modelData.open : "")
-                                dot: root.subjectColor(modelData.name) ? root.hexOf(root.subjectColor(modelData.name)) : ""
-                                selected: root.subject.toLowerCase() === modelData.name.toLowerCase()
-                                onClicked: {
-                                    root.pickingSubjectColour = false
-                                    root.subject = root.subject.toLowerCase() === modelData.name.toLowerCase() ? "" : modelData.name
-                                }
-                            }
-                        }
-                    }
-                }
                 // with a subject chosen: give it a colour, or leave it be
                 Row {
                     visible: root.subject !== ""
@@ -672,22 +579,12 @@ Item {
                     }
                 }
 
-                Flow {
+                Field {
+                    id: searchField
                     width: parent.width
-                    spacing: 18
-                    Field {
-                        id: searchField
-                        width: Math.min(parent.width, 260)
-                        height: 38
-                        placeholder: "Search to-dos"
-                        onTextChanged: root.query = text
-                    }
-                    Link {
-                        height: 38
-                        verticalAlignment: Text.AlignVCenter
-                        text: "Sort: " + root.sortName()
-                        onClicked: root.nextSort()
-                    }
+                    height: 40
+                    placeholder: "Search to-dos"
+                    onTextChanged: root.query = text
                 }
 
                 Repeater { model: root.openList; TodoRow {} }
@@ -758,7 +655,8 @@ Item {
                 Field { id: titleField; width: parent.width; placeholder: "To-do"; nextField: notesBox; onAccepted: root.saveEdit() }
                 TextBox { id: notesBox; width: parent.width; minHeight: 80; placeholder: "Notes"; nextField: stepField }
 
-                Drop {
+                DropMenu {
+                    owner: root
                     key: "subject"
                     label: "Subject"
                     value: listField.text.trim() || "None"
@@ -791,7 +689,8 @@ Item {
                     onTextChanged: root.editList = text
                 }
 
-                Drop {
+                DropMenu {
+                    owner: root
                     key: "due"
                     label: "Due"
                     value: dueField.text.trim() === "" ? "None" : (todos.dueLabel(dueField.text.trim()) || dueField.text.trim())
@@ -825,7 +724,8 @@ Item {
                     text: "Write the date as year-month-day, for example " + todos.dayFromToday(7) + "."
                 }
 
-                Drop {
+                DropMenu {
+                    owner: root
                     key: "repeat"
                     label: "Repeat"
                     value: { for (const r of root.repeats) if (r.k === root.editRepeat) return r.t; return "Never" }
@@ -845,7 +745,8 @@ Item {
                           + ", with its steps unticked."
                 }
 
-                Drop {
+                DropMenu {
+                    owner: root
                     id: prioDrop
                     // automatic: what the due date in the box gives, updating as the date changes
                     readonly property int shown: root.editPriority < 0 ? todos.autoPriority(dueField.text) : root.editPriority
