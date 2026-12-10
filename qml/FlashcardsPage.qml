@@ -69,13 +69,22 @@ Item {
         shown = false
         queue = q
     }
+    // CI pictures: --set startDeck=<id> opens a deck, startDeckDrop unfolds one of its drop-downs,
+    // startCardBack=true shows the new card's back with words on both sides
+    Component.onCompleted: if (settings.startDeck) Qt.callLater(function() {
+        root.openDeck(settings.startDeck)
+        if (settings.startDeckDrop) root.openDrop = settings.startDeckDrop
+        if (settings.startCardBack) { newCard.front = "Who proposed continental drift?"; newCard.back = "Alfred Wegener, in 1912"; newCard.turnTo(true, false) }
+    })
     function addCard() {
-        if (flashcards.addCard(deckId, frontBox.text, backBox.text)) {
-            frontBox.clear(); backBox.clear(); note = ""
-            frontBox.focusInput()
-        } else if (frontBox.text.trim() === "") frontBox.focusInput()
-        else backBox.focusInput()
+        if (flashcards.addCard(deckId, newCard.front, newCard.back)) {
+            newCard.clear(); note = ""
+            newCard.focusInput()
+        } else newCard.turnTo(newCard.front.trim() !== "", true)       // to the side still to write
     }
+    property string openDrop: ""           // which drop-down is unfolded (DropMenu)
+    readonly property var deckSpacing: { flashcards.revision; return deckId ? flashcards.spacing(deckId) : ({}) }
+    readonly property var dayChoices: [0, 1, 2, 3, 5, 7, 10, 14, 21, 30]
 
     component Link: Text {
         font.family: fonts.family
@@ -234,28 +243,62 @@ Item {
                     Btn { primary: false; label: "Practise all cards"; enabled: (root.deckInfo.total || 0) > 0; onClicked: root.startStudy(true) }
                 }
 
+                // how far apart this deck's reviews are
+                DropMenu {
+                    width: Math.min(parent.width, 520)
+                    owner: root
+                    key: "spacing"
+                    label: "Spacing"
+                    value: root.deckSpacing.name || "Standard"
+                    current: root.deckSpacing.preset || "standard"
+                    options: flashcards.presets().map(function(p) { return { k: p.k, t: p.t, sub: p.blurb } })
+                    onPicked: (k) => flashcards.setSpacing(root.deckId, k)
+                }
+                Text {
+                    font.family: fonts.family
+                    textFormat: Text.PlainText
+                    width: Math.min(parent.width, 520)
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.2; color: settings.inkSoft
+                    text: "A new card comes back after: Again " + flashcards.dayWord(root.deckSpacing.again || 0) + " · Hard " + flashcards.dayWord(root.deckSpacing.hard || 0)
+                          + " · Good " + flashcards.dayWord(root.deckSpacing.good || 0) + " · Easy " + flashcards.dayWord(root.deckSpacing.easy || 0)
+                          + ". After that, each gap grows from there."
+                }
+                Grid {          // Custom: the days for each button
+                    id: dayGrid
+                    visible: root.deckSpacing.preset === "custom"
+                    readonly property int cols: parent.width < 520 ? 2 : 4
+                    readonly property real cellW: (Math.min(parent.width, 720) - (cols - 1) * 10) / cols
+                    columns: cols
+                    columnSpacing: 10
+                    rowSpacing: 10
+                    Repeater {
+                        model: [{ k: "again", t: "Again" }, { k: "hard", t: "Hard" }, { k: "good", t: "Good" }, { k: "easy", t: "Easy" }]
+                        DropMenu {
+                            required property var modelData
+                            width: dayGrid.cellW
+                            owner: root
+                            key: "days-" + modelData.k
+                            label: modelData.t
+                            value: flashcards.dayWord(root.deckSpacing[modelData.k] || 0)
+                            current: root.deckSpacing[modelData.k] || 0
+                            options: root.dayChoices.map(function(d) { return { k: d, t: flashcards.dayWord(d) } })
+                            onPicked: (k) => flashcards.setCustomDays(root.deckId, modelData.k, k)
+                        }
+                    }
+                }
+
                 SectionLabel { text: "ADD A CARD" }
-                Flow {
-                    width: parent.width
-                    spacing: 10
-                    TextBox {
-                        id: frontBox
-                        width: root.narrow ? parent.width : (parent.width - 10) / 2
-                        placeholder: "Question or term"
-                        nextField: backBox
-                        onSubmitted: root.addCard()
-                    }
-                    TextBox {
-                        id: backBox
-                        width: root.narrow ? parent.width : (parent.width - 10) / 2
-                        placeholder: "Answer or definition"
-                        nextField: frontBox
-                        onSubmitted: root.addCard()
-                    }
+                CardEditor {
+                    id: newCard
+                    width: Math.min(parent.width, 520)
+                    number: "Card " + ((root.deckInfo.total || 0) + 1)
+                    onSubmitted: root.addCard()
                 }
                 Flow {
                     width: parent.width
                     spacing: 10
+                    Btn { primary: false; label: newCard.onBack ? "‹ Front" : "Turn over ›"; onClicked: newCard.turn() }
                     Btn { label: "Add card"; onClicked: root.addCard() }
                     Btn { primary: false; label: root.tool === "import" ? "Hide import" : "Import many"; onClicked: { root.tool = root.tool === "import" ? "" : "import"; root.note = "" } }
                     Btn {
@@ -270,7 +313,7 @@ Item {
                     textFormat: Text.PlainText
                     visible: !settings.mobile && root.tool === "" && root.note === ""
                     font.pixelSize: Math.round(12 * fonts.scale); color: settings.inkSoft
-                    text: "Ctrl+Enter adds the card. Tab moves between the two boxes."
+                    text: "Enter turns the card over; Enter on the back adds it. Shift+Enter starts a new line."
                 }
                 Text { font.family: fonts.family; textFormat: Text.PlainText; visible: root.note !== ""; width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(13 * fonts.scale); color: settings.ink; text: root.note }
 
@@ -327,8 +370,9 @@ Item {
                                 Link {
                                     text: "Edit"
                                     onClicked: {
-                                        editFront.text = cardRow.modelData.front
-                                        editBack.text = cardRow.modelData.back
+                                        editCard.front = cardRow.modelData.front
+                                        editCard.back = cardRow.modelData.back
+                                        editCard.turnTo(false, false)
                                         root.confirmCardId = ""
                                         root.editingId = cardRow.modelData.id
                                     }
@@ -350,16 +394,22 @@ Item {
                             visible: cardRow.editing
                             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
                             spacing: 10
-                            TextBox { id: editFront; width: parent.width; minHeight: 60; placeholder: "Question or term"; nextField: editBack }
-                            TextBox { id: editBack; width: parent.width; minHeight: 60; placeholder: "Answer or definition"; nextField: editFront }
+                            CardEditor {
+                                id: editCard
+                                width: parent.width
+                                minHeight: 180
+                                onSubmitted: saveBtn.clicked()
+                            }
                             Row {
                                 spacing: 10
+                                Btn { primary: false; label: editCard.onBack ? "‹ Front" : "Turn over ›"; onClicked: editCard.turn() }
                                 Btn {
+                                    id: saveBtn
                                     label: "Save card"
                                     onClicked: {
-                                        if (editFront.text.trim() === "" || editBack.text.trim() === "") return
+                                        if (editCard.front.trim() === "" || editCard.back.trim() === "") { editCard.turnTo(editCard.front.trim() !== "", true); return }
                                         root.editingId = ""
-                                        flashcards.updateCard(root.deckId, cardRow.modelData.id, editFront.text, editBack.text)
+                                        flashcards.updateCard(root.deckId, cardRow.modelData.id, editCard.front, editCard.back)
                                     }
                                 }
                                 Btn { primary: false; label: "Cancel"; onClicked: root.editingId = "" }

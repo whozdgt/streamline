@@ -32,6 +32,8 @@ Flashcards::Flashcards(QObject *parent) : QObject(parent) { load(); }
 
 QString Flashcards::filePath() const
 {
+    const QString demo = qEnvironmentVariable("STREAMLINE_FLASHCARDS_FILE");     // CI pictures: a made-up deck
+    if (!demo.isEmpty()) return demo;
     const QString d = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(d);
     return d + QStringLiteral("/flashcards.json");
@@ -51,6 +53,10 @@ void Flashcards::load()
         d.created = qint64(o.value(QLatin1String("created")).toDouble());
         d.updated = qint64(o.value(QLatin1String("updated")).toDouble());
         if (d.id.isEmpty()) continue;
+        const QString sp = o.value(QLatin1String("spacing")).toString();
+        if (sp == QLatin1String("exam") || sp == QLatin1String("relaxed") || sp == QLatin1String("custom")) d.spacing = sp;
+        const QJsonArray dd = o.value(QLatin1String("days")).toArray();
+        if (dd.size() == 4) for (int i = 0; i < 4; ++i) d.days[i] = std::clamp(dd[i].toInt(), 0, 60);
         for (const QJsonValue &cv : o.value(QLatin1String("cards")).toArray()) {
             const QJsonObject co = cv.toObject();
             Card c;
@@ -90,6 +96,8 @@ void Flashcards::save() const
         o.insert(QLatin1String("name"), d.name);
         o.insert(QLatin1String("created"), double(d.created));
         o.insert(QLatin1String("updated"), double(d.updated));
+        if (d.spacing != QLatin1String("standard")) o.insert(QLatin1String("spacing"), d.spacing);
+        if (d.spacing == QLatin1String("custom")) o.insert(QLatin1String("days"), QJsonArray{d.days[0], d.days[1], d.days[2], d.days[3]});
         o.insert(QLatin1String("cards"), cards);
         arr.append(o);
     }
@@ -377,7 +385,40 @@ QVariantList Flashcards::studyQueue(const QString &deckId, bool all) const
     return out;
 }
 
-Flashcards::Next Flashcards::schedule(const Card &c, const QString &rating)
+namespace {
+struct Preset { const char *key, *name, *blurb; int days[4]; double stretch; };
+// days: again, hard, good, easy, for a card seen for the first time. Standard is how Streamline has always spaced them.
+const Preset kPresets[] = {
+    {"exam", "Exam soon", "Cards come back quickly, so you see each one often", {0, 0, 1, 2}, 0.5},
+    {"standard", "Standard", "Steady gaps that grow as you learn each card", {0, 1, 1, 4}, 1.0},
+    {"relaxed", "Relaxed", "Longer gaps, for a subject you know well", {0, 2, 3, 7}, 1.75},
+    {"custom", "Custom", "Choose the days for each button yourself", {0, 2, 3, 7}, 1.0},
+};
+const Preset &presetFor(const QString &key)
+{
+    for (const Preset &p : kPresets) if (key == QLatin1String(p.key)) return p;
+    return kPresets[1];
+}
+int ratingIndex(const QString &r)
+{
+    return r == QLatin1String("again") ? 0 : r == QLatin1String("hard") ? 1 : r == QLatin1String("easy") ? 3 : 2;
+}
+} // namespace
+
+void Flashcards::firstDays(const Deck &d, int out[4])
+{
+    const Preset &p = presetFor(d.spacing);
+    for (int i = 0; i < 4; ++i) out[i] = d.spacing == QLatin1String("custom") ? d.days[i] : p.days[i];
+}
+
+// How much longer (or shorter) than Standard the later gaps are. Custom follows its Good days.
+double Flashcards::stretch(const Deck &d)
+{
+    if (d.spacing == QLatin1String("custom")) return std::clamp(0.5 + 0.4 * d.days[2], 0.5, 3.0);
+    return presetFor(d.spacing).stretch;
+}
+
+Flashcards::Next Flashcards::schedule(const Card &c, const QString &rating, const Deck &d)
 {
     Next n{c.ivl, c.ease, c.reps};
     if (rating == QLatin1String("again")) {
@@ -396,7 +437,72 @@ Flashcards::Next Flashcards::schedule(const Card &c, const QString &rating)
         n.ivl = c.reps == 0 ? 1 : c.reps == 1 ? 3 : std::max(c.ivl + 1, int(std::lround(c.ivl * c.ease)));
         n.reps += 1;
     }
+    if (rating == QLatin1String("again")) {
+        int first[4];
+        firstDays(d, first);
+        n.ivl = first[0];                    // usually today; a custom deck may say otherwise
+    } else if (c.reps == 0) {
+        int first[4];
+        firstDays(d, first);
+        n.ivl = first[ratingIndex(rating)];  // the first time: the deck's own days
+    } else {
+        n.ivl = std::max(1, int(std::lround(n.ivl * stretch(d))));
+    }
     return n;
+}
+
+QVariantMap Flashcards::spacing(const QString &deckId) const
+{
+    const Deck *d = find(deckId);
+    QVariantMap m;
+    if (!d) return m;
+    int first[4];
+    firstDays(*d, first);
+    m.insert(QStringLiteral("preset"), d->spacing);
+    m.insert(QStringLiteral("name"), QString::fromUtf8(presetFor(d->spacing).name));
+    m.insert(QStringLiteral("again"), first[0]);
+    m.insert(QStringLiteral("hard"), first[1]);
+    m.insert(QStringLiteral("good"), first[2]);
+    m.insert(QStringLiteral("easy"), first[3]);
+    return m;
+}
+
+QVariantList Flashcards::presets() const
+{
+    QVariantList out;
+    for (const Preset &p : kPresets) {
+        QVariantMap m;
+        m.insert(QStringLiteral("k"), QString::fromLatin1(p.key));
+        m.insert(QStringLiteral("t"), QString::fromUtf8(p.name));
+        m.insert(QStringLiteral("blurb"), QString::fromUtf8(p.blurb));
+        out.append(m);
+    }
+    return out;
+}
+
+void Flashcards::setSpacing(const QString &deckId, const QString &preset)
+{
+    Deck *d = find(deckId);
+    const QString key = QString::fromLatin1(presetFor(preset).key);
+    if (!d || d->spacing == key) return;
+    if (key == QLatin1String("custom") && d->spacing != QLatin1String("custom")) {
+        int first[4];
+        firstDays(*d, first);                // custom starts from what the deck had
+        for (int i = 0; i < 4; ++i) d->days[i] = first[i];
+    }
+    d->spacing = key;
+    d->updated = now();
+    changed();
+}
+
+void Flashcards::setCustomDays(const QString &deckId, const QString &rating, int days)
+{
+    Deck *d = find(deckId);
+    if (!d) return;
+    d->spacing = QStringLiteral("custom");
+    d->days[ratingIndex(rating)] = std::clamp(days, 0, 60);
+    d->updated = now();
+    changed();
 }
 
 void Flashcards::rate(const QString &deckId, const QString &cardId, const QString &rating)
@@ -404,7 +510,7 @@ void Flashcards::rate(const QString &deckId, const QString &cardId, const QStrin
     Deck *d = find(deckId);
     Card *c = findCard(d, cardId);
     if (!c) return;
-    const Next n = schedule(*c, rating);
+    const Next n = schedule(*c, rating, *d);
     c->ivl = n.ivl;
     c->ease = n.ease;
     c->reps = n.reps;
@@ -427,7 +533,7 @@ QString Flashcards::intervalLabel(const QString &deckId, const QString &cardId, 
     const Deck *d = find(deckId);
     if (!d) return {};
     for (const Card &c : d->cards)
-        if (c.id == cardId) return daysLabel(schedule(c, rating).ivl);
+        if (c.id == cardId) return daysLabel(schedule(c, rating, *d).ivl);
     return {};
 }
 

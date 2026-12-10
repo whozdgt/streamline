@@ -1,7 +1,7 @@
 import QtQuick
 
 // A compact choice: its name, what's chosen and an arrow in one box; tap it to unfold the options underneath.
-// options: [{ k, t, icon?, iconColor?, dot? }]; picked(k) when one is tapped.
+// options: [{ k, t, sub?, icon?, iconColor?, dot? }] (sub: a smaller second line); picked(k) when one is tapped.
 Column {
     id: dd
     property string key
@@ -85,7 +85,7 @@ Column {
                     required property var modelData
                     readonly property bool chosen: dd.current === modelData.k
                     width: optCol.width
-                    height: 42
+                    height: opt.modelData.sub ? Math.max(54, subText.implicitHeight + 34) : 42
                     color: optMa.containsMouse ? settings.boxHover : "transparent"
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: modelData.t
@@ -96,14 +96,28 @@ Column {
                         spacing: 10
                         Rectangle { visible: !!opt.modelData.dot; width: 10; height: 10; radius: 5; color: opt.modelData.dot || "transparent"; anchors.verticalCenter: parent.verticalCenter }
                         Icon { visible: !!opt.modelData.icon; name: opt.modelData.icon || ""; size: 18; color: opt.modelData.iconColor || settings.ink; anchors.verticalCenter: parent.verticalCenter }
-                        Text {
+                        Column {
                             anchors.verticalCenter: parent.verticalCenter
-                            font.family: fonts.family
-                            textFormat: Text.PlainText
-                            text: opt.modelData.t
-                            font.pixelSize: Math.round(14 * fonts.scale)
-                            font.weight: opt.chosen ? Font.DemiBold : Font.Normal
-                            color: settings.ink
+                            spacing: 2
+                            Text {
+                                font.family: fonts.family
+                                textFormat: Text.PlainText
+                                text: opt.modelData.t
+                                font.pixelSize: Math.round(14 * fonts.scale)
+                                font.weight: opt.chosen ? Font.DemiBold : Font.Normal
+                                color: settings.ink
+                            }
+                            Text {          // an optional line saying what the choice does
+                                id: subText
+                                visible: !!opt.modelData.sub
+                                width: opt.width - 70
+                                wrapMode: Text.Wrap
+                                font.family: fonts.family
+                                textFormat: Text.PlainText
+                                text: opt.modelData.sub || ""
+                                font.pixelSize: Math.round(11 * fonts.scale)
+                                color: settings.inkSoft
+                            }
                         }
                     }
                     Text {
