@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(musicplayer VERSION 0.9.1 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
+project(musicplayer VERSION 0.9.2 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
 
 if(WIN32)
   enable_language(RC)      # the program's icon and version information
@@ -77,7 +77,7 @@ qt_add_executable(musicplayer
   src/speccatalog.cpp src/speccatalog.h)
 # The exam boards' specifications the spec finder knows: links only (see specs/catalog.json)
 # the app's icon, for Settings › About and the window
-qt_add_resources(musicplayer brand PREFIX "/brand" BASE "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icons" FILES packaging/icons/musicplayer-128.png packaging/icons/musicplayer-rounded-128.png packaging/icons/musicplayer-256.png)
+qt_add_resources(musicplayer brand PREFIX "/brand" BASE "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icons" FILES packaging/icons/musicplayer-128.png packaging/icons/musicplayer-rounded-128.png packaging/icons/musicplayer-256.png packaging/icons/logo-mark.png)
 qt_add_resources(musicplayer speccatalog PREFIX "/specs" BASE "${CMAKE_CURRENT_SOURCE_DIR}/specs" FILES specs/catalog.json)
 
 target_compile_definitions(musicplayer PRIVATE APP_VERSION="${PROJECT_VERSION}")
@@ -104,7 +104,7 @@ qt_add_qml_module(musicplayer
     qml/FolderPicker.qml qml/GalleryPicker.qml qml/LyricsView.qml qml/Welcome.qml
     qml/HomeLayout.qml qml/HomePage.qml qml/HomeHeading.qml qml/HomePerson.qml qml/HomeFriends.qml
     qml/HomeRequests.qml qml/HomeTop.qml qml/HomeStrip.qml qml/HomeSongs.qml
-    qml/FlashcardsPage.qml qml/TextBox.qml qml/TodosPage.qml qml/DropMenu.qml)
+    qml/FlashcardsPage.qml qml/TextBox.qml qml/TodosPage.qml qml/DropMenu.qml qml/LogoMark.qml)
 
 target_link_libraries(musicplayer PRIVATE
   Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Concurrent Qt6::Network)
