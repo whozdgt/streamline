@@ -34,7 +34,7 @@ Item {
     readonly property var todoHits: {
         todos.revision
         if (!typing) return []
-        return todos.open("all", "", q, "").concat(todos.done("all", q, "")).slice(0, 5)
+        return todos.open("all", "", q, "", "").concat(todos.done("all", q, "", "")).slice(0, 5)
     }
     readonly property var cardHits: { flashcards.revision; return typing ? flashcards.search(q, 6) : [] }
     readonly property var podHits: { pods.revision; return typing ? pods.search(q, 6) : [] }

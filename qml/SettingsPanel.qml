@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Settings: five sections (Library, Sound, Look, Home, About) and a search box.
+// Settings: the sections (Library, Sound, Look, Home, AI, To-dos, About) and a search box.
 // On a computer the sections are listed down the left. On a phone you first see the list, then open one (Back returns to the list).
 Rectangle {
     id: root
@@ -28,6 +28,7 @@ Rectangle {
         { k: "look", t: "Look", icon: "eye" },
         { k: "home", t: "Home", icon: "home" },
         { k: "ai", t: "AI", icon: "ai" },
+        { k: "todos", t: "To-dos", icon: "checklist" },
         { k: "about", t: "About", icon: "info" }]
     readonly property string headTitle: searching ? "Search results"
         : (showList ? "Settings" : titleOf(cat))
@@ -61,6 +62,12 @@ Rectangle {
             const ms = ai.models()
             const got = ms.filter(function(m) { return m.installed }).length
             return "On-device models for Pods · " + got + " of " + ms.length + " downloaded"
+        }
+        if (k === "todos") {
+            if (!reminders.supported) return "Reminders and widgets on Android"
+            const on = [settings.remindMorning ? "morning " + reminders.timeLabel(settings.remindMorningAt) : "",
+                        settings.remindEvening ? "day before " + reminders.timeLabel(settings.remindEveningAt) : ""].filter(function(x) { return x !== "" })
+            return on.length > 0 ? "Reminders: " + on.join(", ") : "Reminders off"
         }
         if (k === "home") {
             const l = layout ? layout.listed : []
@@ -240,6 +247,7 @@ Rectangle {
                     SetLook { Layout.fillWidth: true; visible: root.searching || root.shownCat === "look" }
                     SetHome { Layout.fillWidth: true; panel: root; visible: root.searching || root.shownCat === "home" }
                     SetAI { Layout.fillWidth: true; visible: root.searching || root.shownCat === "ai" }
+                    SetTodos { Layout.fillWidth: true; visible: root.searching || root.shownCat === "todos" }
                     SetAbout { Layout.fillWidth: true; panel: root; visible: root.searching || root.shownCat === "about" }
                 }
             }

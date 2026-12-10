@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QLocale>
+#include <QMap>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
@@ -35,6 +36,24 @@ QString today() { return QDate::currentDate().toString(Qt::ISODate); }
 QString str(const QJsonObject &o, const char *k) { return o.value(QLatin1String(k)).toString(); }
 qint64 num(const QJsonObject &o, const char *k) { return qint64(o.value(QLatin1String(k)).toDouble()); }
 bool isDone(const QJsonObject &o) { return str(o, "status") == QLatin1String("done"); }
+int priorityOf(const QJsonObject &o) { return qBound(0, int(o.value(QLatin1String("priority")).toDouble()), 3); }
+QString cleanList(const QString &l) { return l.simplified().left(40); }
+bool validRepeat(const QString &r)
+{
+    return r.isEmpty() || r == QLatin1String("daily") || r == QLatin1String("weekdays") || r == QLatin1String("weekly")
+        || r == QLatin1String("monthly");
+}
+// how far along it is: the share of steps ticked when it has steps, otherwise what was set by hand
+int progressOf(const QJsonObject &o)
+{
+    const QJsonArray steps = o.value(QLatin1String("steps")).toArray();
+    if (!steps.isEmpty()) {
+        int d = 0;
+        for (const QJsonValue &v : steps) if (v.toObject().value(QLatin1String("done")).toBool()) ++d;
+        return int(qRound(100.0 * d / steps.size()));
+    }
+    return qBound(0, int(o.value(QLatin1String("progress")).toDouble()), 100);
+}
 
 // The server's timestamps look like 2026-11-12T22:08:01.123456+00:00. Milliseconds since 1970, or 0 if unreadable.
 qint64 parseStamp(const QString &s)
@@ -75,6 +94,8 @@ Todos::Todos(Account *account, QObject *parent) : QObject(parent), m_account(acc
 
 QString Todos::filePath() const
 {
+    const QString demo = qEnvironmentVariable("STREAMLINE_TODOS_FILE");      // CI pictures: a made-up list
+    if (!demo.isEmpty()) return demo;
     const QString d = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(d);
     return d + QStringLiteral("/todos.json");
@@ -167,7 +188,7 @@ QString Todos::dueLabel(const QString &ymd) const
 
 QVariantMap Todos::view(const QJsonObject &o) const
 {
-    const QString due = str(o, "due"), status = str(o, "status"), notes = str(o, "notes");
+    const QString due = str(o, "due"), status = str(o, "status"), notes = str(o, "notes"), repeat = str(o, "repeat");
     const bool done = status == QLatin1String("done");
     const QString flat = notes.simplified();
     QVariantMap m;
@@ -183,14 +204,41 @@ QVariantMap Todos::view(const QJsonObject &o) const
     m.insert(QStringLiteral("flag"), o.value(QLatin1String("flag")).toBool());
     m.insert(QStringLiteral("doing"), status == QLatin1String("doing"));
     m.insert(QStringLiteral("done"), done);
+    m.insert(QStringLiteral("list"), str(o, "list"));
+    m.insert(QStringLiteral("priority"), priorityOf(o));
+    m.insert(QStringLiteral("progress"), progressOf(o));
+    m.insert(QStringLiteral("ownProgress"), qBound(0, int(o.value(QLatin1String("progress")).toDouble()), 100));
+    QVariantList steps;
+    int stepsDone = 0;
+    for (const QJsonValue &v : o.value(QLatin1String("steps")).toArray()) {
+        const QJsonObject st = v.toObject();
+        QVariantMap x;
+        x.insert(QStringLiteral("id"), str(st, "id"));
+        x.insert(QStringLiteral("title"), str(st, "title"));
+        x.insert(QStringLiteral("done"), st.value(QLatin1String("done")).toBool());
+        if (st.value(QLatin1String("done")).toBool()) ++stepsDone;
+        steps.append(x);
+    }
+    m.insert(QStringLiteral("steps"), steps);
+    m.insert(QStringLiteral("stepsDone"), stepsDone);
+    m.insert(QStringLiteral("repeat"), validRepeat(repeat) ? repeat : QString());
+    static const QHash<QString, QString> names = {
+        {QStringLiteral("daily"), QStringLiteral("Every day")}, {QStringLiteral("weekdays"), QStringLiteral("Every weekday")},
+        {QStringLiteral("weekly"), QStringLiteral("Every week")}, {QStringLiteral("monthly"), QStringLiteral("Every month")}};
+    m.insert(QStringLiteral("repeatLabel"), names.value(repeat));
     return m;
 }
 
-bool Todos::matches(const QJsonObject &o, const QString &filter, const QString &query, const QString &color) const
+bool Todos::matches(const QJsonObject &o, const QString &filter, const QString &query, const QString &color, const QString &list) const
 {
     if (!color.isEmpty() && QString::fromLatin1(kColours[colourIndex(str(o, "color"))].key) != color) return false;
+    if (!list.isEmpty() && QString::compare(str(o, "list"), list, Qt::CaseInsensitive) != 0) return false;
     const QString q = query.trimmed().toLower();
-    if (!q.isEmpty() && !(str(o, "title") + QLatin1Char(' ') + str(o, "notes")).toLower().contains(q)) return false;
+    if (!q.isEmpty()) {
+        QString hay = str(o, "title") + QLatin1Char(' ') + str(o, "notes") + QLatin1Char(' ') + str(o, "list");
+        for (const QJsonValue &v : o.value(QLatin1String("steps")).toArray()) hay += QLatin1Char(' ') + str(v.toObject(), "title");
+        if (!hay.toLower().contains(q)) return false;
+    }
     const QString due = str(o, "due");
     if (filter == QLatin1String("today")) return due == today();
     if (filter == QLatin1String("doing")) return str(o, "status") == QLatin1String("doing");
@@ -199,16 +247,20 @@ bool Todos::matches(const QJsonObject &o, const QString &filter, const QString &
     return true;
 }
 
-QVariantList Todos::open(const QString &filter, const QString &sort, const QString &query, const QString &color) const
+QVariantList Todos::open(const QString &filter, const QString &sort, const QString &query, const QString &color, const QString &listName) const
 {
     QVector<QJsonObject> list;
     for (const QJsonObject &o : m_todos)
-        if (!isDone(o) && matches(o, filter, query, color)) list.push_back(o);
+        if (!isDone(o) && matches(o, filter, query, color, listName)) list.push_back(o);
+    const auto byDue = [](const QJsonObject &a, const QJsonObject &b) {
+        const QString x = str(a, "due"), y = str(b, "due");
+        return (x.isEmpty() ? QStringLiteral("9") : x) < (y.isEmpty() ? QStringLiteral("9") : y);      // no date goes last
+    };
     if (sort == QLatin1String("due")) {
-        std::stable_sort(list.begin(), list.end(), [](const QJsonObject &a, const QJsonObject &b) {
-            const QString x = str(a, "due"), y = str(b, "due");
-            return (x.isEmpty() ? QStringLiteral("9") : x) < (y.isEmpty() ? QStringLiteral("9") : y);      // no date goes last
-        });
+        std::stable_sort(list.begin(), list.end(), byDue);
+    } else if (sort == QLatin1String("priority")) {
+        std::stable_sort(list.begin(), list.end(), byDue);                                              // then soonest first
+        std::stable_sort(list.begin(), list.end(), [](const QJsonObject &a, const QJsonObject &b) { return priorityOf(a) > priorityOf(b); });
     } else if (sort == QLatin1String("flag")) {
         std::stable_sort(list.begin(), list.end(), [](const QJsonObject &a, const QJsonObject &b) {
             return a.value(QLatin1String("flag")).toBool() && !b.value(QLatin1String("flag")).toBool();
@@ -231,13 +283,13 @@ QVariantList Todos::open(const QString &filter, const QString &sort, const QStri
     return out;
 }
 
-QVariantList Todos::done(const QString &filter, const QString &query, const QString &color) const
+QVariantList Todos::done(const QString &filter, const QString &query, const QString &color, const QString &listName) const
 {
     // "In progress" and "Overdue" can't hold finished to-dos, so there the Done list shows them all
     const QString f = filter == QLatin1String("doing") || filter == QLatin1String("overdue") ? QStringLiteral("all") : filter;
     QVector<QJsonObject> list;
     for (const QJsonObject &o : m_todos)
-        if (isDone(o) && matches(o, f, query, color)) list.push_back(o);
+        if (isDone(o) && matches(o, f, query, color, listName)) list.push_back(o);
     std::stable_sort(list.begin(), list.end(), [](const QJsonObject &a, const QJsonObject &b) { return num(a, "doneAt") > num(b, "doneAt"); });
     QVariantList out;
     for (const QJsonObject &o : list) out.append(view(o));
@@ -274,9 +326,43 @@ QVariantList Todos::colors() const
     return out;
 }
 
+QVariantList Todos::lists() const
+{
+    QMap<QString, QPair<QString, int>> seen;          // lower-case name -> (name as written, open count)
+    for (const QJsonObject &o : m_todos) {
+        const QString l = str(o, "list");
+        if (l.isEmpty()) continue;
+        auto &e = seen[l.toLower()];
+        if (e.first.isEmpty()) e.first = l;
+        if (!isDone(o)) ++e.second;
+    }
+    QVariantList out;
+    for (const auto &e : seen) {
+        QVariantMap m;
+        m.insert(QStringLiteral("name"), e.first);
+        m.insert(QStringLiteral("open"), e.second);
+        out.append(m);
+    }
+    return out;
+}
+
+QVector<QJsonObject> Todos::upcoming(int undated) const
+{
+    QVector<QJsonObject> dated, rest;
+    for (const QJsonObject &o : m_todos) {
+        if (isDone(o)) continue;
+        (str(o, "due").isEmpty() ? rest : dated).push_back(o);
+    }
+    std::stable_sort(dated.begin(), dated.end(), [](const QJsonObject &a, const QJsonObject &b) { return str(a, "due") < str(b, "due"); });
+    std::stable_sort(rest.begin(), rest.end(), [](const QJsonObject &a, const QJsonObject &b) { return num(a, "created") > num(b, "created"); });
+    if (dated.size() > 300) dated.resize(300);
+    for (int i = 0; i < rest.size() && i < undated; ++i) dated.push_back(rest[i]);
+    return dated;
+}
+
 // ---------------------------------------------------------------- changing
 
-QString Todos::add(const QString &title, const QString &filter, const QString &color)
+QString Todos::add(const QString &title, const QString &filter, const QString &color, const QString &list)
 {
     const QString t = title.simplified().left(300);
     if (t.isEmpty()) return {};
@@ -289,10 +375,47 @@ QString Todos::add(const QString &title, const QString &filter, const QString &c
     o.insert(QLatin1String("flag"), filter == QLatin1String("flagged"));
     o.insert(QLatin1String("status"), filter == QLatin1String("doing") ? QStringLiteral("doing") : QStringLiteral("todo"));
     o.insert(QLatin1String("created"), QJsonValue(now()));
+    if (!cleanList(list).isEmpty()) o.insert(QLatin1String("list"), cleanList(list));
     stamp(o);
     m_todos.push_front(o);
     changed();
     return str(o, "id");
+}
+
+QString Todos::nextDue(const QString &due, const QString &repeat) const
+{
+    QDate d = QDate::fromString(due, Qt::ISODate);
+    const QDate t = QDate::currentDate();
+    if (!d.isValid()) d = t;
+    const auto step = [&](QDate x) {
+        if (repeat == QLatin1String("daily")) return x.addDays(1);
+        if (repeat == QLatin1String("weekly")) return x.addDays(7);
+        if (repeat == QLatin1String("monthly")) return x.addMonths(1);
+        if (repeat == QLatin1String("weekdays")) { x = x.addDays(1); while (x.dayOfWeek() > 5) x = x.addDays(1); return x; }
+        return x;
+    };
+    if (!validRepeat(repeat) || repeat.isEmpty()) return due;
+    // the first date after today: one that fell behind moves on to its next date still to come
+    for (int i = 0; i < 4000; ++i) { d = step(d); if (d > t) break; }
+    return d.toString(Qt::ISODate);
+}
+
+void Todos::complete(QJsonObject &o)
+{
+    const QString repeat = str(o, "repeat");
+    if (validRepeat(repeat) && !repeat.isEmpty()) {
+        o.insert(QLatin1String("due"), nextDue(str(o, "due"), repeat));
+        o.insert(QLatin1String("status"), QStringLiteral("todo"));
+        o.insert(QLatin1String("lastDone"), QJsonValue(now()));
+        o.remove(QLatin1String("doneAt"));
+        o.insert(QLatin1String("progress"), 0);
+        QJsonArray steps = o.value(QLatin1String("steps")).toArray();      // a fresh start: every step unticked
+        for (int k = 0; k < steps.size(); ++k) { QJsonObject st = steps[k].toObject(); st.insert(QLatin1String("done"), false); steps[k] = st; }
+        if (!steps.isEmpty()) o.insert(QLatin1String("steps"), steps);
+        return;
+    }
+    o.insert(QLatin1String("status"), QStringLiteral("done"));
+    o.insert(QLatin1String("doneAt"), QJsonValue(now()));
 }
 
 void Todos::toggle(const QString &id)
@@ -304,27 +427,81 @@ void Todos::toggle(const QString &id)
         o.insert(QLatin1String("status"), QStringLiteral("todo"));
         o.remove(QLatin1String("doneAt"));
     } else {
-        o.insert(QLatin1String("status"), QStringLiteral("done"));
-        o.insert(QLatin1String("doneAt"), QJsonValue(now()));
+        complete(o);
     }
     stamp(o);
     changed();
 }
 
-bool Todos::update(const QString &id, const QString &title, const QString &notes, const QString &due,
-                   const QString &color, bool flag, bool doing)
+bool Todos::tickById(const QString &id)
 {
     const int i = indexOf(id);
-    const QString t = title.simplified().left(300);
-    if (i < 0 || t.isEmpty() || (!due.isEmpty() && !validDate(due))) return false;
+    if (i < 0 || isDone(m_todos[i])) return false;
+    complete(m_todos[i]);
+    stamp(m_todos[i]);
+    changed();
+    return true;
+}
+
+void Todos::toggleStep(const QString &id, const QString &stepId)
+{
+    const int i = indexOf(id);
+    if (i < 0) return;
+    QJsonArray steps = m_todos[i].value(QLatin1String("steps")).toArray();
+    for (int k = 0; k < steps.size(); ++k) {
+        QJsonObject st = steps[k].toObject();
+        if (str(st, "id") != stepId) continue;
+        st.insert(QLatin1String("done"), !st.value(QLatin1String("done")).toBool());
+        steps[k] = st;
+        m_todos[i].insert(QLatin1String("steps"), steps);
+        stamp(m_todos[i]);
+        changed();
+        return;
+    }
+}
+
+QString Todos::newStepId() const { return QUuid::createUuid().toString(QUuid::WithoutBraces).left(8); }
+
+bool Todos::update(const QString &id, const QVariantMap &f)
+{
+    const int i = indexOf(id);
+    const QString t = f.value(QStringLiteral("title")).toString().simplified().left(300);
+    const QString due = f.value(QStringLiteral("due")).toString().trimmed();
+    const QString repeat = f.value(QStringLiteral("repeat")).toString();
+    if (i < 0 || t.isEmpty() || (!due.isEmpty() && !validDate(due)) || !validRepeat(repeat)) return false;
+    const QString color = f.value(QStringLiteral("color")).toString();
+    const bool doing = f.value(QStringLiteral("doing")).toBool();
     QJsonObject o = m_todos[i];
     o.insert(QLatin1String("title"), t);
-    o.insert(QLatin1String("notes"), notes.trimmed().left(2000));
-    o.insert(QLatin1String("due"), due);
+    o.insert(QLatin1String("notes"), f.value(QStringLiteral("notes")).toString().trimmed().left(2000));
+    // a repeating to-do needs a date to move on from: today, if none was given
+    o.insert(QLatin1String("due"), due.isEmpty() && !repeat.isEmpty() ? today() : due);
     o.insert(QLatin1String("color"), color.isEmpty() ? QStringLiteral("amber") : color);
-    o.insert(QLatin1String("flag"), flag);
+    o.insert(QLatin1String("flag"), f.value(QStringLiteral("flag")).toBool());
     o.insert(QLatin1String("status"), doing ? QStringLiteral("doing") : isDone(o) ? QStringLiteral("done") : QStringLiteral("todo"));
     if (doing) o.remove(QLatin1String("doneAt"));
+    // the newer parts are left out of the record while unset, so a to-do that doesn't use them looks as it always did
+    const auto setOrDrop = [&o](const char *k, const QJsonValue &v, bool keep) {
+        if (keep) o.insert(QLatin1String(k), v); else o.remove(QLatin1String(k));
+    };
+    const QString list = cleanList(f.value(QStringLiteral("list")).toString());
+    setOrDrop("list", list, !list.isEmpty());
+    const int pr = qBound(0, f.value(QStringLiteral("priority")).toInt(), 3);
+    setOrDrop("priority", pr, pr > 0);
+    const int pg = qBound(0, f.value(QStringLiteral("progress")).toInt(), 100);
+    setOrDrop("progress", pg, pg > 0);
+    setOrDrop("repeat", repeat, !repeat.isEmpty());
+    QJsonArray steps;
+    for (const QVariant &v : f.value(QStringLiteral("steps")).toList()) {
+        const QVariantMap st = v.toMap();
+        const QString title = st.value(QStringLiteral("title")).toString().simplified().left(200);
+        if (title.isEmpty() || steps.size() >= 50) continue;
+        QString sid = st.value(QStringLiteral("id")).toString().left(40);
+        if (sid.isEmpty()) sid = newStepId();
+        steps.append(QJsonObject{{QStringLiteral("id"), sid}, {QStringLiteral("title"), title},
+                                 {QStringLiteral("done"), st.value(QStringLiteral("done")).toBool()}});
+    }
+    setOrDrop("steps", steps, !steps.isEmpty());
     if (!color.isEmpty()) m_lastColor = color;
     if (o == m_todos[i]) { save(); return true; }           // nothing changed: don't send it anywhere
     stamp(o);

@@ -29,6 +29,7 @@
 #include "speccatalog.h"
 #include "aimodels.h"
 #include "todos.h"
+#include "reminders.h"
 #include "folders.h"
 #include "library.h"
 #include "player.h"
@@ -105,6 +106,9 @@ int main(int argc, char *argv[])
     flag("recordCover", false); flag("tipRecord", false); flag("tipHome", false); flag("tutorialSeen", false); flag("phoneGrid", false); flag("bitPerfect", true); flag("matchRate", true); flag("artistSplit", true); flag("onlineArtistPhotos", true);
     // Home page layout. Until homeCustom is set the page uses its built-in default (which differs for guests and signed-in people).
     flag("homeCustom", false);
+    flag("remindMorning", true); flag("remindEvening", true); flag("askedNotify", false);          // to-do reminders on phones (see reminders.h)
+    settings->insert("remindMorningAt", std::clamp(st.value("remindMorningAt", 450).toInt(), 0, 1439));    // 07:30
+    settings->insert("remindEveningAt", std::clamp(st.value("remindEveningAt", 1080).toInt(), 0, 1439));   // 18:00
     settings->insert("homeOrder", st.value("homeOrder", "").toString());   // comma separated section keys, top to bottom
     settings->insert("homeOff", st.value("homeOff", "").toString());       // sections the person switched off
     settings->insert("homeTop", st.value("homeTop", "4w").toString());     // top artists: "4w" or "all"
@@ -289,6 +293,8 @@ int main(int argc, char *argv[])
     ctx->setContextProperty("ai", &aiModels);
     ctx->setContextProperty("specs", &specCatalog);
     ctx->setContextProperty("todos", &todos);
+    Reminders reminders(&todos, settings);
+    ctx->setContextProperty("reminders", &reminders);
     SafeArea safeArea;
     ctx->setContextProperty("safeArea", &safeArea);
     engine.loadFromModule("Music", "Main");

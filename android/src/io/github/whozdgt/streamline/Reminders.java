@@ -1,0 +1,240 @@
+package io.github.whozdgt.streamline;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * To-do reminders: a morning summary of what is due today (and overdue), and an evening heads-up of what is due
+ * tomorrow. The app hands over its open to-dos and the settings with update() whenever they change; they are kept in
+ * SharedPreferences, so the alarms (and the to-do widget) work while the app is closed and after the phone restarts.
+ *
+ * update() JSON: { morning, morningAt (minutes after midnight), evening, eveningAt, accent, ground, ink, inkSoft, box,
+ *                  round, todos: [ { id, t (title), d (due, YYYY-MM-DD or ""), s (subject), p (priority 0-3), c (hex) } ] }
+ */
+public class Reminders extends BroadcastReceiver {
+    static final String PKG = "io.github.whozdgt.streamline";
+    static final String PREFS = "streamline_todos";
+    static final String CHANNEL = "todos";
+    static final String ACT_MORNING = PKG + ".REMIND_MORNING";
+    static final String ACT_EVENING = PKG + ".REMIND_EVENING";
+    static final int NOTE_MORNING = 21, NOTE_EVENING = 22;
+
+    /** True once the app's own code has started in this process (it calls update() at start-up). */
+    static volatile boolean appRunning;
+
+    // Registered by the app's C++ code (reminders.cpp): a to-do was ticked off on the widget.
+    static native void nativeTicked();
+
+    // ---- called from the app ----
+
+    public static void update(Context ctx, String json) {
+        Context app = ctx.getApplicationContext();
+        appRunning = true;
+        prefs(app).edit().putString("data", json == null ? "{}" : json).apply();
+        schedule(app);
+        TodoWidget.refresh(app);
+        NowPlayingWidget.refresh(app);
+    }
+
+    /** The ids ticked off on the widget since the last call, one per line; they are forgotten once taken. */
+    public static synchronized String takeTicked(Context ctx) {
+        SharedPreferences p = prefs(ctx.getApplicationContext());
+        Set<String> ids = p.getStringSet("ticked", null);
+        if (ids == null || ids.isEmpty()) return "";
+        p.edit().remove("ticked").apply();
+        StringBuilder b = new StringBuilder();
+        for (String id : ids) b.append(id).append('\n');
+        return b.toString();
+    }
+
+    // ---- shared with the widget ----
+
+    static SharedPreferences prefs(Context ctx) { return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+
+    static JSONObject data(Context ctx) {
+        try { return new JSONObject(prefs(ctx).getString("data", "{}")); } catch (Throwable t) { return new JSONObject(); }
+    }
+
+    static synchronized Set<String> ticked(Context ctx) {
+        Set<String> s = prefs(ctx).getStringSet("ticked", null);
+        return s == null ? new HashSet<String>() : new HashSet<String>(s);
+    }
+
+    /** The widget ticked a to-do off: remember it for the app, and tell the app at once if it is running. */
+    static synchronized void tick(Context ctx, String id) {
+        Set<String> s = ticked(ctx);
+        s.add(id);
+        prefs(ctx).edit().putStringSet("ticked", s).apply();
+        if (appRunning) {
+            try { nativeTicked(); } catch (Throwable t) { /* the app side isn't running: it collects them when it starts */ }
+        }
+    }
+
+    /** The open to-dos, without those ticked off on the widget that the app hasn't collected yet. */
+    static List<JSONObject> todos(Context ctx) {
+        List<JSONObject> out = new ArrayList<JSONObject>();
+        Set<String> gone = ticked(ctx);
+        JSONArray a = data(ctx).optJSONArray("todos");
+        if (a == null) return out;
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && !gone.contains(o.optString("id"))) out.add(o);
+        }
+        return out;
+    }
+
+    static String today() { return LocalDate.now().toString(); }
+
+    /** "Today", "Tomorrow", "Overdue", "Mon 14 Dec", or "" without a date. */
+    static String dueLabel(String due) {
+        if (due == null || due.isEmpty()) return "";
+        try {
+            LocalDate d = LocalDate.parse(due), t = LocalDate.now();
+            if (d.isBefore(t)) return "Overdue";
+            if (d.equals(t)) return "Today";
+            if (d.equals(t.plusDays(1))) return "Tomorrow";
+            return d.format(DateTimeFormatter.ofPattern(d.getYear() == t.getYear() ? "EEE d MMM" : "d MMM yyyy", Locale.getDefault()));
+        } catch (Throwable e) {
+            return "";
+        }
+    }
+
+    // ---- alarms ----
+
+    static void schedule(Context ctx) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        JSONObject d = data(ctx);
+        set(ctx, am, ACT_MORNING, 1, d.optBoolean("morning", true), d.optInt("morningAt", 450));
+        set(ctx, am, ACT_EVENING, 2, d.optBoolean("evening", true), d.optInt("eveningAt", 1080));
+    }
+
+    private static void set(Context ctx, AlarmManager am, String action, int code, boolean on, int minutes) {
+        Intent i = new Intent(ctx, Reminders.class).setAction(action);
+        PendingIntent pi = PendingIntent.getBroadcast(ctx, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        am.cancel(pi);
+        if (!on) return;
+        minutes = ((minutes % 1440) + 1440) % 1440;
+        LocalDateTime when = LocalDate.now().atTime(minutes / 60, minutes % 60);
+        if (!when.isAfter(LocalDateTime.now())) when = when.plusDays(1);
+        long ms = when.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        // not to the minute (that needs a permission only alarm-clock apps get), but it goes off in Doze too
+        try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, pi); } catch (Throwable t) { am.set(AlarmManager.RTC_WAKEUP, ms, pi); }
+    }
+
+    @Override public void onReceive(Context context, Intent intent) {
+        Context ctx = context.getApplicationContext();
+        String act = intent == null ? null : intent.getAction();
+        if (ACT_MORNING.equals(act)) morning(ctx);
+        else if (ACT_EVENING.equals(act)) evening(ctx);
+        // every case, including a restart, a clock or time-zone change and an app update: set the next ones
+        schedule(ctx);
+        TodoWidget.refresh(ctx);
+    }
+
+    // ---- the notifications ----
+
+    private static void morning(Context ctx) {
+        String t = today();
+        List<String> lines = new ArrayList<String>();
+        int dueToday = 0, overdue = 0;
+        String first = null;
+        for (JSONObject o : todos(ctx)) {
+            String d = o.optString("d");
+            if (d.isEmpty() || d.compareTo(t) > 0) continue;
+            if (d.equals(t)) dueToday++; else overdue++;
+            if (first == null) first = o.optString("t");
+            lines.add(line(o, d.equals(t) ? "" : "Overdue"));
+        }
+        if (lines.isEmpty()) return;
+        String title;
+        if (dueToday == 1 && overdue == 0) title = "Due today: " + first;
+        else if (overdue == 0) title = dueToday + " to-dos due today";
+        else if (dueToday == 0) title = overdue == 1 ? "1 to-do overdue" : overdue + " to-dos overdue";
+        else title = dueToday + " due today, " + overdue + " overdue";
+        post(ctx, NOTE_MORNING, title, lines);
+    }
+
+    private static void evening(Context ctx) {
+        String tomorrow = LocalDate.now().plusDays(1).toString();
+        List<String> lines = new ArrayList<String>();
+        String first = null;
+        for (JSONObject o : todos(ctx)) {
+            if (!tomorrow.equals(o.optString("d"))) continue;
+            if (first == null) first = o.optString("t");
+            lines.add(line(o, ""));
+        }
+        if (lines.isEmpty()) return;
+        post(ctx, NOTE_EVENING, lines.size() == 1 ? "Due tomorrow: " + first : lines.size() + " to-dos due tomorrow", lines);
+    }
+
+    private static String line(JSONObject o, String lead) {
+        StringBuilder b = new StringBuilder();
+        if (!lead.isEmpty()) b.append(lead).append(" · ");
+        String s = o.optString("s");
+        if (!s.isEmpty()) b.append(s).append(" — ");
+        b.append(o.optString("t"));
+        int p = o.optInt("p", 0);
+        if (p > 0) b.append("  ").append("!!!".substring(0, Math.min(3, p)));
+        return b.toString();
+    }
+
+    private static void post(Context ctx, int id, String title, List<String> lines) {
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null || !nm.areNotificationsEnabled()) return;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "To-do reminders", NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setDescription("What's due today each morning, and what's due tomorrow each evening");
+            nm.createNotificationChannel(ch);
+        }
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, CHANNEL) : new Notification.Builder(ctx);
+        int small = ctx.getResources().getIdentifier("ic_launcher_monochrome", "mipmap", ctx.getPackageName());
+        if (small == 0) small = android.R.drawable.ic_popup_reminder;
+        Notification.InboxStyle style = new Notification.InboxStyle();
+        for (int i = 0; i < lines.size() && i < 6; i++) style.addLine(lines.get(i));
+        if (lines.size() > 6) style.setSummaryText("and " + (lines.size() - 6) + " more");
+        b.setSmallIcon(small)
+         .setContentTitle(title)
+         .setContentText(lines.size() == 1 ? lines.get(0) : join(lines))
+         .setStyle(style)
+         .setAutoCancel(true)
+         .setCategory(Notification.CATEGORY_REMINDER)
+         .setContentIntent(openApp(ctx, id));
+        try { nm.notify(id, b.build()); } catch (Throwable t) { /* notifications not allowed */ }
+    }
+
+    private static String join(List<String> lines) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < lines.size(); i++) { if (i > 0) b.append(" · "); b.append(lines.get(i)); }
+        return b.toString();
+    }
+
+    /** Opens the app (or brings it back) when tapped. */
+    static PendingIntent openApp(Context ctx, int code) {
+        Intent open = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
+        if (open == null) open = new Intent();
+        open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(ctx, code, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+}

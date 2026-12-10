@@ -1,3 +1,11 @@
+# Streamline 0.8.6: more to-dos, reminders and widgets
+- **Subjects.** Give a to-do a subject (Maths, History, anything). Each subject gets a button above the list to show just its to-dos, with how many are open.
+- **Steps.** Break a to-do into steps and tick them off as you go; the row shows "2/4 steps" and a bar of how far along it is.
+- **Progress and priority.** A to-do without steps can have its progress set by hand (a slider, in tens). Priority is Low, Medium or High, shown as ! to !!! on the row, and there's a new "Priority" sort.
+- **Repeating to-dos.** Every day, every weekday, every week or every month. Tick one off and it moves on to its next date with its steps unticked, instead of going to Done.
+- **Reminders (Android).** Each morning, a notification of what's due today and anything overdue; each evening, what's due tomorrow. Both can be switched off or moved in Settings › To-dos, and they only come when something is due. They work with the app closed and after the phone restarts.
+- **Home-screen widgets (Android).** "To-dos" shows your next to-dos (overdue and soonest first); tap the circle to tick one off, even with the app closed. "Now playing" shows the song and cover with previous, play/pause and next. Both take your theme and colour.
+
 # Streamline 0.8.5: a new welcome, a tutorial, and one search for everything
 - **A new welcome screen.** The first time Streamline opens, a glow in your colour sweeps in and the screen rises into place a line at a time. Below it, one card with four parts, every one optional: the **Tutorial**, **Account creation/sign in** (sign in or make an account right there), **AI** (tick the free on-device models you want; it shows how big the download is) and **Design + colours** (Midnight or Classic, a ready-made accent, a hex code, or red, green and blue sliders). Start with nothing chosen and the app simply opens. Everything can be changed afterwards.
 - **A tutorial.** What the less obvious parts do, one tap each: Pods, the spec finder, the meaning and writer models, flashcards, the spinning record, top artists and recovery codes. It's on the welcome screen, and any time in Settings › About › Help.
