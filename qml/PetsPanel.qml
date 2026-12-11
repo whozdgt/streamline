@@ -271,6 +271,8 @@ Rectangle {
                                 spacing: 4
                                 Rectangle { width: 6; height: 6; radius: 3; color: cell.modelData.color; anchors.verticalCenter: parent.verticalCenter }
                                 Words {
+                                    width: Math.min(implicitWidth, cell.width - 16)
+                                    elide: Text.ElideRight
                                     wrapMode: Text.NoWrap
                                     font.pixelSize: Math.round(9.5 * fonts.scale)
                                     color: cell.modelData.color
