@@ -1097,7 +1097,8 @@ Window {
             z: 121
             visible: win.focusOpen && win.focusMinimized && focusPage.stage === "running"
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 8
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: win.dockSpace + 12          // just above the tabs (and the mini player), clear of page titles
             time: focusPage.clock(focusPage.remaining)
             onClicked: win.focusMinimized = false
         }
