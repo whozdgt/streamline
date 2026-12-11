@@ -103,7 +103,7 @@ void Fonts::importFont(const QString &source)
     if (in.size() > kMaxFontBytes) { setMessage(QStringLiteral("That file is too big for a font (over 30 MB).")); return; }
     const QByteArray data = in.readAll();
     const QString kind = fontKind(data.left(4));
-    if (kind.isEmpty()) { setMessage(QStringLiteral("That isn't a font Streamline can use. Choose a .ttf or .otf file.")); return; }
+    if (kind.isEmpty()) { setMessage(QStringLiteral("That isn't a font we can use, try choose a .ttf or .otf file.")); return; }
 
     const int id = QFontDatabase::addApplicationFontFromData(data);
     const QStringList fams = id >= 0 ? QFontDatabase::applicationFontFamilies(id) : QStringList();

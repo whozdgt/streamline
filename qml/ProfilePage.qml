@@ -45,7 +45,7 @@ Flickable {
             visible: !account.signedIn
             Layout.fillWidth: true
             spacing: 14
-            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri; text: "You're using the app as a guest. Your playlists stay on this computer." }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri; text: "You're using the app as a guest, meaning your playlists will always stay on this computer 😊" }
             Btn { label: "Sign in or create an account"; onClicked: root.signInRequested() }
         }
 
@@ -175,7 +175,7 @@ Flickable {
                 Layout.topMargin: 6; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(11 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: root.vis === "public"
                     ? "Anyone can open your profile and follow you."
-                    : "Private hides your bio, banner, playlists and listening. People must ask to follow you, and you choose who to accept. Your name, @username and picture can still be seen. New accounts start Private."
+                    : "Private means your bio, banner, playlists and listening are hidden from the public. People must ask to follow you, and you choose who to accept. Your name, @username and picture can still be seen. New accounts start Private (We value your privacy, so even if you piss me (the developer) off, everything stays private)"
             }
 
             ToggleRow { Layout.topMargin: 8; label: "Appear in search"; note: "Others can find @" + account.username; checked: root.disc; onToggled: root.disc = !root.disc }
@@ -246,8 +246,8 @@ Flickable {
                 text: account.recoveryMade === "?"
                     ? "A recovery code resets your password if you forget it. Make one here and keep it somewhere safe."
                     : account.recoveryMade === ""
-                    ? "You don't have a recovery code yet. Without one, a forgotten password can't be reset, so make one and keep it somewhere safe."
-                    : "You made your recovery code on " + account.recoveryMade + ". Lost it? Make a new one: the old one stops working."
+                    ? "You don't have a recovery code yet. Without one, a forgotten password can not be reset, so make one and (please, PLEASE) keep it somewhere safe!"
+                    : "You made your recovery code on " + account.recoveryMade + "! Congrats!! you're probably 20x safer now. Lost it? Make a new one: the old one stops working."
             }
             RowLayout {
                 Layout.topMargin: 8

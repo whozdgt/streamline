@@ -1,3 +1,6 @@
+# Streamline 0.9.7: in your own words
+- **New wording, written by the developer**, across the welcome screen, the tutorial, Pods, points and pets, friends, your profile, reminders, sign-in and updates: friendlier, chattier and more human.
+
 # Streamline 0.9.6: notes, and more in focus mode
 - **Notes.** A new part of the Study tab (next to Flashcards and Pods, and in the sidebar on a computer). Write notes with a title and an optional subject (sharing your to-do subjects' colours), search them, and add photos with your phone's camera: snap a page or the board and it's kept with the note. Everything saves as you type.
 - **Notes follow you.** When you're signed in, notes and their photos are saved to your account, so they're on every device. Notes written before signing in move to your account; signing out hides them on that phone until you sign back in.

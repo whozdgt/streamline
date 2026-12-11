@@ -77,8 +77,8 @@ Rectangle {
             visible: root.request
             width: parent.width
             spacing: 8
-            Btn { width: (parent.width - parent.spacing) / 2; height: 36; label: "Accept"; primary: false; onClicked: social.respond(root.person.id, true) }
-            Btn { width: (parent.width - parent.spacing) / 2; height: 36; label: "Decline"; primary: false; opacity: 0.7; onClicked: social.respond(root.person.id, false) }
+            Btn { width: (parent.width - parent.spacing) / 2; height: 36; label: "Accept?"; primary: false; onClicked: social.respond(root.person.id, true) }
+            Btn { width: (parent.width - parent.spacing) / 2; height: 36; label: "Decline?"; primary: false; opacity: 0.7; onClicked: social.respond(root.person.id, false) }
         }
     }
 }

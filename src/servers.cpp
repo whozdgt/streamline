@@ -171,7 +171,7 @@ void ServerClient::getJson(const QNetworkRequest &rq, const JsonDone &done, cons
         QJsonParseError pe;
         const QJsonDocument doc = QJsonDocument::fromJson(r->readAll(), &pe);
         if (pe.error != QJsonParseError::NoError) {
-            done(false, QJsonDocument(), QStringLiteral("That address answered, but not like a music server."));
+            done(false, QJsonDocument(), QStringLiteral("That address answered, but not like a music server weirdly enough."));
             return;
         }
         done(true, doc, QString());
@@ -181,7 +181,7 @@ void ServerClient::getJson(const QNetworkRequest &rq, const JsonDone &done, cons
 QString ServerClient::errorText(QNetworkReply *r) const
 {
     if (m_certChanged)
-        return QStringLiteral("The server's certificate changed since you trusted it. Remove the server and add it again if that is expected.");
+        return QStringLiteral("The server's certificate changed since you trusted it. try removing the server and add it again if that is expected.");
     if (m_notPinned)
         return QStringLiteral("The server's certificate isn't trusted, and it wasn't the one in use when you added the server. Remove the server and add it again if you expect this.");
     switch (r->error()) {

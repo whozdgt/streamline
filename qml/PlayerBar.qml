@@ -60,7 +60,7 @@ Rectangle {
         }
         QualityChip {
             visible: settings.badges && player.hasTrack && !root.compact
-            line1: player.hires ? "HI-RES " + player.codec : player.codec
+            line1: player.hires ? "HI-RES (fancy)" + player.codec : player.codec
             line2: player.quality
         }
         Item { Layout.fillWidth: true; visible: !root.compact }

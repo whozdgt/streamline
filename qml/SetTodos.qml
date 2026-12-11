@@ -75,12 +75,12 @@ ColumnLayout {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
-                text: "Reminders and the home-screen widgets are part of Streamline on Android. Set them up there; your to-dos sync when you're signed in."
+                text: "Reminders and the home-screen widgets are part of Streamline on Android. Set them up there, your to-dos sync when you're signed in."
             }
         }
         ToggleRow {
             visible: reminders.supported
-            label: "Morning summary"
+            label: "Morning summary!"
             note: "What's due today, and anything overdue"
             keepNote: true
             keywords: "reminder notification morning due today overdue assignments"
@@ -106,9 +106,9 @@ ColumnLayout {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
-                text: "Android isn't letting Streamline show notifications, so the reminders can't appear. If the button does nothing, allow them in Android's Settings › Apps › Streamline › Notifications."
+                text: "Android isn't letting us show notifications, so the reminders can't appear. If the button does nothing, allow them in Android's Settings.  (› Apps › Streamline › Notifications)"
             }
-            Flow { Layout.fillWidth: true; Btn { large: true; label: "Allow notifications"; onClicked: reminders.ask() } }
+            Flow { Layout.fillWidth: true; Btn { large: true; label: "Allow notifications?"; onClicked: reminders.ask() } }
         }
         SetBlock {
             visible: reminders.supported

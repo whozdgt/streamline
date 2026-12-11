@@ -52,10 +52,10 @@ bool validUsername(const QString &u)
 QString friendly(const QString &raw, bool signingUp)
 {
     const QString r = raw.toLower();
-    if (r.contains("already registered") || r.contains("already been registered")) return QStringLiteral("That username is taken.");
-    if (r.contains("invalid login")) return QStringLiteral("Wrong username or password.");
+    if (r.contains("already registered") || r.contains("already been registered")) return QStringLiteral("That username is taken 😢");
+    if (r.contains("invalid login")) return QStringLiteral("Wrong username or password 😪");
     if (signingUp && (r.contains("database error") || r.contains("violates")))
-        return QStringLiteral("That username can't be used. Use 3 to 20 letters, numbers or _ (some names are reserved).");
+        return QStringLiteral("That username can't be used, usernames must be 3 to 20 letters long, numbers or _ (some names are reserved (aka, for the developer)).");
     if (r.contains("rate limit")) return QStringLiteral("Too many tries. Wait a few minutes and try again.");
     return raw;
 }
@@ -127,7 +127,7 @@ bool preparePicture(bool avatar, const QString &path, QByteArray &data, QByteArr
 
     if (!avatar && (head == "GIF87a" || head == "GIF89a")) {
         if (fi.size() > kBannerMax) {
-            err = QStringLiteral("That GIF is %1 MB. The limit is 3 MB. Try a shorter clip, fewer colours or a smaller size.")
+            err = QStringLiteral("That GIF is %1 MB. The limit is 3 MB. Try use a shorter clip, fewer colours or a smaller size.")
                       .arg(QString::number(fi.size() / 1048576.0, 'f', 1));
             return false;
         }
@@ -261,7 +261,7 @@ void Account::signUp(const QString &username, const QString &password)
     if (!validUsername(u)) { fail(QStringLiteral("Usernames are 3 to 20 letters, numbers or underscores.")); return; }
     if (password.size() < 8) { fail(QStringLiteral("Use a password of at least 8 characters.")); return; }
     m_busy = true;
-    setMessage(QStringLiteral("Creating your account…"));
+    setMessage(QStringLiteral("Creating your account!!…"));
     const QJsonObject body{{"email", u + "@" + QString::fromLatin1(kEmailDomain)}, {"password", password},
                            {"data", QJsonObject{{"username", u}}}};
     request("POST", QStringLiteral("/auth/v1/signup"), QJsonDocument(body), [this, u, password](bool ok, const QJsonDocument &d, int st) {
@@ -284,7 +284,7 @@ void Account::signIn(const QString &username, const QString &password)
 void Account::passwordSignIn(const QString &u, const QString &password, const std::function<void()> &then)
 {
     m_busy = true;
-    setMessage(QStringLiteral("Signing in…"));
+    setMessage(QStringLiteral("Signing in!!…"));
     const QJsonObject body{{"email", u + "@" + QString::fromLatin1(kEmailDomain)}, {"password", password}};
     request("POST", QStringLiteral("/auth/v1/token?grant_type=password"), QJsonDocument(body),
             [this, u, then](bool ok, const QJsonDocument &d, int st) {
@@ -327,12 +327,12 @@ void Account::makeRecoveryCode(const QString &password)
             return;
         }
         const QString err = ok ? QString() : apiError(d, st);
-        if (ok) setMessage(QStringLiteral("Wrong password, so no recovery code was made."));
-        else if (err.contains(QLatin1String("too_many"))) setMessage(QStringLiteral("Too many wrong passwords. Try again in an hour."));
+        if (ok) setMessage(QStringLiteral("You've used the wrong password, so no recovery code was made."));
+        else if (err.contains(QLatin1String("too_many"))) setMessage(QStringLiteral("Too many wrong passwords. Try again in an hour's time."));
         else if (err.contains(QLatin1String("make_recovery_code")) || err.contains(QLatin1String("schema cache")))
         {
             qWarning("Recovery codes: run supabase/recovery.sql on the server");
-            setMessage(QStringLiteral("Recovery codes aren't available yet. Please try again later."));
+            setMessage(QStringLiteral("Recovery codes aren't available yet. Please try again later! (we appreciate the patience ❤️(unless you're a hacker, if so, fuck off.))"));
         }
         else setMessage(err);
     });
