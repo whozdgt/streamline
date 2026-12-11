@@ -17,6 +17,7 @@ Flickable {
     signal signInRequested()
     signal petsRequested()
     signal focusRequested()
+    signal openTodo(string id)
     readonly property color pri: settings.ink
     readonly property color muted: Qt.rgba(pri.r, pri.g, pri.b, 0.72)
 
@@ -35,36 +36,14 @@ Flickable {
         width: root.width - 2 * root.gutter
         spacing: root.compact ? 22 : 30
 
-        // ---- Midnight: a big "Home", a greeting, and where the music comes from ----
+        // ---- Midnight: where the music comes from (with more than one place) ----
         Column {
-            visible: settings.round
+            visible: settings.round && servers.count > 0
             width: parent.width
             spacing: 2
-            Text {
-                font.family: fonts.family
-                textFormat: Text.PlainText
-                height: 44
-                verticalAlignment: Text.AlignVCenter
-                text: "Home"
-                font.pixelSize: Math.round((root.compact ? 32 : 40) * fonts.scale)
-                font.weight: Font.Black
-                font.letterSpacing: -1
-                color: root.pri
-            }
-            Text {
-                font.family: fonts.family
-                textFormat: Text.PlainText
-                width: parent.width
-                elide: Text.ElideRight
-                text: (root.hour < 12 ? "Good morning" : root.hour < 18 ? "Good afternoon" : "Good evening")
-                      + (account.signedIn ? ", " + (account.displayName || account.username) : "")
-                font.pixelSize: Math.round(13 * fonts.scale)
-                color: settings.inkSoft
-            }
             Flow {
                 visible: servers.count > 0          // with only this device's music there is nothing to choose between
                 width: parent.width
-                topPadding: 14
                 spacing: 8
                 Repeater {
                     model: {
@@ -102,13 +81,20 @@ Flickable {
         // ---- who you are ----
         Row {
             id: head
-            visible: !settings.round
             width: parent.width
             spacing: root.compact ? 16 : 22
-            readonly property int pic: root.compact ? 72 : 104
+            readonly property int pic: root.compact ? (settings.round ? 84 : 72) : 104
             Item {
                 width: head.pic; height: head.pic
-                Avatar { anchors.fill: parent; source: account.signedIn ? account.avatarUrl : "" }
+                Avatar { anchors.fill: parent; anchors.margins: settings.round ? 3 : 0; radius: settings.round ? 15 : 0; source: account.signedIn ? account.avatarUrl : "" }
+                Rectangle {     // Midnight: an outline in your colour
+                    visible: settings.round
+                    anchors.fill: parent
+                    radius: 18
+                    color: "transparent"
+                    border.width: 2
+                    border.color: settings.ink
+                }
                 MouseArea { anchors.fill: parent; enabled: account.signedIn; cursorShape: Qt.PointingHandCursor; onClicked: root.openProfile() }
             }
             Column {
@@ -179,6 +165,12 @@ Flickable {
                                : modelData === "albums" ? albumsC
                                : songsC
             }
+        }
+
+        // ---- what's due soon (dated to-dos) ----
+        HomeDue {
+            width: col.width
+            onOpenTodo: (id) => root.openTodo(id)
         }
     }
 

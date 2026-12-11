@@ -1,7 +1,8 @@
 import QtQuick
 
-// Home's study pet: your active pet, how it's feeling (about what's due, what you've done today), and a way into
-// focus mode. Before your first pet, the crate waiting for you.
+// Home's study pet, as a slim banner: your active pet (worried about what's due, happy after you've done something,
+// sleepy when you haven't studied today), one line from it, and Focus. Tapping it opens your pets.
+// Before your first pet: the crate waiting for you.
 Rectangle {
     id: root
     signal petsRequested()
@@ -11,80 +12,69 @@ Rectangle {
     readonly property string mood: { points.total; todos.revision; return points.petMood() }
     readonly property string line: { points.total; todos.revision; return points.petLine() }
     visible: settings.pointsOn !== false
-    implicitHeight: visible ? Math.max(pic.height, body.implicitHeight) + 28 : 0
+    implicitHeight: visible ? Math.max(76, words.implicitHeight + 20) : 0
     radius: settings.round ? 18 : 0
-    color: settings.boxFill
+    color: ma.containsMouse ? settings.boxHover : settings.boxFill
     border.width: settings.round ? 0 : 1
     border.color: settings.boxLine
+    Accessible.role: Accessible.Button
+    Accessible.name: (hasPet ? info.name + ": " + line : "A crate is waiting") + ". Open your pets"
+    Accessible.onPressAction: root.petsRequested()
+
+    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.petsRequested() }
 
     PetImage {
         id: pic
         visible: root.hasPet
-        x: 10; y: 14
-        size: 104
+        x: 4
+        anchors.verticalCenter: parent.verticalCenter
+        size: 68
         pet: points.activePet
         mood: root.mood
         bob: true
-        Accessible.name: root.info.name + ", your study pet, looking " + (root.mood === "normal" ? "content" : root.mood)
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.petsRequested() }
     }
     Image {
-        id: crate
         visible: !root.hasPet
-        x: 14; y: 14
-        width: 96; height: 96
+        x: 8
+        anchors.verticalCenter: parent.verticalCenter
+        width: 60; height: 60
         source: "qrc:/pets/crate.png"
-        sourceSize: Qt.size(192, 192)
+        sourceSize: Qt.size(128, 128)
         smooth: true; mipmap: true
-        Accessible.role: Accessible.Graphic
-        Accessible.name: "A crate"
     }
     Column {
-        id: body
-        anchors { left: pic.right; leftMargin: 10; right: parent.right; rightMargin: 14; top: parent.top; topMargin: 14 }
-        spacing: 8
-        Rectangle {         // what the pet says
+        id: words
+        anchors { left: parent.left; leftMargin: 80; right: action.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+        spacing: 3
+        Text {
             width: parent.width
-            height: said.implicitHeight + 20
-            radius: settings.round ? 14 : 0
-            color: settings.chipFill
-            Text {
-                id: said
-                x: 12; y: 10
-                width: parent.width - 24
-                wrapMode: Text.Wrap
-                font.family: fonts.family
-                textFormat: Text.PlainText
-                font.pixelSize: Math.round(13 * fonts.scale)
-                color: settings.ink
-                text: root.hasPet ? root.line
-                      : points.freeCrates > 0 ? "You have a free crate! Open it to meet your first study pet."
-                      : "Earn " + points.crateCost + " points to open a crate and meet your first study pet."
-            }
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
+            font.family: fonts.family
+            textFormat: Text.PlainText
+            font.pixelSize: Math.round(13 * fonts.scale)
+            font.weight: Font.Bold
+            color: settings.ink
+            text: root.hasPet ? root.line
+                  : points.freeCrates > 0 ? "A free crate is waiting for you!"
+                  : "Earn " + points.crateCost + " points for your first crate"
         }
         Text {
-            visible: root.hasPet
             width: parent.width
             elide: Text.ElideRight
             font.family: fonts.family
             textFormat: Text.PlainText
             font.pixelSize: Math.round(11.5 * fonts.scale)
             color: settings.inkSoft
-            text: root.hasPet ? root.info.name + " · Lv " + root.info.level + " · " + root.info.focusLabel + " +" + root.info.bonus + "%" : ""
-        }
-        Row {
-            spacing: 8
-            Btn { label: root.hasPet ? "Focus" : "Open it"; onClicked: root.hasPet ? root.focusRequested() : root.petsRequested() }
-            Btn {
-                visible: root.hasPet
-                primary: false
-                label: points.freeCrates > 0 ? "Pets · " + points.freeCrates + " free" : "Pets"
-                onClicked: root.petsRequested()
-            }
+            text: (root.hasPet ? root.info.name + " · " : "") + points.total.toLocaleString(Qt.locale(), "f", 0) + " pts"
+                  + (points.freeCrates > 0 ? " · " + points.freeCrates + (points.freeCrates === 1 ? " free crate" : " free crates") : "")
         }
     }
-    states: State {     // no pet yet: the crate sits where the pet will
-        when: !root.hasPet
-        AnchorChanges { target: body; anchors.left: crate.right }
+    Btn {
+        id: action
+        anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+        label: root.hasPet ? "Focus" : "Open"
+        onClicked: root.hasPet ? root.focusRequested() : root.petsRequested()
     }
 }

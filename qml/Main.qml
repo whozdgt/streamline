@@ -559,6 +559,7 @@ Window {
                     onShowView: (v) => win.navigate(v)
                     onPetsRequested: win.petsOpen = true
                     onFocusRequested: win.focusOpen = true
+                    onOpenTodo: (id) => { win.navigate("todos"); if (id !== "") todosPage.openEditor(id) }
                     onMenuRequested: (path, gx, gy) => { win.menuPath = path; const q = ui.mapFromItem(null, gx, gy); win.menuX = q.x; win.menuY = q.y }
                     onOpenProfile: win.navigate("profile")
                     onSignInRequested: win.authOpen = true
