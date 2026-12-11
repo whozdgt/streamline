@@ -141,7 +141,9 @@ This is a summary, not legal advice. Check the licences before distributing bina
 
 ## Windows
 
-Download the newest build from the [windows-latest release](https://github.com/whozdgt/streamline/releases/tag/windows-latest): **Streamline-Setup.exe** installs it for your user (no administrator prompt), or unzip the portable zip anywhere and run `musicplayer.exe`. Windows may say the publisher is unknown the first time, because the files are not code-signed: choose More info, then Run anyway. Tagged releases carry the same two files.
+Download the newest build from the [windows-latest release](https://github.com/whozdgt/streamline/releases/tag/windows-latest): **Streamline-Setup.exe** installs it for your user (no administrator prompt), or unzip the portable zip anywhere and run `musicplayer.exe`. Windows builds are being set up for code signing through SignPath Foundation (see the [code signing policy](CODE_SIGNING.md)); until then Windows may say the publisher is unknown, or block the program on PCs with Smart App Control. Tagged releases carry the same two files.
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
 It is the same player: your music folder, playlists, servers, accounts, friends, lyrics and Home page all work. Differences on Windows:
 

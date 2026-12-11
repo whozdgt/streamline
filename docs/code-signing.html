@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code signing policy · Streamline</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="">
+    <a href="index.html">Streamline</a>
+    <nav><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="code-signing.html">Code signing policy</a></nav>
+  </header>
+  <h1>Code signing policy</h1>
+  <p>Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by
+  <a href="https://signpath.org">SignPath Foundation</a>.</p>
+  <p>Streamline's Windows program and installer are built from its
+  <a href="https://github.com/whozdgt/streamline">public source code</a> by GitHub Actions, on GitHub-hosted machines
+  only, and signed through SignPath. Builds of proposed changes (pull requests) are never signed. Until SignPath
+  Foundation approves the project, Windows downloads are unsigned.</p>
+
+  <h2>Team roles</h2>
+  <ul>
+    <li><strong>Authors (committers):</strong> <a href="https://github.com/whozdgt">@whozdgt</a>, who writes and merges changes.</li>
+    <li><strong>Reviewers:</strong> <a href="https://github.com/whozdgt">@whozdgt</a>, who reviews every change from anyone who isn't a committer before it's merged.</li>
+    <li><strong>Approvers:</strong> <a href="https://github.com/whozdgt">@whozdgt</a>, who approves each signing request, one per release.</li>
+  </ul>
+  <p>Every member uses multi-factor authentication for GitHub and for SignPath.</p>
+
+  <h2>What gets signed</h2>
+  <ul>
+    <li><code>musicplayer.exe</code>, the Streamline program, built from Streamline's own source code.</li>
+    <li><code>Streamline-Setup.exe</code>, the installer.</li>
+  </ul>
+  <p>Both carry the product name “Streamline” and the release's version. Libraries from other open-source projects that
+  Streamline ships with (Qt, mpv, FFmpeg, TagLib and their dependencies, listed in <code>THIRD-PARTY.txt</code> in every
+  download) are included as those projects build them and are not signed by Streamline. The installer comes with an
+  uninstaller (Settings › Apps › Streamline › Uninstall).</p>
+
+  <h2>Privacy</h2>
+  <p>Streamline only connects to other systems when you use a feature that needs them: the music servers you add, the
+  optional Streamline account, lyrics and artist pictures, and checking for updates. The
+  <a href="privacy.html">privacy policy</a> describes each one: what is sent, where to, and the setting that switches it off.</p>
+
+  <footer>Streamline is free and open source (MIT).</footer>
+</main>
+</body>
+</html>

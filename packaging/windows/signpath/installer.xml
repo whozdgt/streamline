@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "installer": signs Streamline-Setup.exe (built by Inno Setup from the signed program),
+     inside the zip GitHub uploads. Paste this into SignPath: project "streamline" > Artifact configurations > New,
+     slug "installer". -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" default-value="0.0.0" />
+  </parameters>
+  <zip-file>
+    <pe-file path="Streamline-Setup.exe" product-name="Streamline" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

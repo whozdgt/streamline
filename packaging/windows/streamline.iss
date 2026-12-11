@@ -14,6 +14,11 @@
 AppId={{B3E0A7D4-5C21-4F8A-9D36-71C4E2A9F0B8}
 AppName=Streamline
 AppVersion={#AppVersion}
+; the installer's own details (code signing checks them: product name Streamline, the release's version)
+VersionInfoProductName=Streamline
+VersionInfoProductVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
+VersionInfoDescription=Streamline installer
 AppPublisher=whozdgt
 AppPublisherURL=https://github.com/whozdgt/Streamline
 ; Installs for the current person only, so no administrator prompt is needed.
