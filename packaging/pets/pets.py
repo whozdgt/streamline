@@ -337,7 +337,7 @@ def quill(p):
 
 
 # ---------------- Transcendent ----------------
-@pet("halcyon", "Halcyon", "transcendent", "A whale made of night sky that swims between stars. About one crate in ten thousand.")
+@pet("halcyon", "Halcyon", "transcendent", "A whale made of night sky that swims between stars.")
 def halcyon(p):
     stars = [(40, 66, 1.6), (52, 58, 1.2), (66, 62, 1.8), (78, 70, 1.3), (46, 80, 1.1), (72, 84, 1.5), (58, 74, 1.0), (88, 78, 1.2)]
     st = "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff"/>' for x, y, r in stars)
