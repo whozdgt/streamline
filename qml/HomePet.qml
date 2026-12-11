@@ -56,7 +56,7 @@ Rectangle {
             font.pixelSize: Math.round(13 * fonts.scale)
             font.weight: Font.Bold
             color: settings.ink
-            text: root.hasPet ? root.line.split(". ")[0].replace(/\.$/, "") + (root.line.split(". ").length > 1 ? "." : "")      // the first sentence fits the banner
+            text: root.hasPet ? (function(f) { return /[.!?…]$/.test(f) ? f : f + "." })(root.line.split(". ")[0])      // the first sentence fits the banner
                   : points.freeCrates > 0 ? "A free crate is waiting for you!"
                   : "Earn " + points.crateCost + " points for your first crate"
         }
