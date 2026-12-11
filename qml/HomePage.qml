@@ -99,7 +99,7 @@ Flickable {
             }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.max(0, parent.width - head.pic - head.spacing - (root.compact ? 0 : 190))
+                width: Math.max(0, parent.width - head.pic - head.spacing - (root.compact ? (settings.round ? 100 : 0) : 190))      // Midnight: clear of the round buttons at the top right
                 spacing: 4
                 Text {
                     font.family: fonts.family
