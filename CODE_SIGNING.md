@@ -1,28 +1,33 @@
 # Code signing policy
 
-Streamline's Windows releases (the installer, `Streamline-Setup.exe`, and the programs and libraries inside it) are
-built from this public repository by GitHub Actions (`.github/workflows/windows.yml`) on GitHub-hosted runners.
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
-Once approved, Windows releases will be signed through the free [SignPath Foundation](https://signpath.org) programme:
-free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-Until then they are unsigned, and Windows may warn about them or block them.
+Streamline's Windows program and installer are built from this public repository by GitHub Actions
+(`.github/workflows/windows.yml`), on GitHub-hosted runners only, and signed through SignPath. Builds of pull requests
+are never signed. Until the project is approved by SignPath Foundation, Windows builds are unsigned.
 
 ## Team roles
 
-| Role | Who | What they may do |
+| Role | Members | Responsibility |
 | --- | --- | --- |
-| Authors | Anyone | Open a pull request |
-| Reviewers and approvers | [@whozdgt](https://github.com/whozdgt) | Review and merge pull requests, and approve each signing request |
+| Authors (committers) | [@whozdgt](https://github.com/whozdgt) | Write and merge changes to this repository |
+| Reviewers | [@whozdgt](https://github.com/whozdgt) | Review every change from anyone who isn't a committer before it's merged |
+| Approvers | [@whozdgt](https://github.com/whozdgt) | Approve each signing request, one per release |
 
-Only code merged into `main` is built for release, and only builds of `main` or of a version tag are sent for signing.
-Every account with these roles uses multi-factor authentication on GitHub and on SignPath.
+Every member uses multi-factor authentication for GitHub and for SignPath.
 
 ## What gets signed
 
-The Windows program and installer built from this repository, and the libraries shipped with them as far as the
-signing programme allows.
+- `musicplayer.exe`, the Streamline program, built from this repository's source.
+- `Streamline-Setup.exe`, the installer, built with Inno Setup from `packaging/windows/streamline.iss`.
+
+Both carry the product name "Streamline" and the release's version. Libraries from other open-source projects that
+Streamline ships with (Qt, mpv, FFmpeg, TagLib and their dependencies, listed in `THIRD-PARTY.txt` in every download)
+are included as their projects build them and are not signed by this project. The installer comes with an uninstaller
+(Settings › Apps › Streamline › Uninstall).
 
 ## Privacy
 
-Streamline does not send anything about you anywhere unless you use a feature that needs to, such as signing in to an
-account or streaming from a music server you added. See the [privacy policy](docs/privacy.html).
+Streamline only connects to other systems when you use a feature that needs them: the music servers you add, the
+optional Streamline account (sign-in, friends, saved points, pets and notes), lyrics and artist pictures, and checking
+for updates. The [privacy policy](https://whozdgt.github.io/streamline/privacy.html) describes each of these: what is sent, where to, and the setting that switches it off.
