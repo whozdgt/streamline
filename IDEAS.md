@@ -11,3 +11,9 @@ higher-level pets multiply more).
    Uncommon 25%, Rare 15%, Epic 8%, Legendary 1.99%, Transcendent 0.01%); duplicates level a pet up; the chosen
    pet lives on the home screen, a collection page shows what's still to find, rarer pets give small bonuses.
 3. Points, level and favourite pet on your public profile (follows the profile's privacy setting).
+
+## Decided on 11 Dec 2026 (pick up next session)
+- Pets, crates, points and level are saved to the user's profile (Supabase), not only on the phone, so they follow you
+  to any device and survive a reinstall. Guests keep them on the device and move them to the account when they sign in.
+  This brings stage 3's server storage forward into stage 2.
+- The user will make small changes to a couple of the pet designs first (board: "Streamline study pets").
