@@ -175,7 +175,7 @@ Flickable {
                 Layout.topMargin: 6; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(11 * fonts.scale); lineHeight: 1.3; color: root.muted
                 text: root.vis === "public"
                     ? "Anyone can open your profile and follow you."
-                    : "Private means your bio, banner, playlists and listening are hidden from the public. People must ask to follow you, and you choose who to accept. Your name, @username and picture can still be seen. New accounts start Private (We value your privacy, so even if you piss me (the developer) off, everything stays private)"
+                    : "Private means your bio, banner, playlists and listening are hidden from the public. People must ask to follow you, and you choose who to accept. Your name, @username and picture can still be seen. New accounts start Private (We value your privacy, so even if you annoy me (the developer), everything stays private)"
             }
 
             ToggleRow { Layout.topMargin: 8; label: "Appear in search"; note: "Others can find @" + account.username; checked: root.disc; onToggled: root.disc = !root.disc }
