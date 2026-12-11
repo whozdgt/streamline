@@ -4,13 +4,14 @@ import QtQuick
 Rectangle {
     id: root
     signal back()
+    signal petsRequested()
     property real topInset: 0
     property real bottomInset: 0
     color: settings.ground
     clip: true
 
     readonly property real through: points.levelEnd > points.levelStart
-                                    ? (points.total - points.levelStart) / (points.levelEnd - points.levelStart) : 0
+                                    ? (points.lifetime - points.levelStart) / (points.levelEnd - points.levelStart) : 0
     readonly property var badgeList: { points.total; points.bestStreak; return visible ? points.badges() : [] }
     readonly property var recentList: { points.total; return visible ? points.recent(25) : [] }
     readonly property var rules: [
@@ -20,7 +21,9 @@ Rectangle {
         { p: "−5 a day", t: "Finish a to-do late (up to −20)" },
         { p: "+1", t: "Each flashcard you review (up to 60 a day)" },
         { p: "+10", t: "Finish a study session of 5 cards or more" },
-        { p: "+5 a day", t: "Keep your streak going: 5 for each day in a row, up to 50" }
+        { p: "+5 a day", t: "Keep your streak going: 5 for each day in a row, up to 50" },
+        { p: "+1 a min", t: "Focus mode: each minute (up to 4 hours a day), and 10 more for finishing 15 minutes or longer" },
+        { p: "−250", t: "Open a crate. Your level follows every point you've earned, so spending never lowers it" }
     ]
 
     MouseArea { anchors.fill: parent }      // nothing behind it takes clicks
@@ -86,7 +89,7 @@ Rectangle {
                 Text {
                     font.family: fonts.family
                     textFormat: Text.PlainText
-                    text: "Level " + points.level + " · " + (points.levelEnd - points.total) + " to level " + (points.level + 1)
+                    text: "Level " + points.level + " · " + (points.levelEnd - points.lifetime) + " to level " + (points.level + 1)
                     font.pixelSize: Math.round(14 * fonts.scale)
                     color: settings.inkSoft
                 }
@@ -102,6 +105,13 @@ Rectangle {
                     radius: parent.radius
                     color: settings.accent
                 }
+            }
+
+            Btn {
+                width: parent.width
+                large: true
+                label: points.freeCrates > 0 ? "Your pets and crates · " + points.freeCrates + " free" : "Your pets and crates"
+                onClicked: root.petsRequested()
             }
 
             Box {
@@ -275,7 +285,9 @@ Rectangle {
                 wrapMode: Text.Wrap
                 font.pixelSize: Math.round(12 * fonts.scale)
                 color: settings.inkSoft
-                text: "Points are kept on this device. Turn them off in Settings › To-dos."
+                text: points.syncNote !== "" ? points.syncNote
+                      : account.signedIn ? "Your points and pets are saved to your account. Turn points off in Settings › To-dos."
+                      : "Points and pets are kept on this device until you sign in, then they move to your account. Turn points off in Settings › To-dos."
             }
         }
     }

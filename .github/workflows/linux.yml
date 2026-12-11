@@ -139,6 +139,29 @@ jobs:
           shot points 393x852 "--mobile --set startPoints=true" "$P"
           shot points-classic 393x852 "--mobile --set startPoints=true --set theme=classic" "$P"
           shot points-todos 393x852 "--mobile --set startView=todos" "$D $P"
+          # made-up pets: ten found, Ember active, a free crate from the last level
+          cat > /tmp/pets-base.json <<JSON
+          {"total":1240,"lifetime":3100,"lastDay":"$T0","streak":5,"best":9,"badges":["first","early10","sessions10","firstpet"],
+           "counts":{"done":31,"early":12,"cards":84,"sessions":11,"opened":14},"free":1,"levelSeen":8,
+           "pets":{"inky":1,"pebble":2,"sprout":1,"crumple":1,"bookworm":1,"pip":3,"tab":1,"hoot":1,"bramble":1,"ember":1},"active":"ember",
+           "events":[{"t":$(date +%s)000,"p":25,"w":"Finished 3 days early"}]}
+          JSON
+          echo '{"total":120,"lifetime":120,"free":1,"levelSeen":2}' > /tmp/pets-new-base.json
+          pets() { cp /tmp/pets-base.json /tmp/pets-$1.json; chmod 666 /tmp/pets-$1.json; echo "STREAMLINE_POINTS_FILE=/tmp/pets-$1.json"; }
+          shot pets-home 393x852 "--mobile" "$D $(pets a)"
+          shot pets-home-classic 393x852 "--mobile --set theme=classic" "STREAMLINE_PET_MOOD=sleepy $(pets b)"
+          cp /tmp/pets-new-base.json /tmp/pets-c.json; chmod 666 /tmp/pets-c.json
+          shot pets-home-first 393x852 "--mobile" "STREAMLINE_POINTS_FILE=/tmp/pets-c.json"
+          shot pets-page 393x852 "--mobile --set startPets=true" "$(pets d)"
+          shot pets-collection 393x852 "--mobile --set startPets=true --set startPetsScroll=true" "$(pets e)"
+          shot pets-collection-classic 393x852 "--mobile --set startPets=true --set startPetsScroll=true --set theme=classic" "$(pets f)"
+          shot pets-reveal 393x852 "--mobile --set startCrate=true" "STREAMLINE_CRATE=bao $(pets g)"
+          shot pets-levelup 393x852 "--mobile --set startCrate=true --set theme=classic" "STREAMLINE_CRATE=ember $(pets h)"
+          shot pets-desktop 1280x800 "--set startPets=true" "$(pets i)"
+          shot focus-setup 393x852 "--mobile --set startFocus=true" "STREAMLINE_FOCUS_DEMO=1 $(pets j)"
+          shot focus-running 393x852 "--mobile --set startFocus=true --set focusShot=running" "STREAMLINE_FOCUS_DEMO=1 $(pets k)"
+          shot focus-running-classic 393x852 "--mobile --set startFocus=true --set focusShot=running --set theme=classic" "STREAMLINE_FOCUS_DEMO=1 $(pets l)"
+          shot focus-done 393x852 "--mobile --set startFocus=true --set focusShot=done" "STREAMLINE_FOCUS_DEMO=1 $(pets m)"
           shot brand-welcome 393x852 "--mobile --set startScreen=true"
           shot brand-welcome-classic 393x852 "--mobile --set startScreen=true --set theme=classic"
           shot brand-about 393x852 "--mobile --set startSettings=about"

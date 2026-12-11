@@ -1,3 +1,11 @@
+# Streamline 0.9.4: study pets, crates and focus mode
+- **Study pets.** Seventeen pets to collect, drawn for Streamline, in six rarities: Common (50%), Uncommon (25%), Rare (15%), Epic (8%), Legendary (1.99%) and Transcendent (0.01%), where Halcyon the star whale and Bao the panda live.
+- **Crates.** Open one for 250 points, and get one free at every new level (plus one to start you off). Your level now follows every point you've ever earned, so spending never lowers it. A pet you already have levels up instead: level 2 at two copies, level 3 at five, and after that a copy gives 50 points back.
+- **Your pet on Home.** It sits at the top of Home and reacts: worried when something's due tomorrow or overdue, happy after you've done something, sleepy when you haven't studied today. Your active pet boosts one kind of points (cards, to-dos or your streak) by 2% to 20% depending on rarity, plus 2% a level.
+- **The collection.** Every pet, with the ones you haven't found as faint shapes. Tap one to make it your pet.
+- **Focus mode.** A timer with your pet beside you: a point a minute plus your pet's boost, and 10 more for finishing 15 minutes or longer. On Android it pins Streamline to the screen so other apps and the notification shade can't open, turns on Do Not Disturb (once you allow it) and keeps the screen awake. Holding Back and Overview leaves early, keeping the minutes so far, and an Emergency call button is always there.
+- **Saved to your account.** Points, pets and crates are saved to your account when you're signed in, so they follow you to every device. Progress made before signing in moves to the account. (The server needs `supabase/pets.sql` run once.)
+
 # Streamline 0.9.3: write on the card, choose the days, and points
 - **Write on the card.** A new flashcard is made on the card itself: type the question on the front, turn it over (Enter or the Turn over button) and type the answer on the back. Editing a card works the same way.
 - **Choose the days.** Each deck has a Spacing drop-down: Exam soon (cards come back quickly), Standard (as before), Relaxed (longer gaps) or Custom, where you pick the days for Again, Hard, Good and Easy. Later gaps grow from there.

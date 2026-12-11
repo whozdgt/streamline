@@ -362,6 +362,36 @@ def halcyon(p):
 {spark(46, 18, 5)}{spark(98, 28, 4)}{spark(16, 44, 3.5)}{spark(104, 96, 3)}'''
 
 
+@pet("bao", "Bao", "transcendent", "A panda who meditates on a cloud under a paper lantern. Even the longest revision feels calm beside Bao.")
+def bao(p):
+    spark = lambda x, y, s: f'<path d="M{x} {y-s} Q{x} {y} {x+s} {y} Q{x} {y} {x} {y+s} Q{x} {y} {x-s} {y} Q{x} {y} {x} {y-s}Z" fill="#fff"/>'
+    return f"""<defs>
+{rgrad(p+"g", [(0, "#ffd1f0", .6), (.55, "#a9f0ff", .2), (1, "#a9f0ff", 0)])}
+<linearGradient id="{p}c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc6ec"/><stop offset=".5" stop-color="#d6f6ff"/><stop offset="1" stop-color="#d9ccff"/></linearGradient>
+{rgrad(p+"l", [(0, "#fff7c2", 1), (.7, "#ffb347", 1), (1, "#ff7a3d", 1)])}
+<linearGradient id="{p}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7ad1"/><stop offset=".33" stop-color="#ffd36a"/><stop offset=".66" stop-color="#6affc9"/><stop offset="1" stop-color="#7aa8ff"/></linearGradient></defs>
+<circle cx="60" cy="62" r="56" fill="url(#{p}g)"/>
+<path d="M14 104 C10 96 18 88 26 92 C28 84 40 82 44 90 C50 84 62 86 62 94 C68 88 80 88 82 96 C88 90 102 92 102 100 C110 100 112 108 104 110 L20 110 C12 110 10 106 14 104Z" fill="url(#{p}c)"/>
+<ellipse cx="60" cy="88" rx="26" ry="16" fill="#fbfbfb"/>
+<ellipse cx="38" cy="92" rx="9" ry="7" fill="#26242e"/><ellipse cx="82" cy="92" rx="9" ry="7" fill="#26242e"/>
+<ellipse cx="60" cy="74" rx="22" ry="18" fill="#fbfbfb"/>
+<path d="M80 84 L100 28" stroke="#6fae52" stroke-width="2.6" stroke-linecap="round"/><path d="M86.5 66 l3 1 M93 48 l3 1" stroke="#4f8a3a" stroke-width="1.4"/>
+<path d="M40 72 C34 76 34 86 40 90 L46 86 C44 80 44 76 46 72Z" fill="#26242e"/><path d="M80 72 C86 76 86 86 80 90 L74 86 C76 80 76 76 74 72Z" fill="#26242e"/>
+<path d="M42 70 Q60 64 78 70" stroke="url(#{p}r)" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+<circle cx="60" cy="46" r="24" fill="#fbfbfb"/>
+<circle cx="40" cy="28" r="8.5" fill="#26242e"/><circle cx="80" cy="28" r="8.5" fill="#26242e"/>
+<circle cx="40" cy="28" r="1.4" fill="#ffd36a"/><circle cx="82" cy="26" r="1.1" fill="#a9f0ff"/>
+<ellipse cx="50" cy="46" rx="7" ry="8.5" transform="rotate(25 50 46)" fill="#26242e"/>
+<ellipse cx="70" cy="46" rx="7" ry="8.5" transform="rotate(-25 70 46)" fill="#26242e"/>
+{face(60, 46, gap=10, r=3, light=True, mouth="smile", cheek="#ff9ad5")}
+<ellipse cx="60" cy="50" rx="2.6" ry="1.8" fill="#26242e"/>
+<path d="M100 28 L100 44" stroke="#8a6b3a" stroke-width="1.2"/>
+<path d="M94 46 C94 42 106 42 106 46 L107 60 C107 64 93 64 93 60Z" fill="url(#{p}l)"/>
+<rect x="94" y="44" width="12" height="2.5" rx="1" fill="#c4452a"/><rect x="93" y="60" width="14" height="2.5" rx="1" fill="#c4452a"/>
+<path d="M100 63 L100 68" stroke="#ff7a3d" stroke-width="1.5"/>
+{spark(20, 40, 5)}{spark(30, 16, 3)}{spark(106, 82, 3.5)}{spark(14, 70, 2.8)}"""
+
+
 TIERS = {
     "common": ("Common", 50.0, "#9aa3ad"),
     "uncommon": ("Uncommon", 25.0, "#4cc36a"),

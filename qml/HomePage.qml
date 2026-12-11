@@ -15,6 +15,8 @@ Flickable {
     signal menuRequested(string path, real gx, real gy)
     signal openProfile()
     signal signInRequested()
+    signal petsRequested()
+    signal focusRequested()
     readonly property color pri: settings.ink
     readonly property color muted: Qt.rgba(pri.r, pri.g, pri.b, 0.72)
 
@@ -151,6 +153,13 @@ Flickable {
                     color: root.muted
                 }
             }
+        }
+
+        // ---- your study pet (points on) ----
+        HomePet {
+            width: col.width
+            onPetsRequested: root.petsRequested()
+            onFocusRequested: root.focusRequested()
         }
 
         // ---- the sections ----
