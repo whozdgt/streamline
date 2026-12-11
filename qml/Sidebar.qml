@@ -100,6 +100,7 @@ Rectangle {
                 }
             }
             NavItem { width: parent.width; text: "Pods"; active: root.view === "pods"; onClicked: root.select("pods") }
+            NavItem { width: parent.width; text: "Notes"; active: root.view === "notes"; onClicked: root.select("notes") }
             NavItem {
                 width: parent.width; text: "To-dos"
                 active: root.view === "todos"

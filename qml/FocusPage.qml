@@ -7,6 +7,7 @@ import QtQuick.Shapes
 Rectangle {
     id: root
     signal back()
+    signal toolRequested(string k)            // notes | camera | cards | todos | music: open that part of Streamline, focus keeps running
     property real topInset: 0
     property real bottomInset: 0
     property string stage: "setup"            // setup | running | done
@@ -17,6 +18,8 @@ Rectangle {
     property bool wasPinned: false
     property int earned: 0
     property bool finishedAll: false
+    property bool away: false                 // the camera app is open for a photo: not leaving
+    property string sessionNote: ""           // the note the camera's photos go into this session
     color: settings.ground
     clip: true
 
@@ -36,6 +39,7 @@ Rectangle {
         elapsed = 0
         wasPinned = false
         confirming = false
+        sessionNote = ""
         stage = "running"
         focusMode.start(settings.focusQuiet !== false)
     }
@@ -57,7 +61,7 @@ Rectangle {
     }
 
     Component.onCompleted: {          // CI pictures: the timer part-way through, or the end
-        if (settings.focusShot === "running") { minutes = 25; startedAt = Date.now() - 754000; elapsed = 754; stage = "running" }
+        if (settings.focusShot === "running" || settings.focusShot === "pill") { minutes = 25; startedAt = Date.now() - 754000; elapsed = 754; stage = "running" }
         else if (settings.focusShot === "done") { minutes = 25; elapsed = 1500; earned = 38; finishedAll = true; stage = "done" }
     }
 
@@ -67,7 +71,7 @@ Rectangle {
         running: root.running && settings.focusShot === undefined
         onTriggered: {
             root.elapsed = Math.floor((Date.now() - root.startedAt) / 1000)
-            if (focusMode.supported) {           // left with Back and Overview: the session ends there
+            if (focusMode.supported && !root.away) {     // left with Back and Overview: the session ends there
                 const p = focusMode.pinned()
                 if (p) root.wasPinned = true
                 else if (root.wasPinned) { root.finish(false); return }
@@ -202,6 +206,33 @@ Rectangle {
     }
 
     // ---- the timer ----
+    component Tool: Item {
+        property string icon
+        property string label
+        signal clicked()
+        width: 72; height: 72
+        Accessible.role: Accessible.Button
+        Accessible.name: label
+        Accessible.onPressAction: clicked()
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 48; height: 48
+            radius: settings.round ? 24 : 0
+            color: tma.containsMouse ? settings.boxHover : settings.boxFill
+            border.width: settings.round ? 0 : 1
+            border.color: settings.boxLine
+            Icon { anchors.centerIn: parent; name: parent.parent.icon; size: 22; color: settings.ink }
+        }
+        Words {
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
+            text: parent.label
+            wrapMode: Text.NoWrap
+            font.pixelSize: Math.round(11 * fonts.scale)
+            color: settings.inkSoft
+        }
+        MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
+    }
+
     Item {
         anchors.fill: parent
         visible: root.stage !== "setup"
@@ -209,12 +240,14 @@ Rectangle {
         Column {
             width: Math.min(root.width - 48, 420)
             x: (root.width - width) / 2
-            y: root.topInset + Math.max(24, (root.height - root.topInset - root.bottomInset - 640) / 2)
-            spacing: 14
+            y: root.topInset + Math.max(16, Math.min(60, (root.height - root.topInset - root.bottomInset - 760) / 2))
+            spacing: 12
 
             Item {          // the ring, with the pet inside
+                id: ring
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 260; height: 260
+                readonly property int d: root.height < 760 ? 190 : 230
+                width: d; height: d
                 Shape {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
@@ -222,7 +255,7 @@ Rectangle {
                         strokeWidth: 10
                         strokeColor: Qt.rgba(settings.ink.r, settings.ink.g, settings.ink.b, 0.13)
                         fillColor: "transparent"
-                        PathAngleArc { centerX: 130; centerY: 130; radiusX: 122; radiusY: 122; startAngle: 0; sweepAngle: 360 }
+                        PathAngleArc { centerX: ring.d / 2; centerY: ring.d / 2; radiusX: ring.d / 2 - 8; radiusY: ring.d / 2 - 8; startAngle: 0; sweepAngle: 360 }
                     }
                     ShapePath {
                         strokeWidth: 10
@@ -230,7 +263,7 @@ Rectangle {
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         PathAngleArc {
-                            centerX: 130; centerY: 130; radiusX: 122; radiusY: 122; startAngle: -90
+                            centerX: ring.d / 2; centerY: ring.d / 2; radiusX: ring.d / 2 - 8; radiusY: ring.d / 2 - 8; startAngle: -90
                             sweepAngle: 360 * Math.min(1, root.elapsed / Math.max(1, root.minutes * 60))
                         }
                     }
@@ -238,19 +271,19 @@ Rectangle {
                 PetImage {
                     anchors.centerIn: parent
                     visible: root.hasPet
-                    size: 168
+                    size: ring.d * 0.64
                     pet: points.activePet
                     mood: root.stage === "done" ? "happy" : "normal"
                     bob: true
                     Accessible.name: root.info.name || ""
                 }
-                LogoMark { anchors.centerIn: parent; visible: !root.hasPet; size: 110 }
+                LogoMark { anchors.centerIn: parent; visible: !root.hasPet; size: ring.d * 0.42 }
             }
             Words {
                 anchors.horizontalCenter: parent.horizontalCenter
                 wrapMode: Text.NoWrap
                 text: root.stage === "done" ? (root.earned > 0 ? "+" + root.earned + " points" : "Done") : root.clock(root.remaining)
-                font.pixelSize: Math.round(56 * fonts.scale)
+                font.pixelSize: Math.round(52 * fonts.scale)
                 font.weight: Font.Black
                 Accessible.role: Accessible.StaticText
                 Accessible.name: root.stage === "done" ? text : Math.ceil(root.remaining / 60) + " minutes left"
@@ -265,13 +298,70 @@ Rectangle {
                       : (root.hasPet ? root.info.name + " is focusing with you" + (root.bonus > 0 ? " · +" + root.bonus + "%" : "") : "Focusing")
                         + " · " + root.sofar + " points so far"
             }
+
+            Row {           // what you can use without leaving focus
+                visible: root.running && !root.confirming
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 4
+                Tool { icon: "doc"; label: "Notes"; onClicked: root.toolRequested("notes") }
+                Tool { visible: focusMode.supported; icon: "camera"; label: "Camera"; onClicked: root.toolRequested("camera") }
+                Tool { icon: "cards"; label: "Cards"; onClicked: root.toolRequested("cards") }
+                Tool { icon: "checklist"; label: "To-dos"; onClicked: root.toolRequested("todos") }
+            }
+
+            Rectangle {     // music
+                visible: root.running && !root.confirming
+                width: parent.width
+                height: 60
+                radius: settings.round ? 16 : 0
+                color: settings.boxFill
+                border.width: settings.round ? 0 : 1
+                border.color: settings.boxLine
+                Column {
+                    anchors { left: parent.left; leftMargin: 16; right: musicBtns.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    spacing: 2
+                    Words { width: parent.width; wrapMode: Text.NoWrap; elide: Text.ElideRight; font.weight: Font.Bold; text: player.hasTrack ? player.title : "No music playing" }
+                    Words {
+                        width: parent.width; wrapMode: Text.NoWrap; elide: Text.ElideRight
+                        font.pixelSize: Math.round(11.5 * fonts.scale); color: settings.inkSoft
+                        text: player.hasTrack ? player.artist : "Pick something to focus to"
+                    }
+                }
+                Row {
+                    id: musicBtns
+                    anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    spacing: 2
+                    Repeater {
+                        model: player.hasTrack ? [{ i: "prev", t: "Previous song" }, { i: player.playing ? "pause" : "play", t: player.playing ? "Pause" : "Play" }, { i: "next", t: "Next song" }]
+                                               : [{ i: "song", t: "Choose music" }]
+                        Item {
+                            required property var modelData
+                            width: 44; height: 44
+                            Accessible.role: Accessible.Button
+                            Accessible.name: modelData.t
+                            Icon { anchors.centerIn: parent; name: parent.modelData.i; size: 22; color: settings.ink }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    const i = parent.modelData.i
+                                    if (i === "prev") player.prev()
+                                    else if (i === "next") player.next()
+                                    else if (i === "song") root.toolRequested("music")
+                                    else player.toggle()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         Column {            // End early, emergency call / Done
             width: Math.min(root.width - 48, 420)
             x: (root.width - width) / 2
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: root.bottomInset + 28
+            anchors.bottomMargin: root.bottomInset + 24
             spacing: 10
 
             Rectangle {     // "End early?"
@@ -295,21 +385,25 @@ Rectangle {
                     }
                 }
             }
-            Btn {
+            Row {
                 visible: root.running && !root.confirming
                 width: parent.width
-                large: true
-                primary: false
-                label: "End early"
-                onClicked: root.confirming = true
-            }
-            Btn {
-                visible: root.running && focusMode.supported
-                width: parent.width
-                large: true
-                primary: false
-                label: "Emergency call"
-                onClicked: { root.finish(false); focusMode.emergency() }
+                spacing: 10
+                Btn {
+                    width: focusMode.supported ? (parent.width - 10) / 2 : parent.width
+                    large: true
+                    primary: false
+                    label: "End early"
+                    onClicked: root.confirming = true
+                }
+                Btn {
+                    visible: focusMode.supported
+                    width: (parent.width - 10) / 2
+                    large: true
+                    primary: false
+                    label: "Emergency call"
+                    onClicked: { root.finish(false); focusMode.emergency() }
+                }
             }
             Btn {
                 visible: root.stage === "done"

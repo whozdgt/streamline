@@ -215,7 +215,7 @@ Flickable {
             ToggleRow {
                 Layout.topMargin: 8
                 label: "Sync my top artists"
-                note: stats.needsSetup ? "The server needs a one-time update first (supabase/top_artists.sql)"
+                note: stats.needsSetup ? "Top artists aren't available yet. Check back soon."
                                        : "Counts your plays on all your devices together"
                 checked: stats.syncOn
                 onToggled: stats.syncOn = !stats.syncOn

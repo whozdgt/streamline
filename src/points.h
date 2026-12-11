@@ -21,7 +21,7 @@ class Account;
 //  - focus mode: 1 a minute (up to 4 hours a day), and 10 more for finishing a session of 15 minutes or longer.
 // Two numbers: the points you can spend (total) and every point you've earned (lifetime). Levels follow lifetime, so
 // opening a crate never lowers your level: level n starts at 50 * n * (n - 1) (0, 100, 300, 600, 1000, ...).
-// Crates cost 250, and every new level gives one free. Rarities: Common 50%, Uncommon 25%, Rare 15%, Epic 8%,
+// Crates cost 100, and every new level gives one free. Rarities: Common 50%, Uncommon 25%, Rare 15%, Epic 8%,
 // Legendary 1.99%, Transcendent 0.01%. A pet you already have levels up instead: level 2 at 2 copies, 3 at 5; after
 // that a copy gives 50 points back. Your active pet boosts one kind of points (cards, to-dos or your streak; the two
 // Transcendent pets boost everything) by 2, 4, 6, 8, 12 or 20% by rarity, plus 2% for each level after the first, and
@@ -57,7 +57,7 @@ public:
     int bestStreak() const { return m_best; }
     bool activeToday() const;
     int freeCrates() const { return m_free; }
-    int crateCost() const { return 250; }
+    int crateCost() const { return 100; }
     QString activePet() const { return m_active; }
     int found() const { return int(m_pets.size()); }
     int petCount() const;

@@ -561,7 +561,7 @@ void Points::pull()
         if (!m_account || m_account->uid() != uid) return;
         if (!ok) {
             m_syncNote = status == 404 || status == 400
-                ? QStringLiteral("Saving pets to your account needs a one-time server update (supabase/pets.sql).")
+                ? (qWarning("Points: run supabase/pets.sql on the server"), QStringLiteral("Your pets can't be saved to your account yet. They're safe on this device."))
                 : QStringLiteral("Couldn't reach your account. Your points are safe on this device.");
             emit changed();
             return;
@@ -617,7 +617,7 @@ void Points::push()
     m_account->call("POST", QStringLiteral("/rest/v1/study_progress?on_conflict=user_id"), QJsonDocument(QJsonArray{row}),
                     [this](bool ok, const QJsonDocument &, int status) {
         const QString note = ok ? QString()
-            : status == 404 || status == 400 ? QStringLiteral("Saving pets to your account needs a one-time server update (supabase/pets.sql).")
+            : status == 404 || status == 400 ? (qWarning("Points: run supabase/pets.sql on the server"), QStringLiteral("Your pets can't be saved to your account yet. They're safe on this device."))
                                              : QStringLiteral("Couldn't save to your account just now. It'll try again.");
         if (note != m_syncNote) { m_syncNote = note; emit changed(); }
     }, {{"Prefer", "resolution=merge-duplicates,return=minimal"}});

@@ -162,6 +162,21 @@ jobs:
           shot focus-running 393x852 "--mobile --set startFocus=true --set focusShot=running" "STREAMLINE_FOCUS_DEMO=1 $(pets k)"
           shot focus-running-classic 393x852 "--mobile --set startFocus=true --set focusShot=running --set theme=classic" "STREAMLINE_FOCUS_DEMO=1 $(pets l)"
           shot focus-done 393x852 "--mobile --set startFocus=true --set focusShot=done" "STREAMLINE_FOCUS_DEMO=1 $(pets m)"
+          # made-up notes: three, one with a photo of a page
+          mkdir -p /tmp/notesdemo/note-photos && cp packaging/ci/note-photo.jpg /tmp/notesdemo/note-photos/demo1.jpg
+          NOW=$(date +%s)000
+          cat > /tmp/notesdemo/notes.json <<JSON
+          {"notes":[
+           {"id":"a1","owner":"","title":"Titration practical","body":"Method from today's lab. Concordant titres within 0.10 cm3.\nMean titre 23.45 cm3, so the HCl was 0.094 mol/dm3.\nAsk about the rough titre.","subject":"Chemistry","photos":["demo1.jpg"],"created":$NOW,"updated":$NOW,"deleted":false},
+           {"id":"a2","owner":"","title":"Causes of WW1","body":"MAIN: militarism, alliances, imperialism, nationalism. Then the spark: Sarajevo, June 1914.","subject":"History","photos":[],"created":$NOW,"updated":$((NOW-86400000)),"deleted":false},
+           {"id":"a3","owner":"","title":"Quadratics: completing the square","body":"x^2 + 6x + 5 = (x + 3)^2 - 4. Turning point (-3, -4).","subject":"Maths","photos":[],"created":$NOW,"updated":$((NOW-3*86400000)),"deleted":false}]}
+          JSON
+          N="STREAMLINE_NOTES_DIR=/tmp/notesdemo"
+          shot notes-list 393x852 "--mobile --set startView=notes" "$D $N"
+          shot notes-open 393x852 "--mobile --set startView=notes --set startNote=true" "$D $N"
+          shot notes-open-classic 393x852 "--mobile --set startView=notes --set startNote=true --set theme=classic" "$D $N"
+          shot notes-desktop 1280x800 "--set startView=notes --set startNote=true" "$D $N"
+          shot focus-pill 393x852 "--mobile --set startFocus=true --set focusShot=pill --set startView=notes" "STREAMLINE_FOCUS_DEMO=1 $N $(pets n)"
           shot brand-welcome 393x852 "--mobile --set startScreen=true"
           shot brand-welcome-classic 393x852 "--mobile --set startScreen=true --set theme=classic"
           shot brand-about 393x852 "--mobile --set startSettings=about"

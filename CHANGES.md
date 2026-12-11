@@ -1,3 +1,10 @@
+# Streamline 0.9.6: notes, and more in focus mode
+- **Notes.** A new part of the Study tab (next to Flashcards and Pods, and in the sidebar on a computer). Write notes with a title and an optional subject (sharing your to-do subjects' colours), search them, and add photos with your phone's camera: snap a page or the board and it's kept with the note. Everything saves as you type.
+- **Notes follow you.** When you're signed in, notes and their photos are saved to your account, so they're on every device. Notes written before signing in move to your account; signing out hides them on that phone until you sign back in.
+- **Focus mode can do more.** While a session runs: Notes, Camera, Cards and To-dos are a tap away without ending it (a bar at the top shows the time left and takes you back), and you can play, pause and skip your music from the focus screen. The camera's photos go into a note for the session, and Streamline pins itself again when you're back.
+- **Crates cost 100 points** (were 250).
+- **No more setup messages.** A few messages meant for whoever runs the server (naming setup files) showed in the app; they now say plainly what isn't available yet.
+
 # Streamline 0.9.5: sharper pets
 - **Sharper pets.** Every pet, its moods and the crate are drawn at 512 px in full colour (they were 192 px), so they stay crisp on large, high-resolution screens and the gradients no longer show stripes.
 - **Clearer crate odds.** Under each rarity it now says how many of its pets you've found ("1 of 3 found"), apart from its chance per crate on the right.

@@ -80,6 +80,13 @@ public:
     {
         request(verb, path, body, done, true, extra);
     }
+    // For notes' photos: a file in one of your own storage folders (<bucket>/<your id>/<name>).
+    void storePut(const QString &bucket, const QString &name, const QByteArray &data, const QByteArray &mime, const Reply &done)
+    {
+        putObject(bucket, m_uid + QLatin1Char('/') + name, data, mime, done);
+    }
+    void storeRemove(const QString &bucket, const QString &name) { removeObject(bucket, m_uid + QLatin1Char('/') + name); }
+    void storeGet(const QString &bucket, const QString &name, const std::function<void(bool ok, const QByteArray &data)> &done);
     // kind is "avatar" or "banner". source is a file path or file:// URL.
     Q_INVOKABLE void uploadImage(const QString &kind, const QString &source);
     Q_INVOKABLE void removeImage(const QString &kind);

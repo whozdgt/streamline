@@ -102,3 +102,30 @@ void FocusMode::emergency()
     env.checkAndClearExceptions();
 #endif
 }
+
+QString FocusMode::camera(const QString &path)
+{
+#ifdef Q_OS_ANDROID
+    const QJniObject ctx = context();
+    if (!ctx.isValid()) return QStringLiteral("none");
+    const QJniObject r = QJniObject::callStaticObjectMethod(kClass, "camera", "(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;",
+                                                            ctx.object(), QJniObject::fromString(path).object<jstring>());
+    QJniEnvironment env;
+    if (env.checkAndClearExceptions()) return QStringLiteral("none");
+    return r.toString();
+#else
+    Q_UNUSED(path);
+    return QStringLiteral("none");
+#endif
+}
+
+void FocusMode::repin()
+{
+#ifdef Q_OS_ANDROID
+    const QJniObject ctx = context();
+    if (!ctx.isValid()) return;
+    QJniObject::callStaticMethod<void>(kClass, "repin", "(Landroid/content/Context;)V", ctx.object());
+    QJniEnvironment env;
+    env.checkAndClearExceptions();
+#endif
+}

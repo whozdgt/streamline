@@ -23,7 +23,7 @@ Rectangle {
         { p: "+10", t: "Finish a study session of 5 cards or more" },
         { p: "+5 a day", t: "Keep your streak going: 5 for each day in a row, up to 50" },
         { p: "+1 a min", t: "Focus mode: each minute (up to 4 hours a day), and 10 more for finishing 15 minutes or longer" },
-        { p: "−250", t: "Open a crate. Your level follows every point you've earned, so spending never lowers it" }
+        { p: "−100", t: "Open a crate. Your level follows every point you've earned, so spending never lowers it" }
     ]
 
     MouseArea { anchors.fill: parent }      // nothing behind it takes clicks
