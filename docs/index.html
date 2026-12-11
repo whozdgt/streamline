@@ -4,28 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Streamline</title>
+<meta name="description" content="Your music and your revision in one app: play your own music, study with flashcards, notes and to-dos, and focus with a study pet beside you. Free, no ads.">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
+<main class="home">
   <header>
     <img src="icon.png" alt="">
     <a href="index.html">Streamline</a>
-    <nav><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete account</a></nav>
+    <nav><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/whozdgt/streamline">Source code</a></nav>
   </header>
-  <h1>A music player for the music you already have</h1>
-  <p>Streamline plays the files on your phone or computer, and streams from your own Navidrome, Subsonic or Jellyfin
-  server, without re-encoding. Lyrics, artist pictures, playlists and an optional account to follow friends. No ads,
-  no tracking.</p>
-  <ul>
-    <li><a href="privacy.html">Privacy policy</a></li>
-    <li><a href="terms.html">Terms of use</a></li>
-    <li><a href="delete-account.html">Delete your account</a></li>
-    <li><a href="https://github.com/whozdgt/streamline">Source code and downloads</a></li>
-    <li><a href="https://github.com/whozdgt/streamline/issues">Support</a></li>
-  </ul>
-  <footer>Streamline is free and open source (MIT).</footer>
+
+  <section class="hero">
+    <h1>Your music and your revision, in one app.</h1>
+    <p class="lead">Streamline plays the music you already have, and gives you everything you need to study alongside it:
+    flashcards, notes, to-dos with reminders, and a focus timer with a little study pet that keeps you company.</p>
+
+    <div class="get">
+      <!-- The button picks your device. Without scripts it simply lists them all below. -->
+      <a id="get" class="button" href="https://github.com/whozdgt/streamline/releases">Download Streamline</a>
+      <p id="get-note" class="muted">Free, with no ads and no tracking.</p>
+    </div>
+  </section>
+
+  <section class="shots" aria-label="Screenshots">
+    <img src="shot-home.jpg" width="393" height="852" alt="Streamline's Home: a study pet with a reminder about a to-do, your points, and your music">
+    <img src="shot-focus.jpg" width="393" height="852" alt="Focus mode: a timer ring around your study pet, with notes, camera, flashcards and to-dos a tap away">
+  </section>
+
+  <section class="what">
+    <div>
+      <h2>Music</h2>
+      <p>Plays the songs on your phone or computer, or streams from your own music server, exactly as they are. Lyrics,
+      playlists, and friends if you'd like them.</p>
+    </div>
+    <div>
+      <h2>Study</h2>
+      <p>Flashcards that bring back what you're about to forget, notes with photos of the board, and to-dos that remind
+      you before they're due.</p>
+    </div>
+    <div>
+      <h2>Focus</h2>
+      <p>Start a timer and your phone stays on Streamline until it's done. You earn points as you go, and spend them on
+      crates of study pets to collect.</p>
+    </div>
+  </section>
+
+  <section id="all">
+    <h2>All downloads</h2>
+    <ul class="downloads">
+      <li><a data-os="android" href="https://github.com/whozdgt/streamline/releases/download/android-latest/Streamline-android.apk">Android</a> <span class="muted">· the app (.apk); Android asks you to allow installing it</span></li>
+      <li><a data-os="windows" href="https://github.com/whozdgt/streamline/releases/download/windows-latest/Streamline-Setup.exe">Windows</a> <span class="muted">· installer for Windows 10 and 11</span></li>
+      <li><a data-os="mac" href="https://github.com/whozdgt/streamline/releases/download/apple-latest/Streamline-mac.dmg">Mac</a> <span class="muted">· disk image (.dmg)</span></li>
+      <li><a data-os="linux" href="https://github.com/whozdgt/streamline/releases/download/linux-latest/streamline-x86_64.pkg.tar.zst">Linux</a> <span class="muted">· package for Arch Linux</span></li>
+      <li>iPhone and iPad <span class="muted">· not in the App Store yet</span></li>
+    </ul>
+    <p class="muted">Streamline updates itself: Settings › About › Update now.</p>
+  </section>
+
+  <footer>Streamline is free and open source (MIT). <a href="https://github.com/whozdgt/streamline/issues">Support</a> ·
+  <a href="delete-account.html">Delete your account</a></footer>
 </main>
+
+<script>
+// Pick the download for this device. Everything is in the list below anyway, so nothing is lost if this guesses wrong.
+(function () {
+  var ua = navigator.userAgent || "";
+  var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+  var touchMac = /Mac/.test(platform) && navigator.maxTouchPoints > 1;      // iPads say they're Macs
+  var os = /Android/i.test(ua) ? "android"
+         : (/iPhone|iPad|iPod/.test(ua) || touchMac) ? "ios"
+         : /Win/i.test(platform) || /Windows/i.test(ua) ? "windows"
+         : /Mac/i.test(platform) || /Mac OS X/.test(ua) ? "mac"
+         : /Linux|X11|CrOS/i.test(platform + ua) ? "linux" : "";
+  var names = { android: "Android", windows: "Windows", mac: "Mac", linux: "Linux" };
+  var notes = {
+    android: "For Android 9 and newer. Your phone will ask you to allow installing apps from your browser: that's expected.",
+    windows: "For Windows 10 and 11. Windows may warn that it doesn't know the publisher yet, and PCs with Smart App Control turned on won't run it until Streamline is signed.",
+    mac: "For macOS. The first time, right-click Streamline and choose Open.",
+    linux: "A package for Arch Linux. On other Linux systems, see all downloads below."
+  };
+  var button = document.getElementById("get"), note = document.getElementById("get-note");
+  if (os === "ios") {
+    button.textContent = "See all downloads";
+    button.href = "#all";
+    note.textContent = "Streamline isn't on iPhone and iPad yet. It's on Android, Windows, Mac and Linux.";
+    return;
+  }
+  var link = os && document.querySelector('a[data-os="' + os + '"]');
+  if (!link) { button.textContent = "See all downloads"; button.href = "#all"; return; }
+  button.textContent = "Download for " + names[os];
+  button.href = link.href;
+  note.textContent = notes[os] + " Free, with no ads.";
+  link.parentNode.classList.add("this-device");
+})();
+</script>
 </body>
 </html>
