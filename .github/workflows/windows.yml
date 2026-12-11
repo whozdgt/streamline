@@ -8,7 +8,9 @@ name: windows
 #    download the newest Windows build from.
 #
 # The program is built with MSYS2's MinGW toolchain, the same Qt 6, mpv and TagLib the Linux build uses.
-# The files are not code-signed, so Windows SmartScreen shows "unknown publisher" the first time (More info > Run anyway).
+# Code signing (CODE_SIGNING.md): once SignPath Foundation has approved the project and the SIGNPATH_API_TOKEN secret and
+# the SIGNPATH_ORGANIZATION_ID variable are set, builds of main and of version tags send the program, then the installer,
+# to SignPath; each waits for an approver to say yes. Without them (and for pull requests) the files stay unsigned.
 on:
   push:
     branches: [main]
@@ -32,7 +34,7 @@ env:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 300      # signing waits for a person to approve it
     defaults:
       run:
         shell: msys2 {0}
@@ -121,10 +123,57 @@ jobs:
             echo "::warning title=interface errors::$(grep -E '(qrc:|qml).*(error|Error|is not a type|Cannot assign|ReferenceError|TypeError)' ../ui.log | head -20 | esc)"
           fi
 
-      - name: Portable zip
+      # ---- code signing (SignPath Foundation), see CODE_SIGNING.md ----
+      - name: Signing set up?
+        id: signing
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
         run: |
           ver="$(sed -n 's/^project(musicplayer VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
           echo "VER=$ver" >> "$GITHUB_ENV"
+          if [ -n "$TOKEN" ] && [ -n "$ORG" ] && [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+            echo "Signing: version $ver goes to SignPath (an approver has to say yes on signpath.io)."
+          else
+            echo "Signing: not set up (or a pull request), so this build stays unsigned."
+          fi
+
+      - name: The program, to sign
+        id: program-unsigned
+        if: steps.signing.outputs.on == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: program-unsigned
+          path: dist/musicplayer.exe
+          retention-days: 1
+
+      - name: Sign the program
+        if: steps.signing.outputs.on == 'true'
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: streamline
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: program
+          github-artifact-id: ${{ steps.program-unsigned.outputs.artifact-id }}
+          parameters: |
+            version: "${{ env.VER }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200      # time for the approver to see the request and say yes
+          output-artifact-directory: signed-program
+
+      - name: Use the signed program
+        if: steps.signing.outputs.on == 'true'
+        run: |
+          cp signed-program/musicplayer.exe dist/musicplayer.exe
+          echo "signed program in place"
+
+      - name: Portable zip
+        run: |
+          ver="$VER"
           mv dist Streamline
           zip -qr "Streamline-${ver}-windows-x64.zip" Streamline
           mv Streamline dist
@@ -138,6 +187,35 @@ jobs:
           & $iscc "/DAppVersion=${env:VER}" "/DDistDir=$PWD\dist" "/DOutDir=$PWD" "packaging\windows\streamline.iss"
           if ($LASTEXITCODE -ne 0) { Write-Host "::error title=installer::Inno Setup failed"; exit 1 }
           Get-ChildItem Streamline-Setup.exe
+
+      - name: The installer, to sign
+        id: installer-unsigned
+        if: steps.signing.outputs.on == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-unsigned
+          path: Streamline-Setup.exe
+          retention-days: 1
+
+      - name: Sign the installer
+        if: steps.signing.outputs.on == 'true'
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: streamline
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.installer-unsigned.outputs.artifact-id }}
+          parameters: |
+            version: "${{ env.VER }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed-installer
+
+      - name: Use the signed installer
+        if: steps.signing.outputs.on == 'true'
+        run: cp signed-installer/Streamline-Setup.exe Streamline-Setup.exe
 
       - uses: actions/upload-artifact@v4
         with:
