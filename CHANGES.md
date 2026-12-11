@@ -1,3 +1,8 @@
+# Streamline 0.9.5: sharper pets
+- **Sharper pets.** Every pet, its moods and the crate are drawn at 512 px in full colour (they were 192 px), so they stay crisp on large, high-resolution screens and the gradients no longer show stripes.
+- **Clearer crate odds.** Under each rarity it now says how many of its pets you've found ("1 of 3 found"), apart from its chance per crate on the right.
+- **A Pets button on Home.** Under Focus in your pet's banner, so your collection and crates are one tap away.
+
 # Streamline 0.9.4: study pets, crates and focus mode
 - **Study pets.** Seventeen pets to collect, drawn for Streamline, in six rarities: Common (50%), Uncommon (25%), Rare (15%), Epic (8%), Legendary (1.99%) and Transcendent (0.01%), where Halcyon the star whale and Bao the panda live.
 - **Crates.** Open one for 250 points, and get one free at every new level (plus one to start you off). Your level now follows every point you've ever earned, so spending never lowers it. A pet you already have levels up instead: level 2 at two copies, level 3 at five, and after that a copy gives 50 points back.
