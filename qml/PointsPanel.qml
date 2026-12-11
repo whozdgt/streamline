@@ -124,7 +124,7 @@ Rectangle {
                         Text {
                             font.family: fonts.family
                             textFormat: Text.PlainText
-                            text: points.streak === 0 ? "No streak yet" : points.streak + (points.streak === 1 ? " day" : " days") + " in a row"
+                            text: points.streak === 0 ? "No streak yet... maybe its time to start one though 🤔" : points.streak + (points.streak === 1 ? " day" : " days") + " in a row"
                             font.pixelSize: Math.round(16 * fonts.scale)
                             font.weight: Font.Bold
                             color: settings.ink
@@ -145,7 +145,7 @@ Rectangle {
                     wrapMode: Text.Wrap
                     font.pixelSize: Math.round(12 * fonts.scale)
                     color: settings.inkSoft
-                    text: points.activeToday ? "Today counts. Come back tomorrow to keep it going."
+                    text: points.activeToday ? "Today counts!!!! Come back tomorrow to keep it going!"
                           : points.streak > 0 ? "Finish a to-do or review a flashcard today to keep it going."
                           : "Finish a to-do or review a flashcard to start one."
                 }
@@ -171,7 +171,7 @@ Rectangle {
                         border.color: settings.boxLine
                         opacity: modelData.got ? 1 : 0.55
                         Accessible.role: Accessible.StaticText
-                        Accessible.name: modelData.name + (modelData.got ? ", earned" : ", not yet") + ". " + modelData.blurb
+                        Accessible.name: modelData.name + (modelData.got ? ", earned!!" : ", not yet") + ". " + modelData.blurb
                         Column {
                             id: bcol
                             x: 12; y: 12
@@ -217,7 +217,7 @@ Rectangle {
                 }
             }
 
-            Label { text: "HOW TO EARN THEM" }
+            Label { text: "HOW TO EARN THEM!" }
             Box {
                 Repeater {
                     model: root.rules

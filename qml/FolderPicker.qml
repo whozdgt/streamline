@@ -63,7 +63,7 @@ Item {
                     elide: Text.ElideMiddle
                     font.pixelSize: Math.round(12 * fonts.scale)
                     color: root.muted
-                    text: root.path === "" ? (root.docs ? "Pick the folder to sort" : "Pick where your music is kept") : root.path
+                    text: root.path === "" ? (root.docs ? "Pick the folder to sort" : "Pick where your music is kept!") : root.path
                 }
             }
 
@@ -114,7 +114,7 @@ Item {
                 color: root.muted
                 text: root.importing ? "Copying the folder…"
                       : root.importNote !== "" ? root.importNote
-                      : "A folder in iCloud Drive, OneDrive or anywhere else in Files: tap From Files. Streamline keeps a copy of it here; pick the folder again to bring the copy up to date."
+                      : "A folder in iCloud Drive, OneDrive or anywhere else in Files: tap From Files. We (Streamline) keeps a copy of it here; pick the folder again to bring the copy up to date."
             }
 
             Text {

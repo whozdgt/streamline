@@ -205,7 +205,7 @@ Rectangle {
                     horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: Math.round(12 * fonts.scale)
                     color: root.note !== "" ? "#e5484d" : settings.inkSoft
-                    text: root.note !== "" ? root.note : "Every new level gives you a free crate. Spending points never lowers your level."
+                    text: root.note !== "" ? root.note : "Every new level gives you a free crate! Spending points never lowers your level, but it will lower your point count (obviously)"
                 }
             }
 
@@ -240,7 +240,7 @@ Rectangle {
                 }
             }
 
-            Label { text: "COLLECTION · TAP ONE TO MAKE IT YOUR PET" }
+            Label { text: "COLLECTION · TAP ONE TO MAKE IT YOUR PET!" }
             Grid {
                 id: grid
                 width: parent.width
@@ -258,7 +258,7 @@ Rectangle {
                         border.width: modelData.active ? 2 : (settings.round ? 0 : 1)
                         border.color: modelData.active ? settings.accent : settings.boxLine
                         Accessible.role: Accessible.Button
-                        Accessible.name: modelData.got ? modelData.name + ", " + modelData.tierName + ", level " + modelData.level + (modelData.active ? ", your pet" : "")
+                        Accessible.name: modelData.got ? modelData.name + ", " + modelData.tierName + ", level " + modelData.level + (modelData.active ? ", your pet!" : "")
                                                        : modelData.tierName + " pet, not found yet"
                         Column {
                             id: cellCol
@@ -345,7 +345,7 @@ Rectangle {
                 color: settings.inkSoft
                 text: points.syncNote !== "" ? points.syncNote
                       : account.signedIn ? "Saved to your account, so your pets follow you to every device."
-                      : "Kept on this device. Sign in and your pets move to your account."
+                      : "Kept on this device. Sign in and your pets move to your account :)"
             }
         }
     }

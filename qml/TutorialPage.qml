@@ -14,14 +14,14 @@ Rectangle {
     clip: true
 
     readonly property var topics: [
-        { id: "pods", title: "Pods", body: "Point a pod at a folder of notes and Streamline sorts the documents into topics for you. It never changes your files unless you press “Move the files into topic folders”." },
-        { id: "spec", title: "Spec finder", body: "Pick your exam board and course, and a pod sorts your notes by the points in its specification, so you can see what you have covered and what is missing." },
-        { id: "ai", title: "Meaning and writer models", body: "Two free AI models that run on this device. The meaning model groups documents that are about the same thing; the writer names each topic. Without them, pods sort by key words." },
-        { id: "cards", title: "Flashcards", body: "Rate each card as you study. Cards you find hard come back sooner, easy ones later, so you only see a card just before you would forget it." },
-        { id: "todo", title: "To-dos, steps and reminders", body: "Give a to-do a subject and steps to tick off as you go. Its priority follows the due date (a flame when it's close) unless you set one. A repeating to-do moves on to its next date when you tick it off. On Android, Streamline reminds you each morning of what's due and the day before it's due, and has two home-screen widgets: your to-dos, and the song that's playing." },
+        { id: "pods", title: "Pods", body: "Point a \"pod\" at a folder of your unorganised work, and Streamline will sort the documents into topics for you. this system won't change your files unless you press “Move the files into topic folders”." },
+        { id: "spec", title: "Specification finder", body: "Pick your exam board and course, and a pod sorts your notes by the points in its specification, so you can see what you have covered and what is missing." },
+        { id: "ai", title: "Meaning and writer models", body: "Two free AI models that run locally on your device. The meaning LLM groups documents that are about the same thing; the writer names each topic. Without them, pods sort basically by key words." },
+        { id: "cards", title: "Flashcards", body: "Rate each card as you study. Cards you find hard will come back quicker, easy ones later, so you only see a card just before you would forget it." },
+        { id: "todo", title: "To-dos, steps and reminders", body: "Give the to-do list a subject and steps to tick off as you go. Its priority follows the due date (a flame when it's close) unless you set one. A repeating to-do moves on to its next date when you tick it off. On Android, Streamline reminds you each morning of what's due and the day before it's due, and has two home-screen widgets: your to-dos, and the song that's playing." },
         { id: "record", title: "Spinning record", body: "Turn it on in Settings, Look. In the full-screen player, spin the record clockwise to speed the song up and anticlockwise to slow it down; let go and it eases back." },
         { id: "tops", title: "Top artists", body: "Counted from what you play, on all your devices when you are signed in. Your profile page chooses who else sees them: everyone, friends or nobody." },
-        { id: "code", title: "Recovery code", body: "Shown once when you make an account. It is the only way to reset a forgotten password, so keep it somewhere safe." }
+        { id: "code", title: "Recovery code", body: "Shown once when you make an account. It is the only way to reset a forgotten password, so for the love of GOD please keep it somewhere safe." }
     ]
 
     function rise(d) { const p = Math.max(0, Math.min(1, (t - d) / 0.7)); return 1 - Math.pow(1 - p, 4) }
@@ -92,7 +92,7 @@ Rectangle {
                     width: parent.width
                     wrapMode: Text.Wrap
                     lineHeight: 1.2
-                    text: "What the less obvious parts of Streamline do. Tap one to read it; skip any you like."
+                    text: "What the less obvious parts of Streamline do. Tap one to read it; skip any you like, everything (except the app) is optional."
                     font.pixelSize: Math.round(13 * fonts.scale)
                     color: settings.inkSoft
                     opacity: root.rise(0.58)
@@ -104,7 +104,7 @@ Rectangle {
                     width: parent.width
                     wrapMode: Text.Wrap
                     lineHeight: 1.2
-                    text: "Since you've opened the tutorial, the tip boxes that explain these features won't pop up in the app."
+                    text: "Since you've opened the tutorial, the tip boxes that explain these features won't pop up inside of the app."
                     font.pixelSize: Math.round(12 * fonts.scale)
                     color: settings.inkSoft
                     opacity: root.rise(0.68)

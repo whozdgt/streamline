@@ -353,12 +353,12 @@ void UpdateChecker::installPublished()
         m_progress = 0;
         if (r->error() != QNetworkReply::NoError) {
             QFile::remove(m_apkPath);
-            setStatus(QStringLiteral("The download didn't finish. Check your connection and try again."));
+            setStatus(QStringLiteral("The download didn't finish. Try and check your connection and come back later."));
             return;
         }
         if (QFileInfo(m_apkPath).size() < kMinSize || fileSha256(m_apkPath).compare(m_sha, Qt::CaseInsensitive) != 0) {
             QFile::remove(m_apkPath);
-            setStatus(QStringLiteral("The downloaded update looks damaged. Try again in a minute."));
+            setStatus(QStringLiteral("The downloaded update looks damaged. Try again later maybe? idk"));
             return;
         }
         launchInstaller();
@@ -370,7 +370,7 @@ void UpdateChecker::launchInstaller()
 {
 #if defined(Q_OS_ANDROID) && !defined(PARAPLAY_STORE)
     if (android::installApk(m_apkPath))
-        setStatus(QStringLiteral("Tap Install in the Android prompt. If it says the app conflicts with the existing one, uninstall the app once and install the update by hand."));
+        setStatus(QStringLiteral("Tap Install in the Android prompt. If it says the app conflicts with the existing one, uninstall the app and install the update by hand, sorry for the inconvenience!"));
     else
         setStatus(QStringLiteral("Couldn't open Android's installer."));
 #elif defined(Q_OS_WIN) && QT_CONFIG(process)
@@ -379,7 +379,7 @@ void UpdateChecker::launchInstaller()
     const QStringList args{QStringLiteral("/SILENT"), QStringLiteral("/SUPPRESSMSGBOXES"), QStringLiteral("/NORESTART"),
                            QStringLiteral("/CLOSEAPPLICATIONS")};
     if (!QProcess::startDetached(m_apkPath, args)) {
-        setStatus(QStringLiteral("Couldn't start the installer. Open the release page and run Streamline-Setup.exe by hand."));
+        setStatus(QStringLiteral("Couldn't start the installer. Try open the release page and run Streamline-Setup.exe by hand."));
         return;
     }
     m_installing = true;
@@ -413,7 +413,7 @@ void UpdateChecker::launchInstaller()
         } else if (st == QProcess::NormalExit && code == 3) {
             // the file changed between downloading and installing: don't suggest installing that file by hand
             QFile::remove(m_apkPath);
-            setStatus(QStringLiteral("The downloaded update changed before it could be installed, so it wasn't installed. Press Update now to download it again."));
+            setStatus(QStringLiteral("The downloaded update changed before it could be installed, so it wasn't installed. Press Update now to download it again!"));
         } else {
             byHand();
         }

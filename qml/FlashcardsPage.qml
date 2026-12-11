@@ -317,7 +317,7 @@ Item {
                     textFormat: Text.PlainText
                     visible: !settings.mobile && root.tool === "" && root.note === ""
                     font.pixelSize: Math.round(12 * fonts.scale); color: settings.inkSoft
-                    text: "Enter turns the card over; Enter on the back adds it. Shift+Enter starts a new line."
+                    text: "Enter turns the card over, the enter button adds it. Shift+Enter starts a new line."
                 }
                 Text { font.family: fonts.family; textFormat: Text.PlainText; visible: root.note !== ""; width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Math.round(13 * fonts.scale); color: settings.ink; text: root.note }
 

@@ -637,7 +637,7 @@ Item {
                         font.pixelSize: Math.round(12 * fonts.scale)
                         color: settings.inkSoft
                         text: account.signedIn ? "Synced with Dayline as @" + account.username + ". " + todos.syncLine
-                                               : "Saved on this device. Sign in to share this list with Dayline on your phone."
+                                               : "Saved on this device. Sign in to share this list with Dayline on your phone (Dayline is dead in the water, but I moved the old infrastructure over)"
                     }
                     Link {
                         font.pixelSize: Math.round(12 * fonts.scale)

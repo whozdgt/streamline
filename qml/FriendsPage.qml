@@ -248,8 +248,8 @@ Item {
                         person: modelData
                         sub: "@" + modelData.username
                         onOpened: root.openUser(modelData.username)
-                        Btn { label: "Accept"; height: 32; onClicked: social.respond(modelData.id, true) }
-                        Btn { label: "Decline"; primary: false; height: 32; onClicked: social.respond(modelData.id, false) }
+                        Btn { label: "Accept?"; height: 32; onClicked: social.respond(modelData.id, true) }
+                        Btn { label: "Decline?"; primary: false; height: 32; onClicked: social.respond(modelData.id, false) }
                     }
                 }
                 Text {
@@ -275,9 +275,9 @@ Item {
                             width: parent.width
                             small: true
                             person: modelData
-                            sub: modelData.state === "requested" ? "Request sent" : ""
+                            sub: modelData.state === "requested" ? "Request sent!" : ""
                             onOpened: root.openUser(modelData.username)
-                            Btn { label: modelData.state === "requested" ? "Cancel" : "Unfollow"; primary: false; height: 32; onClicked: social.unfollow(modelData.id) }
+                            Btn { label: modelData.state === "requested" ? "Cancel?" : "Unfollow?"; primary: false; height: 32; onClicked: social.unfollow(modelData.id) }
                         }
                     },
                     SectionLabel { width: parent.width; visible: social.blocked.length > 0; text: "BLOCKED" },
@@ -289,7 +289,7 @@ Item {
                             small: true
                             person: modelData
                             sub: "@" + modelData.username
-                            Btn { label: "Unblock"; primary: false; height: 32; onClicked: social.unblock(modelData.id) }
+                            Btn { label: "Unblock?"; primary: false; height: 32; onClicked: social.unblock(modelData.id) }
                         }
                     }
                 ]

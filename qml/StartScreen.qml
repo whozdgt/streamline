@@ -178,7 +178,7 @@ Rectangle {
                     textFormat: Text.PlainText
                     width: parent.width
                     wrapMode: Text.Wrap
-                    text: "Welcome to Streamline!"
+                    text: "Welcome to Streamline!!!"
                     font.pixelSize: Math.round((root.narrow ? 28 : 34) * fonts.scale)
                     font.weight: Font.Black
                     font.letterSpacing: settings.round ? -0.5 : 0

@@ -512,7 +512,7 @@ Item {
                 textFormat: Text.PlainText
                 id: snip
                 x: 12; y: 10; width: parent.width - 24
-                text: parent.parent.d.readable ? (parent.parent.d.snippet || "") : "Streamline can't read the text of this kind of file, so it was sorted by its name."
+                text: parent.parent.d.readable ? (parent.parent.d.snippet || "") : "Unfortunately we can't read the text of this kind of file, so it was sorted by its name. Sorry brah"
                 font.pixelSize: Math.round(13 * fonts.scale); lineHeight: 1.2; wrapMode: Text.Wrap
                 color: settings.inkSoft
             }
@@ -533,7 +533,7 @@ Item {
                 textFormat: Text.PlainText
                 visible: !!parent.parent.d.check
                 width: parent.width; wrapMode: Text.Wrap
-                text: "Streamline isn't sure about this one. Keep it here, or move it."
+                text: "we're not too sure about this one. You can either keep it here, or move it somewhere else."
                 font.pixelSize: Math.round(12 * fonts.scale); color: root.amber
             }
             Label { visible: !!parent.parent.d.second && !parent.parent.d.kept; topPadding: 6; text: parent.parent.d.other ? "Closest point" : "Close second" }
@@ -612,11 +612,11 @@ Item {
                 width: parent.width
                 spacing: 14
 
-                Para { text: "Pick a folder of documents and Streamline sorts them into topics, or into your course's spec. Your files stay where they are unless you choose to move them." }
+                Para { text: "Pick a folder of documents and we'll sort them into topics, or into your course's specification. Your files stay where they are (in your file manager) unless you choose to move them." }
 
                 Card {
                     visible: !root.allowed
-                    Para { color: settings.ink; text: "To read your documents, Streamline needs “All files access”. Turn it on for Streamline on the page that opens, then come back." }
+                    Para { color: settings.ink; text: "To read your documents, we need “All files access”. Turn it on for Streamline on the page that opens, then come back :)" }
                     Btn { label: "Allow access to files"; onClicked: pods.askFiles() }
                 }
 
@@ -961,11 +961,11 @@ Item {
                             }
                             Para {
                                 visible: root.specResults.length === 0
-                                text: "No specs in the list match that. Try fewer words, or download it from your exam board’s website and choose the file."
+                                text: "No specs in the list match that... Try enter fewer words, or download it from your exam board’s website and choose the file in app."
                             }
                             Para {
                                 font.pixelSize: Math.round(12 * fonts.scale)
-                                text: "Each spec is downloaded from its exam board’s own website and read on this device. "
+                                text: "Each spec is downloaded from its exam board’s own website and read on this device (meaning its alll local) "
                                       + root.plural(specs.count, "spec") + " in the list."
                             }
                             Link { text: "Close the list"; font.underline: true; onClicked: root.finding = false }
@@ -1034,7 +1034,7 @@ Item {
                         text: { ai.revision
                             const m = ai.installed("meaning"), w = ai.installed("writer")
                             const how = root.layout === "spec"
-                                ? (m ? "Matches by meaning, with the on-device AI, and learns from where you keep and move documents." : "Matches by key words. Download the meaning model on the Pods page to match by meaning.")
+                                ? (m ? "Matches by meaning, with the on-device AI, and learns from where you keep and move documents." : "Matches by key words. Download the meaning model on the Pods page to match by.. meaning.")
                                 : m && w ? "Sorts with the on-device AI: the meaning model groups your documents and the writer names each group."
                                 : m ? "Sorts with the on-device AI's meaning model. Download the writer on the Pods page to have groups named and summed up."
                                 : w ? "Groups by key words, then the writer names each group. Download the meaning model on the Pods page to group by meaning."
@@ -1044,7 +1044,7 @@ Item {
                 }
                 FileDialog {
                     id: specDialog
-                    title: "Choose your spec"
+                    title: "Choose your spec!"
                     nameFilters: ["Specifications (*.pdf *.docx *.odt *.txt *.md)", "All files (*)"]
                     onAccepted: { root.specNote = ""; root.finding = false; pods.loadSpecFile(root.podId, selectedFile.toString()) }
                 }
@@ -1132,7 +1132,7 @@ Item {
                         visible: root.confirmDelete
                         width: parent.width
                         spacing: 10
-                        Para { color: settings.ink; text: "Delete this pod? Streamline forgets its folders. Your documents aren't touched." }
+                        Para { color: settings.ink; text: "Delete this pod? we'll forget the folders. Your documents won't be touched." }
                         Flow {
                             width: parent.width
                             spacing: 10
@@ -1179,7 +1179,7 @@ Item {
                             }
                             Para {
                                 visible: root.folder === "check" && root.here.docs.length > 0
-                                text: "Streamline matched these, but not by much. Pick one to see where else it could go, then keep it or move it. Documents like the ones you file follow them."
+                                text: "we matched these, but not by much tbh. pick one to see where else it could go, then keep it or move it. Documents, like the ones you file, follow them."
                             }
 
                             // a computer: folders and sheets in a grid
@@ -1325,7 +1325,7 @@ Item {
                         wrapMode: Text.Wrap
                         font.pixelSize: Math.round(13 * fonts.scale)
                         color: settings.inkSoft
-                        text: "Streamline can't read the text of this kind of file, so it was sorted by its name. Open it to see it."
+                        text: "We can't read the text of this file format, so it was sorted by the files name. Try open it to see it."
                     }
                 }
             }

@@ -104,7 +104,7 @@ Item {
                 textFormat: Text.PlainText
                 visible: servers.testing
                 width: parent.width; font.pixelSize: Math.round(12 * fonts.scale); color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
-                text: "Connecting…"
+                text: "trying to connecttt…....."
             }
             Flow {
                 width: parent.width

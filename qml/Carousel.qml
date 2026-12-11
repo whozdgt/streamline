@@ -184,7 +184,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         lineHeight: 1.4
         color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.72)
-        text: library.scanning ? "Scanning your music…"
+        text: library.scanning ? "Scanning your music… probably...."
             : root.kind === "playlist" ? "No playlists yet.\nPress “New playlist” above to make one."
             : "Nothing here yet."
     }
