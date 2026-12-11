@@ -13,6 +13,7 @@ Item {
     property string filter: "all"          // all | today | doing | overdue | flagged
     property string sort: settings.todoSort || "due"    // due | manual | priority | flag | color | az (remembered)
     onSortChanged: if (settings.todoSort !== sort) settings.todoSort = sort
+    signal pointsRequested()               // the points strip was tapped
     property string query: ""
     property string subject: ""            // only this subject's to-dos ("" = every subject)
     property bool showDone: true
@@ -456,6 +457,8 @@ Item {
                     }
                 }
 
+                PointsStrip { width: parent.width; onOpened: root.pointsRequested() }
+
                 Flow {
                     width: parent.width
                     spacing: 10
@@ -712,6 +715,17 @@ Item {
                     nextField: titleField
                     onAccepted: root.saveEdit()
                     onTextChanged: root.dueError = false
+                }
+                Text {          // what finishing it today would earn
+                    font.family: fonts.family
+                    textFormat: Text.PlainText
+                    readonly property int worth: points.forDue(dueField.text)
+                    visible: settings.pointsOn !== false && !root.dueError
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Math.round(12 * fonts.scale)
+                    color: worth < 0 ? root.warn : settings.inkSoft
+                    text: "Finishing it today: " + (worth >= 0 ? "+" + worth : "−" + (-worth)) + " points"
                 }
                 Text {
                     font.family: fonts.family

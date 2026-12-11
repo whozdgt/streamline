@@ -1,3 +1,8 @@
+# Streamline 0.9.3: write on the card, choose the days, and points
+- **Write on the card.** A new flashcard is made on the card itself: type the question on the front, turn it over (Enter or the Turn over button) and type the answer on the back. Editing a card works the same way.
+- **Choose the days.** Each deck has a Spacing drop-down: Exam soon (cards come back quickly), Standard (as before), Relaxed (longer gaps) or Custom, where you pick the days for Again, Hard, Good and Easy. Later gaps grow from there.
+- **Points.** Finish to-dos early for more points (up to 45 a week ahead), on the day for 10; finishing late costs 5 a day. Reviewing flashcards earns a point a card and a bonus for each session, and doing something every day builds a streak worth up to 50 a day. Levels and badges show how you're doing; tap the points bar on the To-dos or Flashcards page to see them all. A to-do's editor shows what finishing it today would earn. Points can be turned off in Settings › To-dos.
+
 # Streamline 0.9.2: a sharper S
 - **Smooth edges on the S.** The S on the welcome screen is now drawn from a large picture of the logo instead of as a shape, so its edges are smooth instead of stepped.
 - **A cleaner outline.** The S's traced outline is smoother everywhere (the stacked letters in the logo file left tiny ripples), with its four sharp points kept. Every icon is redrawn from it.

@@ -70,6 +70,8 @@ public:
     Q_INVOKABLE void refresh();                 // the page came into view: sync if it has been a while
 
 signals:
+    // ticked off (done, or a repeating one moved on) or unticked; due = its date when it was ticked off
+    void completedChanged(const QString &id, const QString &due, bool done);
     void revisionChanged();
     void syncChanged();
 

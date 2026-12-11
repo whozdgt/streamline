@@ -110,6 +110,35 @@ jobs:
           shot todos-edit-drop 393x852 "--mobile --set startView=todos --set startTodo=proj --set startTodoDrop=priority" "$D"
           shot todos-edit-classic 393x852 "--mobile --set startView=todos --set startTodo=proj --set theme=classic --set startTodoDrop=subject" "$D"
           shot todos-desktop 1280x800 "--set startView=todos --set startTodoExpand=essay" "$D"
+          # a made-up deck: one on Standard spacing, one on Custom
+          cat > /tmp/cards-demo.json <<'JSON'
+          {"decks":[
+           {"id":"geo","name":"Geography","created":1,"updated":1,"cards":[
+            {"id":"c1","front":"Pangaea","back":"The supercontinent that split into today's continents","due":0},
+            {"id":"c2","front":"Who proposed continental drift?","back":"Alfred Wegener, in 1912","due":0}]},
+           {"id":"bio","name":"Biology","created":1,"updated":1,"spacing":"custom","days":[0,1,3,10],"cards":[
+            {"id":"b1","front":"Mitochondria","back":"Where respiration releases energy","due":0}]}
+          ]}
+          JSON
+          chmod 666 /tmp/cards-demo.json
+          F="STREAMLINE_FLASHCARDS_FILE=/tmp/cards-demo.json"
+          shot cards-deck 393x852 "--mobile --set startView=flashcards --set startDeck=geo" "$F"
+          shot cards-back 393x852 "--mobile --set startView=flashcards --set startDeck=geo --set startCardBack=true --set theme=classic" "$F"
+          shot cards-spacing 393x852 "--mobile --set startView=flashcards --set startDeck=geo --set startDeckDrop=spacing" "$F"
+          shot cards-custom 393x852 "--mobile --set startView=flashcards --set startDeck=bio --set theme=classic" "$F"
+          # made-up points: a streak alive today, a few badges, recent points
+          T0=$(date +%F)
+          cat > /tmp/points-demo.json <<JSON
+          {"total":420,"lastDay":"$T0","streak":6,"best":9,"badges":["first","early10","sessions10"],
+           "counts":{"done":31,"early":12,"cards":84,"sessions":11},
+           "events":[{"t":$(date +%s)000,"p":25,"w":"Finished 3 days early"},{"t":$(date +%s)000,"p":30,"w":"Day 6 of your streak"},
+                     {"t":$(date -d yesterday +%s)000,"p":-10,"w":"Finished 2 days late"},{"t":$(date -d yesterday +%s)000,"p":10,"w":"Finished a study session (12 cards)"}]}
+          JSON
+          chmod 666 /tmp/points-demo.json
+          P="STREAMLINE_POINTS_FILE=/tmp/points-demo.json"
+          shot points 393x852 "--mobile --set startPoints=true" "$P"
+          shot points-classic 393x852 "--mobile --set startPoints=true --set theme=classic" "$P"
+          shot points-todos 393x852 "--mobile --set startView=todos" "$D $P"
           shot brand-welcome 393x852 "--mobile --set startScreen=true"
           shot brand-welcome-classic 393x852 "--mobile --set startScreen=true --set theme=classic"
           shot brand-about 393x852 "--mobile --set startSettings=about"

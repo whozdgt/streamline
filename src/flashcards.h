@@ -44,8 +44,19 @@ public:
     Q_INVOKABLE QString intervalLabel(const QString &deckId, const QString &cardId, const QString &rating) const;
     Q_INVOKABLE QString nextDueLabel(const QString &deckId) const;
 
+    // How far apart a deck's reviews are. preset: exam | standard | relaxed | custom. A card seen for the first time
+    // comes back after the preset's days for the button pressed (custom: the deck's own); later gaps grow from there
+    // as before, shorter for "exam" and longer for "relaxed".
+    // spacing(): { preset, again, hard, good, easy } (days); presets(): [{ k, t, blurb, again, hard, good, easy }]
+    Q_INVOKABLE QVariantMap spacing(const QString &deckId) const;
+    Q_INVOKABLE QVariantList presets() const;
+    Q_INVOKABLE void setSpacing(const QString &deckId, const QString &preset);
+    Q_INVOKABLE void setCustomDays(const QString &deckId, const QString &rating, int days);
+    Q_INVOKABLE QString dayWord(int days) const { return days <= 0 ? QStringLiteral("today") : daysLabel(days); }
+
 signals:
     void revisionChanged();
+    void reviewed(const QString &rating);      // a card was rated while studying (for points)
 
 private:
     struct Card {
@@ -56,13 +67,21 @@ private:
         int reps = 0;
         qint64 updated = 0;
     };
-    struct Deck { QString id, name; qint64 created = 0, updated = 0; QVector<Card> cards; };
+    struct Deck {
+        QString id, name;
+        qint64 created = 0, updated = 0;
+        QString spacing = QStringLiteral("standard");
+        int days[4] = {0, 2, 3, 7};          // custom first-review days: again, hard, good, easy
+        QVector<Card> cards;
+    };
     struct Next { int ivl; double ease; int reps; };
 
     Deck *find(const QString &id);
     const Deck *find(const QString &id) const;
     static Card *findCard(Deck *d, const QString &id);
-    static Next schedule(const Card &c, const QString &rating);
+    static Next schedule(const Card &c, const QString &rating, const Deck &d);
+    static void firstDays(const Deck &d, int out[4]);
+    static double stretch(const Deck &d);
     static QString daysLabel(int days);
     static QVariantMap summary(const Deck &d);
     QString filePath() const;
