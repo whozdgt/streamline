@@ -5,11 +5,13 @@
 #include <QDir>
 #include <QFile>
 #include <QJsonDocument>
-#include <QJsonObject>
+#include <QRandomGenerator>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <algorithm>
+#include <cmath>
 
+#include "account.h"
 #include "flashcards.h"
 #include "todos.h"
 
@@ -36,22 +38,79 @@ const Badge kBadges[] = {
     {"sessions10", "Study habit", "Finish 10 study sessions"},
     {"level5", "Level 5", "Reach level 5"},
     {"points1000", "1,000 points", "Have 1,000 points at once"},
+    {"firstpet", "First pet", "Open your first crate"},
+    {"focus60", "Deep focus", "Focus for an hour in one go"},
 };
 const int kCardCap = 60;                   // flashcard points a day at most
 const int kAwardsKept = 600;               // to-do awards remembered, for unticking
+const int kFocusCap = 240;                 // focus minutes a day that count
+const int kRefund = 50;                    // a copy of a pet already at level 3
+
+struct Tier { const char *name, *color; int bonus, chance; };     // chance in 10,000ths
+const Tier kTiers[] = {
+    {"Common", "#a7b0ba", 2, 5000}, {"Uncommon", "#4cd07a", 4, 2500}, {"Rare", "#5aa2ff", 6, 1500},
+    {"Epic", "#b08cff", 8, 800}, {"Legendary", "#ffc24a", 12, 199}, {"Transcendent", "#ff8fd8", 20, 1},
+};
+struct Pet { const char *id, *name; int tier; const char *focus, *blurb; };
+const Pet kPets[] = {
+    {"inky", "Inky", 0, "cards", "A drop of ink that escaped a fountain pen. Leaves tiny dots on your notes."},
+    {"pebble", "Pebble", 0, "streak", "Very calm, very round. Sits on your desk and never panics before exams."},
+    {"sprout", "Sprout", 0, "streak", "Grows one leaf for every week you keep your streak going."},
+    {"crumple", "Crumple", 0, "todos", "A page of notes you nearly threw away. Glad you didn't."},
+    {"bookworm", "Bookworm", 1, "cards", "Has read every book on your shelf. Twice. Wears the glasses to prove it."},
+    {"pip", "Pip", 1, "todos", "A frog who takes very neat notes. Hops a little when you tick something off."},
+    {"tab", "Tab", 1, "cards", "A tabby kitten who naps on your keyboard and wakes up when a card is due."},
+    {"hoot", "Hoot", 1, "streak", "Stays up late so you don't have to. Gently hoots when it's bedtime."},
+    {"lumen", "Lumen", 2, "cards", "A moth drawn to desk lamps. Glows brighter the longer you study."},
+    {"bramble", "Bramble", 2, "todos", "A hedgehog whose spines are pencils. Never runs out of something to write with."},
+    {"margin", "Margin", 2, "cards", "A fox who scribbles little notes in the margins. Mostly encouragement."},
+    {"ember", "Ember", 3, "todos", "A tiny dragon whose tail flame burns brighter as your to-dos heat up."},
+    {"atlas", "Atlas", 3, "streak", "A slow, wise turtle who carries the whole world on its back. Loves geography."},
+    {"sage", "Sage", 4, "cards", "An axolotl wizard. Knows a spell for every subject, but only casts them on Fridays."},
+    {"quill", "Quill", 4, "streak", "A firebird whose tail feathers are writing quills. Rises again after every bad mock exam."},
+    {"halcyon", "Halcyon", 5, "all", "A whale made of night sky that swims between stars."},
+    {"bao", "Bao", 5, "all", "A panda who meditates on a cloud under a paper lantern. Even the longest revision feels calm beside Bao."},
+};
+const Pet *findPet(const QString &id)
+{
+    for (const Pet &p : kPets)
+        if (id == QLatin1String(p.id)) return &p;
+    return nullptr;
+}
+int petLevel(int copies) { return copies >= 5 ? 3 : copies >= 2 ? 2 : copies >= 1 ? 1 : 0; }
+int petBonus(const Pet &p, int copies) { return copies > 0 ? kTiers[p.tier].bonus + 2 * (petLevel(copies) - 1) : 0; }
+QString focusLabel(const QString &f)
+{
+    return f == QLatin1String("cards") ? QStringLiteral("cards") : f == QLatin1String("todos") ? QStringLiteral("to-dos")
+         : f == QLatin1String("streak") ? QStringLiteral("your streak") : QStringLiteral("everything");
+}
 } // namespace
 
-Points::Points(Todos *todos, Flashcards *cards, QObject *parent) : QObject(parent)
+Points::Points(Todos *todos, Flashcards *cards, QObject *parent) : QObject(parent), m_todos(todos)
 {
     load();
+    m_pushTimer.setSingleShot(true);
+    m_pushTimer.setInterval(4000);          // a burst of reviews is one upload
+    connect(&m_pushTimer, &QTimer::timeout, this, &Points::push);
     connect(todos, &Todos::completedChanged, this, &Points::onTodo);
     connect(cards, &Flashcards::reviewed, this, &Points::onReview);
+    connect(todos, &Todos::revisionChanged, this, &Points::changed);       // the pet's mood follows what's due
+}
+
+void Points::setAccount(Account *account)
+{
+    m_account = account;
+    connect(account, &Account::changed, this, [this]() {
+        if (!m_account->signedIn()) { m_syncedUid.clear(); return; }
+        if (m_account->uid() != m_syncedUid) pull();
+    });
+    if (account->signedIn()) pull();
 }
 
 int Points::level() const
 {
     int n = 1;
-    while (threshold(n + 1) <= m_total && n < 999) ++n;
+    while (threshold(n + 1) <= m_lifetime && n < 999) ++n;
     return n;
 }
 
@@ -61,6 +120,8 @@ int Points::streak() const
 }
 
 bool Points::activeToday() const { return m_lastDay == today(); }
+int Points::petCount() const { return int(sizeof(kPets) / sizeof(kPets[0])); }
+int Points::focusToday() const { return m_focusDay == today() ? m_focusToday : 0; }
 
 int Points::forDue(const QString &due) const
 {
@@ -70,6 +131,23 @@ int Points::forDue(const QString &due) const
     if (days > 0) return 10 + 5 * int(std::min<qint64>(days, 7));
     if (days == 0) return 10;
     return -5 * int(std::min<qint64>(-days, 4));
+}
+
+int Points::bonusFor(const QString &kind) const
+{
+    const Pet *p = findPet(m_active);
+    if (!p) return 0;
+    const QString f = QString::fromLatin1(p->focus);
+    if (kind != QLatin1String("focus") && f != kind && f != QLatin1String("all")) return 0;
+    return petBonus(*p, m_pets.value(m_active));
+}
+
+int Points::focusBonus() const { return bonusFor(QStringLiteral("focus")); }
+
+int Points::boosted(int points, const QString &kind) const
+{
+    if (points <= 0) return points;                    // a pet never makes a late to-do cost more
+    return int(std::lround(points * (100.0 + bonusFor(kind)) / 100.0));
 }
 
 void Points::onTodo(const QString &id, const QString &due, bool done)
@@ -86,7 +164,7 @@ void Points::onTodo(const QString &id, const QString &due, bool done)
         return;
     }
     if (m_awards.contains(key)) return;                // already counted (ticked on the widget and here, say)
-    const int p = forDue(due);
+    const int p = boosted(forDue(due), QStringLiteral("todos"));
     const QDate d = QDate::fromString(due, Qt::ISODate);
     const qint64 days = d.isValid() ? QDate::currentDate().daysTo(d) : 0;
     QString why;
@@ -111,6 +189,8 @@ void Points::onReview(const QString &rating)
     if (rating != QLatin1String("again") && m_cardPoints < kCardCap) {
         ++m_cardPoints;
         m_total += 1;                      // quietly: a note for every card would be too much
+        m_lifetime += 1;
+        checkLevel();
         emit changed();
     }
     touchDay();
@@ -122,20 +202,54 @@ void Points::finishedSession(int cards)
 {
     if (cards < 5) return;
     ++m_sessions;
-    add(10, QStringLiteral("Finished a study session (%1 cards)").arg(cards));
+    add(boosted(10, QStringLiteral("cards")), QStringLiteral("Finished a study session (%1 cards)").arg(cards));
     checkBadges();
     save();
+}
+
+int Points::focusDone(int minutes, bool finished)
+{
+    if (minutes <= 0) return 0;
+    if (m_focusDay != today()) { m_focusDay = today(); m_focusToday = 0; }
+    const int counted = std::min(minutes, std::max(0, kFocusCap - m_focusToday));
+    m_focusToday += counted;
+    m_focusMinutes += minutes;
+    int p = counted > 0 ? boosted(counted, QStringLiteral("focus")) : 0;
+    if (finished && minutes >= 15) { p += 10; ++m_focusSessions; }
+    if (p > 0) add(p, finished ? QStringLiteral("Focused for %1 minutes").arg(minutes)
+                               : QStringLiteral("Focused for %1 minutes (left early)").arg(minutes));
+    touchDay();
+    if (finished && minutes >= 60 && !m_badges.contains(QStringLiteral("focus60"))) {
+        m_badges.insert(QStringLiteral("focus60"));
+        emit earned(0, QStringLiteral("Badge: Deep focus"));
+    }
+    checkBadges();
+    save();
+    return p;
 }
 
 void Points::add(int points, const QString &why)
 {
     if (points == 0) return;
     m_total = std::max(0, m_total + points);
+    m_lifetime = std::max(0, m_lifetime + points);
     m_events.prepend(QJsonObject{{QStringLiteral("t"), double(QDateTime::currentMSecsSinceEpoch())},
                                  {QStringLiteral("p"), points}, {QStringLiteral("w"), why}});
     while (m_events.size() > 60) m_events.removeLast();
     emit changed();
     emit earned(points, why);
+    checkLevel();
+}
+
+// Each new level gives a free crate (once: dropping back and climbing again doesn't give it twice).
+void Points::checkLevel()
+{
+    const int l = level();
+    if (l <= m_levelSeen) return;
+    m_free += l - m_levelSeen;
+    m_levelSeen = l;
+    emit changed();
+    emit earned(0, QStringLiteral("Level %1: a free crate").arg(l));
 }
 
 // The first thing that counts each day keeps the streak going, and gives its bonus.
@@ -146,7 +260,8 @@ void Points::touchDay()
     m_streak = m_lastDay == yesterday() ? m_streak + 1 : 1;
     m_best = std::max(m_best, m_streak);
     m_lastDay = t;
-    add(5 * std::min(m_streak, 10), m_streak == 1 ? QStringLiteral("Started a streak") : QStringLiteral("Day %1 of your streak").arg(m_streak));
+    add(boosted(5 * std::min(m_streak, 10), QStringLiteral("streak")),
+        m_streak == 1 ? QStringLiteral("Started a streak") : QStringLiteral("Day %1 of your streak").arg(m_streak));
 }
 
 void Points::checkBadges()
@@ -167,6 +282,7 @@ void Points::checkBadges()
     give("sessions10", m_sessions >= 10);
     give("level5", level() >= 5);
     give("points1000", m_total >= 1000);
+    give("firstpet", m_opened >= 1);
 }
 
 QVariantList Points::recent(int count) const
@@ -200,16 +316,182 @@ QVariantList Points::badges() const
     return out;
 }
 
-void Points::load()
+// ---------- pets ----------
+
+QVariantMap Points::pet(const QString &id) const
 {
-    QFile f(filePath());
-    if (!f.open(QIODevice::ReadOnly)) return;
-    const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
+    const Pet *p = findPet(id);
+    if (!p) return {};
+    const int copies = m_pets.value(id);
+    const QString f = QString::fromLatin1(p->focus);
+    return QVariantMap{
+        {QStringLiteral("id"), id}, {QStringLiteral("name"), QString::fromUtf8(p->name)},
+        {QStringLiteral("tier"), p->tier}, {QStringLiteral("tierName"), QString::fromLatin1(kTiers[p->tier].name)},
+        {QStringLiteral("color"), QString::fromLatin1(kTiers[p->tier].color)},
+        {QStringLiteral("focus"), f}, {QStringLiteral("focusLabel"), focusLabel(f)},
+        {QStringLiteral("blurb"), QString::fromUtf8(p->blurb)}, {QStringLiteral("copies"), copies},
+        {QStringLiteral("level"), petLevel(copies)},
+        {QStringLiteral("bonus"), copies > 0 ? petBonus(*p, copies) : kTiers[p->tier].bonus},
+        {QStringLiteral("got"), copies > 0}, {QStringLiteral("active"), id == m_active},
+        // copies still needed for the next level (0 at level 3)
+        {QStringLiteral("toNext"), copies >= 5 ? 0 : copies >= 2 ? 5 - copies : 2 - copies},
+    };
+}
+
+QVariantList Points::pets() const
+{
+    QVariantList out;
+    for (const Pet &p : kPets) out.append(pet(QString::fromLatin1(p.id)));
+    return out;
+}
+
+QVariantList Points::odds() const
+{
+    QVariantList out;
+    for (int t = 0; t < 6; ++t) {
+        int of = 0, got = 0;
+        for (const Pet &p : kPets)
+            if (p.tier == t) { ++of; if (m_pets.value(QString::fromLatin1(p.id)) > 0) ++got; }
+        const int c = kTiers[t].chance;
+        const QString pct = c % 100 == 0 ? QString::number(c / 100) : QString::number(c / 100.0, 'f', 2);
+        out.append(QVariantMap{{QStringLiteral("tier"), t}, {QStringLiteral("name"), QString::fromLatin1(kTiers[t].name)},
+                               {QStringLiteral("color"), QString::fromLatin1(kTiers[t].color)},
+                               {QStringLiteral("percent"), pct + QLatin1Char('%')},
+                               {QStringLiteral("found"), got}, {QStringLiteral("of"), of}});
+    }
+    return out;
+}
+
+QVariantMap Points::openCrate(bool free)
+{
+    if (free ? m_free <= 0 : m_total < crateCost())
+        return {{QStringLiteral("ok"), false},
+                {QStringLiteral("why"), free ? QStringLiteral("No free crates left.")
+                                             : QStringLiteral("You need %1 more points.").arg(crateCost() - m_total)}};
+    if (free) --m_free;
+    else m_total -= crateCost();                       // spending: lifetime (and so your level) stays
+
+    // CI pictures and tests can fix what comes out
+    const QString forced = qEnvironmentVariable("STREAMLINE_CRATE");
+    const Pet *got = findPet(forced);
+    if (!got) {
+        int roll = int(QRandomGenerator::global()->bounded(10000)), tier = 0;
+        while (tier < 5 && roll >= kTiers[tier].chance) { roll -= kTiers[tier].chance; ++tier; }
+        QVector<const Pet *> pool;
+        for (const Pet &p : kPets)
+            if (p.tier == tier) pool.append(&p);
+        got = pool.at(int(QRandomGenerator::global()->bounded(pool.size())));
+    }
+    const QString id = QString::fromLatin1(got->id);
+    const int before = m_pets.value(id);
+    const int bonusBefore = petBonus(*got, before);
+    int refund = 0;
+    if (petLevel(before) >= 3) { refund = kRefund; m_total += refund; }
+    m_pets.insert(id, before + 1);
+    ++m_opened;
+    if (m_active.isEmpty()) m_active = id;            // your first pet comes straight home
+    checkBadges();
+    emit changed();
+    save();
+
+    QVariantMap r = pet(id);
+    r.insert(QStringLiteral("ok"), true);
+    r.insert(QStringLiteral("isNew"), before == 0);
+    r.insert(QStringLiteral("levelUp"), petLevel(before + 1) > petLevel(before) && before > 0);
+    r.insert(QStringLiteral("bonusBefore"), bonusBefore);
+    r.insert(QStringLiteral("refund"), refund);
+    return r;
+}
+
+void Points::setActive(const QString &id)
+{
+    if (!m_pets.contains(id) || id == m_active) return;
+    m_active = id;
+    emit changed();
+    save();
+}
+
+QString Points::petMood() const
+{
+    const QString forced = qEnvironmentVariable("STREAMLINE_PET_MOOD");      // CI pictures
+    if (!forced.isEmpty()) return forced;
+    const QDate tomorrow = QDate::currentDate().addDays(1);
+    for (const QJsonObject &o : m_todos->upcoming(0)) {
+        const QDate d = QDate::fromString(o.value(QLatin1String("due")).toString(), Qt::ISODate);
+        if (d.isValid() && d <= tomorrow) return QStringLiteral("worried");
+    }
+    if (!m_events.isEmpty()) {
+        const QJsonObject e = m_events.first().toObject();
+        const qint64 ago = QDateTime::currentMSecsSinceEpoch() - qint64(e.value(QLatin1String("t")).toDouble());
+        if (e.value(QLatin1String("p")).toInt() > 0 && ago < 2 * 3600 * 1000) return QStringLiteral("happy");
+    }
+    if (!activeToday()) return QStringLiteral("sleepy");
+    return QStringLiteral("normal");
+}
+
+QString Points::petLine() const
+{
+    const QString mood = petMood();
+    if (mood == QLatin1String("worried")) {
+        for (const QJsonObject &o : m_todos->upcoming(0)) {
+            const QDate d = QDate::fromString(o.value(QLatin1String("due")).toString(), Qt::ISODate);
+            if (!d.isValid() || d > QDate::currentDate().addDays(1)) continue;
+            const QString t = o.value(QLatin1String("title")).toString();
+            const qint64 days = QDate::currentDate().daysTo(d);
+            return days < 0 ? QStringLiteral("“%1” is overdue. Shall we get it done?").arg(t)
+                 : days == 0 ? QStringLiteral("“%1” is due today. Shall we start it?").arg(t)
+                             : QStringLiteral("“%1” is due tomorrow. Shall we start it?").arg(t);
+        }
+    }
+    if (mood == QLatin1String("happy")) return QStringLiteral("Nice work! That's %1 points today.").arg([this]() {
+        int sum = 0;
+        for (const QJsonValue &v : m_events) {
+            const QJsonObject e = v.toObject();
+            if (QDateTime::fromMSecsSinceEpoch(qint64(e.value(QLatin1String("t")).toDouble())).date() != QDate::currentDate()) break;
+            sum += e.value(QLatin1String("p")).toInt();
+        }
+        return sum;
+    }());
+    if (mood == QLatin1String("sleepy"))
+        return streak() > 0 ? QStringLiteral("Zzz… do something today to keep your %1-day streak.").arg(streak())
+                            : QStringLiteral("Zzz… review a card or tick something off to wake me up.");
+    return QStringLiteral("All caught up. Fancy a focus session?");
+}
+
+// ---------- saving ----------
+
+QJsonObject Points::toJson() const
+{
+    QJsonObject aw;
+    for (auto it = m_awards.begin(); it != m_awards.end(); ++it) aw.insert(it.key(), it.value());
+    QJsonArray b;
+    for (const QString &k : m_badges) b.append(k);
+    QJsonObject pets;
+    for (auto it = m_pets.begin(); it != m_pets.end(); ++it) pets.insert(it.key(), it.value());
+    return QJsonObject{
+        {QStringLiteral("total"), m_total}, {QStringLiteral("lifetime"), m_lifetime}, {QStringLiteral("events"), m_events},
+        {QStringLiteral("lastDay"), m_lastDay}, {QStringLiteral("streak"), m_streak}, {QStringLiteral("best"), m_best},
+        {QStringLiteral("awards"), aw}, {QStringLiteral("cardDay"), m_cardDay}, {QStringLiteral("cardPoints"), m_cardPoints},
+        {QStringLiteral("counts"), QJsonObject{{QStringLiteral("done"), m_done}, {QStringLiteral("early"), m_early},
+                                               {QStringLiteral("cards"), m_cards}, {QStringLiteral("sessions"), m_sessions},
+                                               {QStringLiteral("opened"), m_opened}, {QStringLiteral("focusMinutes"), m_focusMinutes},
+                                               {QStringLiteral("focusSessions"), m_focusSessions}}},
+        {QStringLiteral("badges"), b}, {QStringLiteral("pets"), pets}, {QStringLiteral("active"), m_active},
+        {QStringLiteral("free"), m_free}, {QStringLiteral("levelSeen"), m_levelSeen},
+        {QStringLiteral("focusDay"), m_focusDay}, {QStringLiteral("focusToday"), m_focusToday},
+        {QStringLiteral("updated"), double(m_updated)}, {QStringLiteral("owner"), m_owner}};
+}
+
+void Points::fromJson(const QJsonObject &o)
+{
     m_total = std::max(0, o.value(QLatin1String("total")).toInt());
+    // points.json from before crates: everything earned was still there to spend
+    m_lifetime = o.contains(QLatin1String("lifetime")) ? std::max(0, o.value(QLatin1String("lifetime")).toInt()) : m_total;
     m_events = o.value(QLatin1String("events")).toArray();
     m_lastDay = o.value(QLatin1String("lastDay")).toString();
     m_streak = o.value(QLatin1String("streak")).toInt();
     m_best = o.value(QLatin1String("best")).toInt();
+    m_awards.clear();
     const QJsonObject aw = o.value(QLatin1String("awards")).toObject();
     for (auto it = aw.begin(); it != aw.end(); ++it) m_awards.insert(it.key(), it.value().toInt());
     m_cardDay = o.value(QLatin1String("cardDay")).toString();
@@ -219,24 +501,124 @@ void Points::load()
     m_early = c.value(QLatin1String("early")).toInt();
     m_cards = c.value(QLatin1String("cards")).toInt();
     m_sessions = c.value(QLatin1String("sessions")).toInt();
+    m_opened = c.value(QLatin1String("opened")).toInt();
+    m_focusMinutes = c.value(QLatin1String("focusMinutes")).toInt();
+    m_focusSessions = c.value(QLatin1String("focusSessions")).toInt();
+    m_badges.clear();
     for (const QJsonValue &v : o.value(QLatin1String("badges")).toArray()) m_badges.insert(v.toString());
+    m_pets.clear();
+    const QJsonObject pets = o.value(QLatin1String("pets")).toObject();
+    for (auto it = pets.begin(); it != pets.end(); ++it)
+        if (findPet(it.key()) && it.value().toInt() > 0) m_pets.insert(it.key(), it.value().toInt());
+    m_active = o.value(QLatin1String("active")).toString();
+    if (!m_pets.contains(m_active)) m_active = m_pets.isEmpty() ? QString() : m_pets.begin().key();
+    if (o.contains(QLatin1String("levelSeen"))) {
+        m_free = std::max(0, o.value(QLatin1String("free")).toInt());
+        m_levelSeen = std::max(1, o.value(QLatin1String("levelSeen")).toInt());
+    } else {                                        // the first time with crates: one to welcome you
+        m_free = 1;
+        m_levelSeen = level();
+    }
+    m_focusDay = o.value(QLatin1String("focusDay")).toString();
+    m_focusToday = o.value(QLatin1String("focusToday")).toInt();
+    m_updated = qint64(o.value(QLatin1String("updated")).toDouble());
+    m_owner = o.value(QLatin1String("owner")).toString();
 }
 
-void Points::save() const
+void Points::load()
 {
-    QJsonObject aw;
-    for (auto it = m_awards.begin(); it != m_awards.end(); ++it) aw.insert(it.key(), it.value());
-    QJsonArray b;
-    for (const QString &k : m_badges) b.append(k);
-    QJsonObject o{
-        {QStringLiteral("total"), m_total}, {QStringLiteral("events"), m_events},
-        {QStringLiteral("lastDay"), m_lastDay}, {QStringLiteral("streak"), m_streak}, {QStringLiteral("best"), m_best},
-        {QStringLiteral("awards"), aw}, {QStringLiteral("cardDay"), m_cardDay}, {QStringLiteral("cardPoints"), m_cardPoints},
-        {QStringLiteral("counts"), QJsonObject{{QStringLiteral("done"), m_done}, {QStringLiteral("early"), m_early},
-                                               {QStringLiteral("cards"), m_cards}, {QStringLiteral("sessions"), m_sessions}}},
-        {QStringLiteral("badges"), b}};
+    QFile f(filePath());
+    if (!f.open(QIODevice::ReadOnly)) { m_free = 1; return; }      // new here: a crate to start with
+    fromJson(QJsonDocument::fromJson(f.readAll()).object());
+}
+
+void Points::save()
+{
+    m_updated = QDateTime::currentMSecsSinceEpoch();
     QSaveFile f(filePath());
-    if (!f.open(QIODevice::WriteOnly)) return;
-    f.write(QJsonDocument(o).toJson(QJsonDocument::Compact));
-    f.commit();
+    if (f.open(QIODevice::WriteOnly)) {
+        f.write(QJsonDocument(toJson()).toJson(QJsonDocument::Compact));
+        f.commit();
+    }
+    if (m_account && m_account->signedIn() && !m_syncedUid.isEmpty()) m_pushTimer.start();
+}
+
+// ---------- your account (supabase/pets.sql) ----------
+
+void Points::syncNow()
+{
+    if (m_account && m_account->signedIn()) pull();
+}
+
+void Points::pull()
+{
+    if (!m_account || m_pulling) return;
+    m_pulling = true;
+    const QString uid = m_account->uid();
+    m_account->call("GET", QStringLiteral("/rest/v1/study_progress?select=data&user_id=eq.") + uid, QJsonDocument(),
+                    [this, uid](bool ok, const QJsonDocument &d, int status) {
+        m_pulling = false;
+        if (!m_account || m_account->uid() != uid) return;
+        if (!ok) {
+            m_syncNote = status == 404 || status == 400
+                ? QStringLiteral("Saving pets to your account needs a one-time server update (supabase/pets.sql).")
+                : QStringLiteral("Couldn't reach your account. Your points are safe on this device.");
+            emit changed();
+            return;
+        }
+        const QJsonArray rows = d.array();
+        if (!rows.isEmpty()) {
+            const QJsonObject remote = rows.first().toObject().value(QLatin1String("data")).toObject();
+            if (!m_owner.isEmpty() && m_owner != uid) fromJson(remote);       // someone else's progress was here: theirs is in their account
+            else merge(remote);
+        }
+        m_owner = uid;
+        m_syncedUid = uid;
+        m_syncNote.clear();
+        save();
+        push();
+        emit changed();
+    });
+}
+
+// Two devices: the newer one's balance, streak and history win; pets, lifetime points and badges are never lost.
+void Points::merge(const QJsonObject &remote)
+{
+    const QHash<QString, int> pets = m_pets;
+    const QSet<QString> badges = m_badges;
+    const int lifetime = m_lifetime, best = m_best, levelSeen = m_levelSeen, opened = m_opened;
+    const QString active = m_active;
+    const bool remoteNewer = qint64(remote.value(QLatin1String("updated")).toDouble()) > m_updated;
+    if (remoteNewer) fromJson(remote);
+    else {
+        const QJsonObject rp = remote.value(QLatin1String("pets")).toObject();
+        for (auto it = rp.begin(); it != rp.end(); ++it)
+            if (findPet(it.key())) m_pets[it.key()] = std::max(m_pets.value(it.key()), it.value().toInt());
+        for (const QJsonValue &v : remote.value(QLatin1String("badges")).toArray()) m_badges.insert(v.toString());
+        m_lifetime = std::max(m_lifetime, remote.value(QLatin1String("lifetime")).toInt());
+        m_best = std::max(m_best, remote.value(QLatin1String("best")).toInt());
+        m_levelSeen = std::max(m_levelSeen, remote.value(QLatin1String("levelSeen")).toInt());
+        return;
+    }
+    for (auto it = pets.begin(); it != pets.end(); ++it) m_pets[it.key()] = std::max(m_pets.value(it.key()), it.value());
+    m_badges.unite(badges);
+    m_lifetime = std::max(m_lifetime, lifetime);
+    m_best = std::max(m_best, best);
+    m_levelSeen = std::max(m_levelSeen, levelSeen);
+    m_opened = std::max(m_opened, opened);
+    if (m_active.isEmpty()) m_active = active;
+}
+
+void Points::push()
+{
+    if (!m_account || !m_account->signedIn() || m_syncedUid != m_account->uid()) return;
+    const QJsonObject row{{QStringLiteral("user_id"), m_syncedUid}, {QStringLiteral("data"), toJson()},
+                          {QStringLiteral("updated_at"), QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs)}};
+    m_account->call("POST", QStringLiteral("/rest/v1/study_progress?on_conflict=user_id"), QJsonDocument(QJsonArray{row}),
+                    [this](bool ok, const QJsonDocument &, int status) {
+        const QString note = ok ? QString()
+            : status == 404 || status == 400 ? QStringLiteral("Saving pets to your account needs a one-time server update (supabase/pets.sql).")
+                                             : QStringLiteral("Couldn't save to your account just now. It'll try again.");
+        if (note != m_syncNote) { m_syncNote = note; emit changed(); }
+    }, {{"Prefer", "resolution=merge-duplicates,return=minimal"}});
 }

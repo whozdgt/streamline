@@ -6,7 +6,7 @@ Rectangle {
     id: root
     signal opened()
     readonly property real through: points.levelEnd > points.levelStart
-                                    ? (points.total - points.levelStart) / (points.levelEnd - points.levelStart) : 0
+                                    ? (points.lifetime - points.levelStart) / (points.levelEnd - points.levelStart) : 0
     visible: settings.pointsOn !== false
     implicitWidth: 300
     implicitHeight: 48

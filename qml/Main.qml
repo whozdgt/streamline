@@ -41,6 +41,8 @@ Window {
     property bool authOpen: false
     property bool tutorialOpen: false          // the tutorial, opened again from Settings › About
     property bool pointsOpen: settings.startPoints === true      // the points page (startPoints: CI pictures)
+    property bool petsOpen: settings.startPets === true || settings.startCrate === true    // pets and crates
+    property bool focusOpen: settings.startFocus === true        // focus mode
     property bool addServerOpen: false
     property bool sourceOpen: false         // the "All sources / This computer / <server>" dropdown
     property real srcX: 0
@@ -81,6 +83,8 @@ Window {
         if (authOpen) { authOpen = false; return true }
         if (startScreen.visible) return startScreen.goBack()                 // the welcome screen: out of its tutorial, else nothing
         if (tutorialOpen) { tutorialOpen = false; return true }
+        if (focusOpen) { if (!focusPage.goBack()) focusOpen = false; return true }        // while it runs: "End early?"
+        if (petsOpen) { petsOpen = false; return true }
         if (pointsOpen) { pointsOpen = false; return true }
         if (imagePopup.visible) { imagePopup.visible = false; return true }
         if (prompt.visible) { prompt.visible = false; return true }
@@ -553,6 +557,9 @@ Window {
                     onOpenAlbum: (key, name) => win.pick("album", key, name, "home")
                     onOpenPlaylist: (key, name) => win.openPlaylist(key, name, "home")
                     onShowView: (v) => win.navigate(v)
+                    onPetsRequested: win.petsOpen = true
+                    onFocusRequested: win.focusOpen = true
+                    onOpenTodo: (id) => { win.navigate("todos"); if (id !== "") todosPage.openEditor(id) }
                     onMenuRequested: (path, gx, gy) => { win.menuPath = path; const q = ui.mapFromItem(null, gx, gy); win.menuX = q.x; win.menuY = q.y }
                     onOpenProfile: win.navigate("profile")
                     onSignInRequested: win.authOpen = true
@@ -1028,6 +1035,30 @@ Window {
             topInset: safeArea.top / win.uiS
             bottomInset: safeArea.bottom / win.uiS
             onBack: win.pointsOpen = false
+            onPetsRequested: win.petsOpen = true
+        }
+        PetsPanel {
+            z: 118.5
+            visible: win.petsOpen
+            x: -safeArea.left / win.uiS
+            y: -safeArea.top / win.uiS
+            width: win.width / win.uiS
+            height: win.height / win.uiS
+            topInset: safeArea.top / win.uiS
+            bottomInset: safeArea.bottom / win.uiS
+            onBack: win.petsOpen = false
+        }
+        FocusPage {
+            id: focusPage
+            z: 121
+            visible: win.focusOpen
+            x: -safeArea.left / win.uiS
+            y: -safeArea.top / win.uiS
+            width: win.width / win.uiS
+            height: win.height / win.uiS
+            topInset: safeArea.top / win.uiS
+            bottomInset: safeArea.bottom / win.uiS
+            onBack: win.focusOpen = false
         }
         PointsToast { z: 117; bottomGap: win.dockSpace > 0 ? win.dockSpace + 8 : 40 }
         Connections { target: account; function onSignedUp(name) { welcome.play(name) } }

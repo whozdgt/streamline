@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(musicplayer VERSION 0.9.3 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
+project(musicplayer VERSION 0.9.4 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
 
 if(WIN32)
   enable_language(RC)      # the program's icon and version information
@@ -70,7 +70,7 @@ qt_add_executable(musicplayer
   src/third_party/monocypher/monocypher-ed25519.c src/third_party/monocypher/monocypher-ed25519.h
   src/social.cpp src/social.h src/folders.cpp src/folders.h
   src/playstats.cpp src/playstats.h src/safearea.h
-  src/flashcards.cpp src/flashcards.h src/fonts.cpp src/fonts.h src/todos.cpp src/todos.h src/reminders.cpp src/reminders.h src/points.cpp src/points.h
+  src/flashcards.cpp src/flashcards.h src/fonts.cpp src/fonts.h src/todos.cpp src/todos.h src/reminders.cpp src/reminders.h src/points.cpp src/points.h src/focus.cpp src/focus.h
   src/pods.cpp src/pods.h src/podsort.cpp src/podsort.h
   src/podai.cpp src/podai.h src/aimodels.cpp src/aimodels.h
   src/specread.cpp src/specread.h src/pdftext.cpp src/pdftext.h src/pdfcrypto.cpp src/pdfcrypto.h src/pdfglyphs.inc
@@ -78,6 +78,10 @@ qt_add_executable(musicplayer
 # The exam boards' specifications the spec finder knows: links only (see specs/catalog.json)
 # the app's icon, for Settings › About and the window
 qt_add_resources(musicplayer brand PREFIX "/brand" BASE "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icons" FILES packaging/icons/musicplayer-128.png packaging/icons/musicplayer-rounded-128.png packaging/icons/musicplayer-256.png packaging/icons/logo-mark.png)
+# the study pets: each at 192 px, with its happy, sleepy and worried faces (packaging/pets/render_app.py)
+file(GLOB pet_pictures RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/packaging/pets/app" "${CMAKE_CURRENT_SOURCE_DIR}/packaging/pets/app/*.png")
+list(TRANSFORM pet_pictures PREPEND "packaging/pets/app/")
+qt_add_resources(musicplayer pets PREFIX "/pets" BASE "${CMAKE_CURRENT_SOURCE_DIR}/packaging/pets/app" FILES ${pet_pictures})
 qt_add_resources(musicplayer speccatalog PREFIX "/specs" BASE "${CMAKE_CURRENT_SOURCE_DIR}/specs" FILES specs/catalog.json)
 
 target_compile_definitions(musicplayer PRIVATE APP_VERSION="${PROJECT_VERSION}")
@@ -104,7 +108,7 @@ qt_add_qml_module(musicplayer
     qml/FolderPicker.qml qml/GalleryPicker.qml qml/LyricsView.qml qml/Welcome.qml
     qml/HomeLayout.qml qml/HomePage.qml qml/HomeHeading.qml qml/HomePerson.qml qml/HomeFriends.qml
     qml/HomeRequests.qml qml/HomeTop.qml qml/HomeStrip.qml qml/HomeSongs.qml
-    qml/FlashcardsPage.qml qml/TextBox.qml qml/TodosPage.qml qml/DropMenu.qml qml/LogoMark.qml qml/CardEditor.qml qml/PointsStrip.qml qml/PointsPanel.qml qml/PointsToast.qml)
+    qml/FlashcardsPage.qml qml/TextBox.qml qml/TodosPage.qml qml/DropMenu.qml qml/LogoMark.qml qml/CardEditor.qml qml/PointsStrip.qml qml/PointsPanel.qml qml/PetImage.qml qml/HomePet.qml qml/HomeDue.qml qml/PetsPanel.qml qml/FocusPage.qml qml/PointsToast.qml)
 
 target_link_libraries(musicplayer PRIVATE
   Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Concurrent Qt6::Network)

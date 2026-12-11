@@ -32,6 +32,7 @@
 #include "todos.h"
 #include "reminders.h"
 #include "points.h"
+#include "focus.h"
 #include "folders.h"
 #include "library.h"
 #include "player.h"
@@ -111,7 +112,7 @@ int main(int argc, char *argv[])
     flag("homeCustom", false);
     settings->insert("todoSort", st.value("todoSort", "due").toString());     // the to-do list's sort, remembered
     settings->insert("subjectColors", st.value("subjectColors", "{}").toString());   // to-do subject -> colour key (TodosPage)
-    flag("remindMorning", true); flag("remindEvening", true); flag("askedNotify", false); flag("pointsOn", true);          // to-do reminders on phones (see reminders.h)
+    flag("remindMorning", true); flag("remindEvening", true); flag("askedNotify", false); flag("pointsOn", true); flag("focusQuiet", true);          // to-do reminders on phones (see reminders.h)
     settings->insert("remindMorningAt", std::clamp(st.value("remindMorningAt", 450).toInt(), 0, 1439));    // 07:30
     settings->insert("remindEveningAt", std::clamp(st.value("remindEveningAt", 1080).toInt(), 0, 1439));   // 18:00
     settings->insert("homeOrder", st.value("homeOrder", "").toString());   // comma separated section keys, top to bottom
@@ -300,6 +301,9 @@ int main(int argc, char *argv[])
     ctx->setContextProperty("todos", &todos);
     Reminders reminders(&todos, settings);
     Points points(&todos, &flashcards);
+    points.setAccount(&account);
+    FocusMode focusMode;
+    ctx->setContextProperty("focusMode", &focusMode);
     ctx->setContextProperty("points", &points);
     ctx->setContextProperty("reminders", &reminders);
     SafeArea safeArea;
