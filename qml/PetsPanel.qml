@@ -158,7 +158,7 @@ Rectangle {
                         anchors.centerIn: parent
                         width: 150; height: 150
                         source: "qrc:/pets/crate.png"
-                        sourceSize: Qt.size(256, 256)
+                        sourceSize: Qt.size(512, 512)
                         smooth: true; mipmap: true
                         transformOrigin: Item.Bottom
                         Accessible.role: Accessible.Graphic
@@ -209,18 +209,33 @@ Rectangle {
                 }
             }
 
-            Label { text: "WHAT'S INSIDE" }
+            Label { text: "WHAT'S INSIDE · CHANCE PER CRATE" }
             Box {
                 Repeater {
                     model: root.oddsList
-                    Row {
+                    Item {          // the rarity and how many of its pets you've found; on the right, its chance
+                        id: oddsRow
                         required property var modelData
                         width: parent.width
-                        spacing: 10
-                        Rectangle { width: 10; height: 10; radius: 5; color: parent.modelData.color; anchors.verticalCenter: parent.verticalCenter }
-                        Words { width: parent.width - 150; text: parent.modelData.name; font.weight: Font.Bold; color: parent.modelData.color; wrapMode: Text.NoWrap }
-                        Words { width: 56; text: parent.modelData.found + " of " + parent.modelData.of; font.pixelSize: Math.round(12 * fonts.scale); color: settings.inkSoft; wrapMode: Text.NoWrap }
-                        Words { width: 54; horizontalAlignment: Text.AlignRight; text: parent.modelData.percent; font.weight: Font.Bold; wrapMode: Text.NoWrap }
+                        height: oddsCol.implicitHeight
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: modelData.name + ": " + modelData.percent + " of crates. You've found " + modelData.found + " of its " + modelData.of + " pets"
+                        Rectangle { y: 5; width: 10; height: 10; radius: 5; color: oddsRow.modelData.color }
+                        Column {
+                            id: oddsCol
+                            x: 20
+                            width: parent.width - 100
+                            spacing: 1
+                            Words { text: oddsRow.modelData.name; font.weight: Font.Bold; color: oddsRow.modelData.color; wrapMode: Text.NoWrap }
+                            Words {
+                                text: oddsRow.modelData.found === oddsRow.modelData.of ? "All " + oddsRow.modelData.of + " found"
+                                      : oddsRow.modelData.found + " of " + oddsRow.modelData.of + " found"
+                                font.pixelSize: Math.round(11.5 * fonts.scale)
+                                color: settings.inkSoft
+                                wrapMode: Text.NoWrap
+                            }
+                        }
+                        Words { anchors.right: parent.right; text: oddsRow.modelData.percent; font.weight: Font.Bold; wrapMode: Text.NoWrap }
                     }
                 }
             }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(musicplayer VERSION 0.9.4 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
+project(musicplayer VERSION 0.9.5 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
 
 if(WIN32)
   enable_language(RC)      # the program's icon and version information

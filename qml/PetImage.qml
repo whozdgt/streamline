@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 
-// One study pet's picture (packaging/pets/app: 192 px each, with happy, sleepy and worried faces).
+// One study pet's picture (packaging/pets/app: 512 px each, with happy, sleepy and worried faces).
 // hidden: a pale shape for one you haven't found yet. Decoded at the size shown, so a grid of them stays light.
 Item {
     id: root
@@ -21,7 +21,7 @@ Item {
         width: root.size
         height: root.size
         source: root.pet === "" ? "" : "qrc:/pets/" + root.pet + (root.mood === "normal" || root.hidden ? "" : "-" + root.mood) + ".png"
-        sourceSize: Qt.size(Math.min(192, Math.ceil(root.size * Screen.devicePixelRatio)), Math.min(192, Math.ceil(root.size * Screen.devicePixelRatio)))
+        sourceSize: Qt.size(Math.min(512, Math.ceil(root.size * Screen.devicePixelRatio)), Math.min(512, Math.ceil(root.size * Screen.devicePixelRatio)))
         fillMode: Image.PreserveAspectFit
         smooth: true
         mipmap: true

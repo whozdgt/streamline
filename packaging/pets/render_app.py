@@ -1,5 +1,5 @@
-"""Pictures for the app: each pet at 192 px, plus happy, sleepy and worried versions (the shared face changes,
-and every mood adds its own little sign: sparkles, z's, a sweat drop). Palette PNGs keep the APK small."""
+"""Pictures for the app: each pet at 512 px, plus happy, sleepy and worried versions (the shared face changes,
+and every mood adds its own little sign: sparkles, z's, a sweat drop). Full colour, so the gradients stay smooth."""
 import io, os, sys, cairosvg
 from PIL import Image
 import pets
@@ -18,12 +18,11 @@ for d in pets.PETS:
         pets.MOOD = mood
         svg = pets.svg(d, extra=SIGN.get(mood, ""))
         pets.MOOD = "normal"
-        im = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(), output_width=192, output_height=192))).convert("RGBA")
-        glow = d["id"] in ("lumen", "halcyon", "bao")          # soft glows band in a palette: keep these full colour
-        q = im if glow else im.quantize(colors=255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+        im = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(), output_width=512, output_height=512))).convert("RGBA")
+        q = im                      # full colour: a palette shows stripes across the gradients at this size
         name = d["id"] + ("" if mood == "normal" else "-" + mood) + ".png"
         q.save(os.path.join(out, name), optimize=False)
         total += os.path.getsize(os.path.join(out, name))
 crate = open(os.path.join(os.path.dirname(__file__), "svg", "crate.svg")).read()
-Image.open(io.BytesIO(cairosvg.svg2png(bytestring=crate.encode(), output_width=256, output_height=256))).save(os.path.join(out, "crate.png"))
+Image.open(io.BytesIO(cairosvg.svg2png(bytestring=crate.encode(), output_width=512, output_height=512))).save(os.path.join(out, "crate.png"))
 print(len(os.listdir(out)), "files,", total // 1024, "KB")
