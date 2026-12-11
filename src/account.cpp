@@ -330,7 +330,10 @@ void Account::makeRecoveryCode(const QString &password)
         if (ok) setMessage(QStringLiteral("Wrong password, so no recovery code was made."));
         else if (err.contains(QLatin1String("too_many"))) setMessage(QStringLiteral("Too many wrong passwords. Try again in an hour."));
         else if (err.contains(QLatin1String("make_recovery_code")) || err.contains(QLatin1String("schema cache")))
-            setMessage(QStringLiteral("Recovery codes need a one-time server update first (supabase/recovery.sql)."));
+        {
+            qWarning("Recovery codes: run supabase/recovery.sql on the server");
+            setMessage(QStringLiteral("Recovery codes aren't available yet. Please try again later."));
+        }
         else setMessage(err);
     });
 }
@@ -448,8 +451,8 @@ void Account::patchProfile(const QList<QJsonObject> &tries, int i)
             if (o.contains("listening_public")) { m_listeningPublic = o.value("listening_public").toBool(); m_showCounts = o.value("show_counts").toBool(); }
             if (o.contains("top_artists")) m_topArtists = o.value("top_artists").toString();
             setMessage(i == 0 ? QStringLiteral("Profile saved.")
-                       : i == 1 ? QStringLiteral("Saved, except who can see your top artists: the server still needs its update for that (run supabase/top_artists.sql once).")
-                                : QStringLiteral("Saved, except “what I'm listening to”, “follower counts” and top artists: the server still needs its social update (run supabase/social.sql once)."));
+                       : i == 1 ? (qWarning("Profile: run supabase/top_artists.sql on the server"), QStringLiteral("Saved, except who can see your top artists, which isn't available yet."))
+                                : (qWarning("Profile: run supabase/social.sql on the server"), QStringLiteral("Saved, except “what I'm listening to”, “follower counts” and top artists, which aren't available yet.")));
             return;
         }
         const QString err = apiError(d, st);
@@ -589,7 +592,7 @@ void Account::deleteAccount()
     m_uploading = true;                       // blocks other picture actions meanwhile
     setMessage(QStringLiteral("Deleting your account…"));
     // The database can't delete stored files itself, so the app removes the pictures first.
-    purgeStorage({QStringLiteral("avatars"), QStringLiteral("banners"), QStringLiteral("artist-photos")}, [this](bool cleared) {
+    purgeStorage({QStringLiteral("avatars"), QStringLiteral("banners"), QStringLiteral("artist-photos"), QStringLiteral("note-photos")}, [this](bool cleared) {
         if (!cleared) {
             m_uploading = false;
             setMessage(QStringLiteral("Couldn't remove your pictures, so nothing was deleted. Try again."));
@@ -654,6 +657,24 @@ void Account::putObject(const QString &bucket, const QString &path, const QByteA
             const int status = r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
             const QJsonDocument d = QJsonDocument::fromJson(r->readAll());
             done(status >= 200 && status < 300, d, status);
+        });
+    });
+}
+
+void Account::storeGet(const QString &bucket, const QString &name, const std::function<void(bool, const QByteArray &)> &done)
+{
+    const QString path = m_uid + QLatin1Char('/') + name;
+    ensureToken([this, bucket, path, done](bool ok) {
+        if (!ok) { done(false, {}); return; }
+        QNetworkRequest rq{QUrl(QString::fromLatin1(kSupabaseUrl) + QStringLiteral("/storage/v1/object/authenticated/") + bucket + QLatin1Char('/') + path)};
+        rq.setRawHeader("apikey", kSupabaseKey);
+        rq.setRawHeader("Authorization", "Bearer " + m_access.toUtf8());
+        rq.setTransferTimeout(60000);
+        QNetworkReply *r = m_net.get(rq);
+        connect(r, &QNetworkReply::finished, this, [r, done]() {
+            r->deleteLater();
+            const int status = r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            done(status >= 200 && status < 300, r->readAll());
         });
     });
 }

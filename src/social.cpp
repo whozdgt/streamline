@@ -99,7 +99,10 @@ void Social::failed(const QJsonDocument &d, int status)
 {
     const QString code = d.object().value(QLatin1String("code")).toString();
     if (code == QLatin1String("PGRST202") || code == QLatin1String("42883") || code == QLatin1String("42P01"))
-        setMessage(QStringLiteral("Friends needs a one-time database update first (supabase/social.sql)."));
+    {
+        qWarning("Friends: run supabase/social.sql on the server");
+        setMessage(QStringLiteral("Friends isn't available yet. Please try again later."));
+    }
     else if (status == 0)
         setMessage(QStringLiteral("Can't reach the server. Check your connection."));
     else

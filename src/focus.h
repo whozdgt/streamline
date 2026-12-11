@@ -17,6 +17,9 @@ public:
     Q_INVOKABLE void askQuiet();
     Q_INVOKABLE void emergency();
     Q_INVOKABLE void recheck();
+    // a photo for the session's notes: "ok", "permission" (asked; try again) or "none"
+    Q_INVOKABLE QString camera(const QString &path);
+    Q_INVOKABLE void repin();
 
 signals:
     void changed();

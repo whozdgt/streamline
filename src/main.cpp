@@ -33,6 +33,7 @@
 #include "reminders.h"
 #include "points.h"
 #include "focus.h"
+#include "notes.h"
 #include "folders.h"
 #include "library.h"
 #include "player.h"
@@ -303,6 +304,9 @@ int main(int argc, char *argv[])
     Points points(&todos, &flashcards);
     points.setAccount(&account);
     FocusMode focusMode;
+    Notes notes;
+    notes.setAccount(&account);
+    ctx->setContextProperty("notes", &notes);
     ctx->setContextProperty("focusMode", &focusMode);
     ctx->setContextProperty("points", &points);
     ctx->setContextProperty("reminders", &reminders);

@@ -43,6 +43,7 @@ Window {
     property bool pointsOpen: settings.startPoints === true      // the points page (startPoints: CI pictures)
     property bool petsOpen: settings.startPets === true || settings.startCrate === true    // pets and crates
     property bool focusOpen: settings.startFocus === true        // focus mode
+    property bool focusMinimized: settings.focusShot === "pill"    // focus runs on while notes, cards or to-dos are open
     property bool addServerOpen: false
     property bool sourceOpen: false         // the "All sources / This computer / <server>" dropdown
     property real srcX: 0
@@ -83,7 +84,7 @@ Window {
         if (authOpen) { authOpen = false; return true }
         if (startScreen.visible) return startScreen.goBack()                 // the welcome screen: out of its tutorial, else nothing
         if (tutorialOpen) { tutorialOpen = false; return true }
-        if (focusOpen) { if (!focusPage.goBack()) focusOpen = false; return true }        // while it runs: "End early?"
+        if (focusOpen && !focusMinimized) { if (!focusPage.goBack()) focusOpen = false; return true }        // while it runs: "End early?"
         if (petsOpen) { petsOpen = false; return true }
         if (pointsOpen) { pointsOpen = false; return true }
         if (imagePopup.visible) { imagePopup.visible = false; return true }
@@ -99,6 +100,7 @@ Window {
         if (phone && (view === "songs" || view === "albums" || view === "artists" || view === "playlists")) { navigate("library"); return true }
         if (view === "flashcards" && flashcardsPage.goBack()) return true
         if (view === "pods" && podsPage.goBack()) return true
+        if (view === "notes" && notesPage.goBack()) return true
         if (view === "todos" && todosPage.goBack()) return true
         if (view !== "home") { navigate("home"); return true }
         return false
@@ -117,7 +119,7 @@ Window {
     // Phones: scrolling down a page tucks the tabs away, scrolling back up (or reaching the top) brings them back.
     property bool barsTucked: false
     property string studyView: "flashcards"
-    onViewChanged: if (view === "flashcards" || view === "pods") studyView = view
+    onViewChanged: if (view === "flashcards" || view === "pods" || view === "notes") studyView = view
     property real lastScrollY: 0
     // Only the person's own scrolling counts. A list that moves because the bars changed size, or bounces back at its end,
     // isn't scrolling: counting it made the bars tuck and untuck over and over, and the mini player jump about.
@@ -135,7 +137,7 @@ Window {
     Timer { id: tuckSettle; interval: 450 }      // while the bars change size, the list under them settles
     // Phones: which tab is lit, and what tapping one does
     readonly property string currentTab: (searchOpen || view === "search") ? "search"
-        : (view === "home" ? "home" : (view === "flashcards" || view === "pods") ? "study" : view === "todos" ? "todos" : (view === "friends" || view === "user" || view === "friendpl") ? "friends" : "library")
+        : (view === "home" ? "home" : (view === "flashcards" || view === "pods" || view === "notes") ? "study" : view === "todos" ? "todos" : (view === "friends" || view === "user" || view === "friendpl") ? "friends" : "library")
     function openTab(k) {
         if (k === "search") { navigate("search"); return }
         if (k === "study") { navigate(studyView); return }      // the Study tab remembers Flashcards or Pods
@@ -338,7 +340,7 @@ Window {
                 onSourceSelected: (id) => {
                     win.drawerOpen = false
                     library.source = id
-                    if (win.view === "profile" || win.view === "playlists" || win.view === "friends" || win.view === "user" || win.view === "friendpl" || win.view === "flashcards" || win.view === "pods" || win.view === "todos") win.navigate("songs")
+                    if (win.view === "profile" || win.view === "playlists" || win.view === "friends" || win.view === "user" || win.view === "friendpl" || win.view === "flashcards" || win.view === "pods" || win.view === "notes" || win.view === "todos") win.navigate("songs")
                 }
                 onAddServerRequested: { win.drawerOpen = false; win.addServerOpen = true }
                 onUpdateClicked: { win.drawerOpen = false; settingsPanel.show("about"); win.settingsOpen = true }
@@ -365,6 +367,7 @@ Window {
                             : win.view === "library" ? "Library"
                             : win.view === "flashcards" ? "Flashcards"
                             : win.view === "pods" ? "Pods"
+                            : win.view === "notes" ? "Notes"
                             : win.view === "todos" ? "To-dos"
                             : win.view === "search" ? "Search"
                             : (win.view === "albums" ? "Albums" : win.view === "artists" ? "Artists" : win.view === "playlists" ? "Playlists" : win.view === "profile" ? "Profile" : "Songs")
@@ -450,11 +453,11 @@ Window {
                         MouseArea { anchors.fill: parent; onClicked: settings.phoneGrid = !settings.phoneGrid }
                     }
                     Row {   // phone: the Study tab holds Flashcards and Pods
-                        visible: win.phone && (win.view === "flashcards" || win.view === "pods")
+                        visible: win.phone && (win.view === "flashcards" || win.view === "pods" || win.view === "notes")
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 8
                         Repeater {
-                            model: [{ k: "flashcards", t: "Flashcards" }, { k: "pods", t: "Pods" }]
+                            model: [{ k: "flashcards", t: "Flashcards" }, { k: "pods", t: "Pods" }, { k: "notes", t: "Notes" }]
                             Rectangle {
                                 required property var modelData
                                 readonly property bool sel: win.view === modelData.k
@@ -616,6 +619,19 @@ Window {
                     bottomMargin: win.dockSpace
                     onContentYChanged: win.noteScroll(contentY, scrolling)
                     anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
+                }
+                NotesPage {
+                    id: notesPage
+                    visible: win.view === "notes"
+                    gutter: win.gutter
+                    bottomMargin: win.dockSpace
+                    onContentYChanged: win.noteScroll(contentY, scrolling)
+                    anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
+                    onCameraStarted: focusPage.away = true
+                    onCameraDone: {
+                        focusPage.away = false
+                        if (focusPage.running) { focusPage.wasPinned = false; focusMode.repin() }      // pinned again for the rest of the session
+                    }
                 }
                 PodsPage {
                     id: podsPage
@@ -1051,14 +1067,39 @@ Window {
         FocusPage {
             id: focusPage
             z: 121
-            visible: win.focusOpen
+            visible: win.focusOpen && !win.focusMinimized
             x: -safeArea.left / win.uiS
             y: -safeArea.top / win.uiS
             width: win.width / win.uiS
             height: win.height / win.uiS
             topInset: safeArea.top / win.uiS
             bottomInset: safeArea.bottom / win.uiS
-            onBack: win.focusOpen = false
+            onBack: { win.focusOpen = false; win.focusMinimized = false }
+            onStageChanged: if (stage === "done") win.focusMinimized = false       // the end shows on the focus screen
+            onToolRequested: (k) => {
+                win.focusMinimized = true
+                if (k === "notes") win.navigate("notes")
+                else if (k === "cards") win.navigate("flashcards")
+                else if (k === "todos") { todosPage.filter = "today"; win.navigate("todos") }
+                else if (k === "music") win.navigate("home")
+                else if (k === "camera") {     // photos go into this session's note
+                    if (focusPage.sessionNote === "" || notes.get(focusPage.sessionNote).id === undefined) {
+                        focusPage.sessionNote = notes.create("")
+                        notes.update(focusPage.sessionNote, "Focus session · " + Qt.formatDateTime(new Date(), "d MMM, HH:mm"), "")
+                    }
+                    win.navigate("notes")
+                    notesPage.openNote(focusPage.sessionNote)
+                    notesPage.takePhoto()
+                }
+            }
+        }
+        FocusPill {
+            z: 121
+            visible: win.focusOpen && win.focusMinimized && focusPage.stage === "running"
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 8
+            time: focusPage.clock(focusPage.remaining)
+            onClicked: win.focusMinimized = false
         }
         PointsToast { z: 117; bottomGap: win.dockSpace > 0 ? win.dockSpace + 8 : 40 }
         Connections { target: account; function onSignedUp(name) { welcome.play(name) } }
@@ -1139,10 +1180,10 @@ Window {
     }
 
     Shortcut { sequence: StandardKey.Find; enabled: !win.settingsOpen; onActivated: { win.navigate("search"); searchPage.focusField() } }
-    Shortcut { sequence: "Space"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || (win.view !== "flashcards" && win.view !== "pods" && win.view !== "todos")); onActivated: player.toggle() }
+    Shortcut { sequence: "Space"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || (win.view !== "flashcards" && win.view !== "pods" && win.view !== "notes" && win.view !== "todos")); onActivated: player.toggle() }
     Shortcut { sequence: "Left"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || win.view === "songs"); onActivated: player.seek(player.position - 5) }
     Shortcut { sequence: "Right"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || win.view === "songs"); onActivated: player.seek(player.position + 5) }
-    Shortcut { sequence: "N"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || (win.view !== "flashcards" && win.view !== "pods" && win.view !== "todos")); onActivated: player.next() }
-    Shortcut { sequence: "P"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || (win.view !== "flashcards" && win.view !== "pods" && win.view !== "todos")); onActivated: player.prev() }
-    Shortcut { sequence: "Escape"; onActivated: { if (folderPicker.visible) folderPicker.visible = false; else if (docPicker.visible) docPicker.visible = false; else if (win.addServerOpen) win.addServerOpen = false; else if (win.authOpen) win.authOpen = false; else if (imagePopup.visible) imagePopup.visible = false; else if (prompt.visible) prompt.visible = false; else if (win.menuPath !== "") win.menuPath = ""; else if (win.sourceOpen) win.sourceOpen = false; else if (win.searchOpen) win.searchOpen = false; else if (win.settingsOpen) { if (!settingsPanel.goBack()) win.settingsOpen = false } else if (!win.expanded && (win.view === "user" || win.view === "friendpl")) win.back(); else if (!win.expanded && win.view === "flashcards") flashcardsPage.goBack(); else if (!win.expanded && win.view === "pods") podsPage.goBack(); else if (!win.expanded && win.view === "todos") todosPage.goBack(); else win.expanded = false } }
+    Shortcut { sequence: "N"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || (win.view !== "flashcards" && win.view !== "pods" && win.view !== "notes" && win.view !== "todos")); onActivated: player.next() }
+    Shortcut { sequence: "P"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || (win.view !== "flashcards" && win.view !== "pods" && win.view !== "notes" && win.view !== "todos")); onActivated: player.prev() }
+    Shortcut { sequence: "Escape"; onActivated: { if (folderPicker.visible) folderPicker.visible = false; else if (docPicker.visible) docPicker.visible = false; else if (win.addServerOpen) win.addServerOpen = false; else if (win.authOpen) win.authOpen = false; else if (imagePopup.visible) imagePopup.visible = false; else if (prompt.visible) prompt.visible = false; else if (win.menuPath !== "") win.menuPath = ""; else if (win.sourceOpen) win.sourceOpen = false; else if (win.searchOpen) win.searchOpen = false; else if (win.settingsOpen) { if (!settingsPanel.goBack()) win.settingsOpen = false } else if (!win.expanded && (win.view === "user" || win.view === "friendpl")) win.back(); else if (!win.expanded && win.view === "flashcards") flashcardsPage.goBack(); else if (!win.expanded && win.view === "pods") podsPage.goBack(); else if (!win.expanded && win.view === "notes") notesPage.goBack(); else if (!win.expanded && win.view === "todos") todosPage.goBack(); else win.expanded = false } }
 }

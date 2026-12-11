@@ -5,6 +5,11 @@ import android.app.ActivityManager;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.provider.MediaStore;
+import androidx.core.content.FileProvider;
+import java.io.File;
 import android.net.Uri;
 import android.provider.Settings;
 import android.view.WindowManager;
@@ -78,5 +83,55 @@ public class Focus {
         Intent i = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:112"));
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try { ctx.startActivity(i); } catch (Exception e) { /* no phone app */ }
+    }
+
+    // Takes a photo for the session's notes with the phone's camera app. A pinned app can't open another app, so this
+    // unpins first (Do Not Disturb stays on) and the session pins again with repin() when you come back. The photo is
+    // written straight to path, inside Streamline's own files. Returns "ok", "permission" (asked for the camera
+    // permission: try again once it's allowed) or "none" (no camera app).
+    public static String camera(Context ctx, String path) {
+        final Activity a = activity(ctx);
+        if (a == null) return "none";
+        if (declaresCamera(a) && a.checkSelfPermission(android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            a.requestPermissions(new String[] { android.Manifest.permission.CAMERA }, 4711);
+            return "permission";
+        }
+        try {
+            File f = new File(path);
+            File dir = f.getParentFile();
+            if (dir != null) dir.mkdirs();
+            Uri uri = FileProvider.getUriForFile(a, a.getPackageName() + ".qtprovider", f);
+            Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            i.putExtra(MediaStore.EXTRA_OUTPUT, uri);
+            i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            a.runOnUiThread(() -> {
+                try { a.stopLockTask(); } catch (Exception e) { /* wasn't pinned */ }
+                try { a.startActivity(i); } catch (Exception e) { /* no camera app after all */ }
+            });
+            return i.resolveActivity(a.getPackageManager()) != null ? "ok" : "none";
+        } catch (Exception e) {
+            return "none";
+        }
+    }
+
+    // Back from the camera: pin Streamline again (Android may ask once more).
+    public static void repin(Context ctx) {
+        final Activity a = activity(ctx);
+        if (a == null) return;
+        a.runOnUiThread(() -> {
+            try { a.startLockTask(); } catch (Exception e) { /* pinning turned off: still a timer */ }
+        });
+    }
+
+    // If the app's manifest lists the camera permission (a library can add it), the camera app may only be opened
+    // once it's allowed; otherwise no permission is needed to ask the camera app for a photo.
+    private static boolean declaresCamera(Context ctx) {
+        try {
+            PackageInfo pi = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), PackageManager.GET_PERMISSIONS);
+            if (pi.requestedPermissions == null) return false;
+            for (String p : pi.requestedPermissions)
+                if (android.Manifest.permission.CAMERA.equals(p)) return true;
+        } catch (Exception e) { /* can't tell: assume not */ }
+        return false;
     }
 }
