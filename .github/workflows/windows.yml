@@ -217,6 +217,59 @@ jobs:
         if: steps.signing.outputs.on == 'true'
         run: cp signed-installer/Streamline-Setup.exe Streamline-Setup.exe
 
+      # ---- the Microsoft Store package (MSIX). The Store signs it, so it needs no certificate of ours. ----
+      - name: Store package
+        shell: pwsh
+        run: |
+          $id = @{}
+          Get-Content packaging\windows\msix\identity.txt | Where-Object { $_ -match '^\s*([A-Z_]+)=(.*)$' } | ForEach-Object { $id[$Matches[1]] = $Matches[2].Trim() }
+          $real = $id['IDENTITY_NAME'] -and $id['PUBLISHER'] -and $id['PUBLISHER_DISPLAY_NAME']
+          if (-not $real) {
+            # not filled in yet: still make one with stand-in values, so this step is known to work
+            $id = @{ IDENTITY_NAME = 'Streamline.Test'; PUBLISHER = 'CN=Streamline Test'; PUBLISHER_DISPLAY_NAME = 'Streamline Test' }
+            Write-Host "identity.txt isn't filled in: making a test package only"
+          }
+          $parts = "$env:VER".Split('.'); while ($parts.Count -lt 3) { $parts += '0' }
+          $version = ($parts[0..2] -join '.') + '.0'
+          $root = "msix"
+          if (Test-Path $root) { Remove-Item -Recurse -Force $root }
+          Copy-Item -Recurse dist $root
+          Copy-Item -Recurse packaging\windows\msix\Assets "$root\Assets"
+          $m = Get-Content -Raw packaging\windows\msix\AppxManifest.xml.in
+          $esc = { param($v) [System.Security.SecurityElement]::Escape($v) }
+          $m = $m.Replace('@IDENTITY_NAME@', (& $esc $id['IDENTITY_NAME'])).Replace('@PUBLISHER@', (& $esc $id['PUBLISHER'])).Replace('@PUBLISHER_DISPLAY_NAME@', (& $esc $id['PUBLISHER_DISPLAY_NAME'])).Replace('@VERSION@', $version)
+          Set-Content -Path "$root\AppxManifest.xml" -Value $m -Encoding UTF8
+          $kit = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $kit) { Write-Host "::error title=Store package::makeappx.exe not found"; exit 1 }
+          $bin = Split-Path $kit.FullName
+          Write-Host "tools: $bin, version $version"
+          # resources.pri lets Windows pick the sharper icons (scale-200, the taskbar sizes); without it the plain ones are used
+          Push-Location $root
+          & "$bin\makepri.exe" createconfig /cf ..\priconfig.xml /dq en-GB /o | Out-Null
+          & "$bin\makepri.exe" new /pr . /cf ..\priconfig.xml /mn AppxManifest.xml /of resources.pri /o | Out-Null
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning title=Store package::makepri failed, the package uses the plain icons"; Remove-Item -ErrorAction SilentlyContinue resources.pri }
+          Pop-Location
+          $name = if ($real) { "Streamline-$version.msix" } else { "Streamline-$version-test.msix" }
+          & "$bin\makeappx.exe" pack /d $root /p $name /o
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error title=Store package::makeappx failed"; exit 1 }
+          Get-ChildItem $name
+          "MSIX=$name" | Out-File -Append $env:GITHUB_ENV
+          "MSIX_REAL=$real" | Out-File -Append $env:GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Streamline-store
+          path: ${{ env.MSIX }}
+
+      - name: Store package on the newest build's page
+        if: github.ref == 'refs/heads/main' && env.MSIX_REAL == 'True'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload windows-latest $env:MSIX --clobber
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning title=Store package::couldn't attach it to windows-latest (it's still in the run's artifacts)" }
+
       - uses: actions/upload-artifact@v4
         with:
           name: Streamline-windows
