@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streamline support</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="">
+    <a href="index.html">Streamline</a>
+    <nav><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete account</a></nav>
+  </header>
+
+  <h1>Support and suggestions</h1>
+  <p class="muted">Got an idea, found a bug, or stuck on something? Tell me here and it comes straight to my inbox.</p>
+
+  <form id="support" class="card" action="https://formspree.io/f/mdezergv" method="POST">
+    <label for="kind">What's it about?</label>
+    <select id="kind" name="kind">
+      <option>A suggestion</option>
+      <option>Something isn't working</option>
+      <option>A question</option>
+      <option>Something else</option>
+    </select>
+
+    <label for="message">Your message</label>
+    <textarea id="message" name="message" rows="7" required maxlength="5000"
+      placeholder="What would make Streamline better? If something broke, say what you were doing and which device you're on."></textarea>
+
+    <label for="email">Your email (optional, only if you'd like a reply)</label>
+    <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com">
+
+    <!-- a hidden box people never see: bots fill it in, and Formspree then ignores the message -->
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="position:absolute; left:-9999px" aria-hidden="true">
+    <input type="hidden" name="_subject" value="Streamline: a new message from the website">
+
+    <button type="submit" id="send">Send</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </form>
+
+  <h2>Before you write</h2>
+  <ul>
+    <li>What's new in each version: <a href="https://github.com/whozdgt/streamline/blob/main/CHANGES.md">every update's notes</a>.</li>
+    <li>Delete your account and everything in it: <a href="delete-account.html">delete your account</a>.</li>
+    <li>On GitHub? You can also <a href="https://github.com/whozdgt/streamline/issues">open an issue</a>.</li>
+  </ul>
+  <p class="muted">What you send is used only to read and answer it. Messages go through <a href="https://formspree.io">Formspree</a>,
+  which passes them on by email. See the <a href="privacy.html">privacy policy</a>.</p>
+
+  <footer>Streamline is open source: <a href="https://github.com/whozdgt/streamline">github.com/whozdgt/streamline</a></footer>
+</main>
+<script>
+(function () {
+  var form = document.getElementById('support');
+  var status = document.getElementById('status');
+  var send = document.getElementById('send');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    status.className = ''; status.textContent = 'Sending…'; send.disabled = true;
+    fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+      .then(function (r) {
+        if (!r.ok) throw new Error('status ' + r.status);
+        form.reset();
+        status.className = 'ok';
+        status.textContent = 'Sent! Thank you, I read every message.';
+      })
+      .catch(function () {
+        status.className = 'error';
+        status.textContent = "That didn't send. Check your connection and try again in a minute.";
+      })
+      .then(function () { send.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
