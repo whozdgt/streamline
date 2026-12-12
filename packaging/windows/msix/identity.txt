@@ -1,5 +1,5 @@
 # From Partner Center › your app › Product management › Product identity. Copy each value exactly.
 # Until these are filled in, the Windows build makes no Store package.
-IDENTITY_NAME=
-PUBLISHER=
-PUBLISHER_DISPLAY_NAME=
+IDENTITY_NAME=whozdgt.Streamline
+PUBLISHER=CN=5B6E17D1-46C8-4F0E-BA55-5AA47ED02ED0
+PUBLISHER_DISPLAY_NAME=whozdgt
