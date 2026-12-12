@@ -1,3 +1,9 @@
+# Streamline 0.9.9: reminders that arrive, and fit
+- **Reminders pop up.** They now show on screen when they arrive, not only in the notification list.
+- **The whole text.** Open a reminder out and every to-do is there in full, wrapped, instead of cut off at the edge.
+- **On time.** Reminders go off at the time you set, even while the phone is asleep.
+- **Make sure they arrive** (Settings › To-dos): if your phone's battery saving could hold reminders back, one tap lets Streamline run in the background; on Xiaomi, Redmi and POCO phones there's a button for Autostart too.
+
 # Streamline 0.9.8
 - **Family-friendly wording.** Two lines with swearing (on your profile's privacy note and the recovery code message) now keep the joke without it.
 

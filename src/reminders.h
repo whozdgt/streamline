@@ -14,11 +14,17 @@ class Reminders : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool supported READ supported CONSTANT)              // only phones (Android) have them
     Q_PROPERTY(bool allowed READ allowed NOTIFY allowedChanged)     // may the app show notifications?
+    Q_PROPERTY(bool batteryRestricted READ batteryRestricted NOTIFY allowedChanged)   // may battery saving hold reminders back?
+    Q_PROPERTY(bool hasAutostart READ hasAutostart CONSTANT)        // Xiaomi, Redmi, POCO: an Autostart switch too
 public:
     Reminders(Todos *todos, QQmlPropertyMap *settings, QObject *parent = nullptr);
     ~Reminders() override;
     bool supported() const;
     bool allowed() const { return m_allowed; }
+    bool batteryRestricted() const { return m_battery; }
+    bool hasAutostart() const;
+    Q_INVOKABLE void askBattery();                                  // "let Streamline run in the background?"
+    Q_INVOKABLE void askAutostart();                                // the phone maker's Autostart list
     Q_INVOKABLE void ask();                                         // Android's "allow notifications?" question
     Q_INVOKABLE QString timeLabel(int minutes) const;               // 450 -> "07:30"
     Q_INVOKABLE void pullTicks();
@@ -36,4 +42,5 @@ private:
     QQmlPropertyMap *m_settings;
     QTimer m_delay;
     bool m_allowed = true;
+    bool m_battery = false;
 };

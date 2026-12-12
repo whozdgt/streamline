@@ -124,13 +124,24 @@ ColumnLayout {
         }
         SetBlock {
             visible: reminders.supported
-            label: "Exact times"
-            keywords: "time late delay battery"
+            label: "Make sure they arrive"
+            keywords: "time late delay battery autostart background not arriving missing"
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
-                text: "To save battery, Android can send a reminder a few minutes after the time set. Reminders only come when something is due."
+                text: reminders.batteryRestricted
+                      ? "Your phone's battery saving can hold reminders back or drop them. Let Streamline run in the background so they come on time."
+                        + (reminders.hasAutostart ? " On this phone, turn on Autostart for Streamline too." : "")
+                      : reminders.hasAutostart
+                        ? "Battery saving won't hold them back. On this phone, also turn on Autostart for Streamline so they still come after a restart."
+                        : "All set: reminders come on time, even while Streamline is closed. They only come when something is due."
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 8
+                Btn { visible: reminders.batteryRestricted; large: true; label: "Let it run in the background"; onClicked: reminders.askBattery() }
+                Btn { visible: reminders.hasAutostart; large: true; primary: !reminders.batteryRestricted; label: "Turn on Autostart"; onClicked: reminders.askAutostart() }
             }
         }
     }
