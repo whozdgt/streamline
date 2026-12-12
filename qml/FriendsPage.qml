@@ -175,6 +175,19 @@ Item {
                         font.pixelSize: Math.round(12 * fonts.scale)
                         color: root.muted
                         text: "Playlists the people you follow choose to share show up here."
+                    },
+                    SectionLabel { width: parent.width; topPadding: 18; visible: social.following.length > 0; text: "FOLLOWING · " + social.following.length },
+                    Repeater {
+                        model: social.following
+                        PersonRow {
+                            required property var modelData
+                            width: parent.width
+                            small: true
+                            person: modelData
+                            sub: modelData.state === "requested" ? "Request sent!" : ""
+                            onOpened: root.openUser(modelData.username)
+                            Btn { label: modelData.state === "requested" ? "Cancel?" : "Unfollow?"; primary: false; height: 32; onClicked: social.unfollow(modelData.id) }
+                        }
                     }
                 ]
             }
@@ -267,20 +280,7 @@ Item {
                 }
 
                 rightItems: [
-                    SectionLabel { width: parent.width; topPadding: 6; text: "FOLLOWING · " + social.following.length },
-                    Repeater {
-                        model: social.following
-                        PersonRow {
-                            required property var modelData
-                            width: parent.width
-                            small: true
-                            person: modelData
-                            sub: modelData.state === "requested" ? "Request sent!" : ""
-                            onOpened: root.openUser(modelData.username)
-                            Btn { label: modelData.state === "requested" ? "Cancel?" : "Unfollow?"; primary: false; height: 32; onClicked: social.unfollow(modelData.id) }
-                        }
-                    },
-                    SectionLabel { width: parent.width; visible: social.blocked.length > 0; text: "BLOCKED" },
+                    SectionLabel { width: parent.width; topPadding: 6; visible: social.blocked.length > 0; text: "BLOCKED" },
                     Repeater {
                         model: social.blocked
                         PersonRow {

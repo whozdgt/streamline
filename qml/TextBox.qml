@@ -14,9 +14,11 @@ Rectangle {
     readonly property color pri: settings.ink
     implicitWidth: 200
     implicitHeight: Math.max(minHeight, edit.contentHeight + 24)
-    color: settings.round ? settings.field : Qt.rgba(1, 1, 1, 0.85); radius: settings.round ? 10 : 0
+    // Classic over the album-colour glow: the page's own tinted box, not a white slab
+    readonly property bool overGlow: !settings.round && settings.adaptive && player.hasTrack
+    color: settings.round ? settings.field : overGlow ? settings.boxFill : Qt.rgba(1, 1, 1, 0.85); radius: settings.round ? 10 : 0
     border.width: 1
-    border.color: edit.activeFocus ? Qt.rgba(pri.r, pri.g, pri.b, 0.6) : Qt.rgba(0, 0, 0, 0.2)
+    border.color: edit.activeFocus ? Qt.rgba(pri.r, pri.g, pri.b, 0.6) : overGlow ? settings.boxLine : Qt.rgba(0, 0, 0, 0.2)
 
     Text {
         font.family: fonts.family

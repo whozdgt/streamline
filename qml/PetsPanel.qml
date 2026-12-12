@@ -139,18 +139,18 @@ Rectangle {
                 }
                 Item {
                     width: parent.width; height: 170
-                    Shape {         // a soft glow behind the crate
+                    Shape {         // a soft glow behind the crate, fading to nothing before the edge of its box so it never shows a hard line
                         anchors.centerIn: parent
-                        width: 220; height: 170
+                        width: 170; height: 170
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
                             strokeWidth: -1
                             fillGradient: RadialGradient {
-                                centerX: 110; centerY: 85; centerRadius: 100; focalX: 110; focalY: 85
+                                centerX: 85; centerY: 85; centerRadius: 84; focalX: 85; focalY: 85
                                 GradientStop { position: 0; color: Qt.rgba(settings.accent.r, settings.accent.g, settings.accent.b, 0.30) }
                                 GradientStop { position: 1; color: Qt.rgba(settings.accent.r, settings.accent.g, settings.accent.b, 0) }
                             }
-                            PathRectangle { x: 0; y: 0; width: 220; height: 170 }
+                            PathRectangle { x: 0; y: 0; width: 170; height: 170 }
                         }
                     }
                     Image {

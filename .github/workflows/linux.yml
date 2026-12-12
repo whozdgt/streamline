@@ -182,6 +182,15 @@ jobs:
           shot brand-about 393x852 "--mobile --set startSettings=about"
           shot brand-about-classic 393x852 "--mobile --set startSettings=about --set theme=classic"
           shot set-todos 393x852 "--mobile --set startSettings=todos" "STREAMLINE_REMINDERS_DEMO=1"
+          # a song playing, for the mini player and the album-colour glow (a short tone, if ffmpeg is here)
+          mkdir -p /tmp/music2 && chmod 777 /tmp/music2
+          ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=120" -metadata title="Demo song" -metadata artist="Demo artist" -metadata album="Demo album" /tmp/music2/demo.flac || echo "no ffmpeg"
+          chmod 644 /tmp/music2/* 2>/dev/null || true
+          shot dock-tucked 393x852 "--mobile --music /tmp/music2 --set startView=todos --set startPlay=true --set startTucked=true" "$D"
+          shot dock-tucked-classic 393x852 "--mobile --music /tmp/music2 --set theme=classic --set startView=todos --set startPlay=true --set startTucked=true" "$D"
+          shot glow-search-classic 393x852 "--mobile --music /tmp/music2 --set theme=classic --set adaptive=true --set startView=search --set startPlay=true" "$D"
+          shot glow-todos-classic 393x852 "--mobile --music /tmp/music2 --set theme=classic --set adaptive=true --set startView=todos --set startPlay=true" "$D"
+          shot home-midnight 393x852 "--mobile"
 
       - uses: actions/upload-artifact@v4
         with:
