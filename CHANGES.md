@@ -1,3 +1,16 @@
+# Streamline 0.9.9: reminders that arrive, and a tidier look
+- **Reminders pop up.** They now show on screen when they arrive, not only in the notification list.
+- **The whole text.** Open a reminder out and every to-do is there in full, wrapped, instead of cut off at the edge.
+- **On time.** Reminders go off at the time you set, even while the phone is asleep.
+- **Make sure they arrive** (Settings › To-dos): if your phone's battery saving could hold reminders back, one tap lets Streamline run in the background; on Xiaomi, Redmi and POCO phones there's a button for Autostart too.
+- **Text boxes over album colours.** With "Adapt to album colours" on, the search box and the to-do box no longer sit on a pale band or a white slab.
+- **The crate's glow** fades out softly instead of being cut off in a straight line.
+- **The tucked bottom bar** (after scrolling down) no longer lets the Search button overlap the mini player's skip button.
+- **One profile picture on Home.** The small leftover picture in the top right of Midnight's Home is gone; the big one in the top left opens your profile.
+- **People you follow** are now under Activity on the Friends page, not under Requests.
+- **Every update's notes** are a tap away in Settings › About, so notes cleared by accident can still be read.
+- **Square slider knobs in Classic** on to-do progress, to match the rest of Classic's sliders.
+
 # Streamline 0.9.8
 - **Family-friendly wording.** Two lines with swearing (on your profile's privacy note and the recovery code message) now keep the joke without it.
 

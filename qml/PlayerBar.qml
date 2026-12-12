@@ -21,8 +21,8 @@ Rectangle {
     }
 
     RowLayout {
-        anchors { fill: parent; leftMargin: settings.round ? 12 : 10; rightMargin: settings.round ? 14 : 10 }
-        spacing: 14
+        anchors { fill: parent; leftMargin: settings.round ? (root.tucked ? 8 : 12) : 10; rightMargin: settings.round ? (root.tucked ? 10 : 14) : 10 }
+        spacing: root.tucked ? 4 : 14      // tucked between two round buttons it has about 225 points: cover and three buttons fit
 
         Cover {
             z: 2
@@ -60,7 +60,7 @@ Rectangle {
         }
         QualityChip {
             visible: settings.badges && player.hasTrack && !root.compact
-            line1: player.hires ? "HI-RES (fancy)" + player.codec : player.codec
+            line1: player.hires ? "HI-RES (fancy) " + player.codec : player.codec
             line2: player.quality
         }
         Item { Layout.fillWidth: true; visible: !root.compact }

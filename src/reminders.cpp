@@ -86,7 +86,14 @@ void Reminders::recheck()
 {
 #ifdef Q_OS_ANDROID
     const bool a = android::notificationsAllowed();
-    if (a != m_allowed) { m_allowed = a; emit allowedChanged(); }
+    bool b = false;
+    const QJniObject ctx = QNativeInterface::QAndroidApplication::context();
+    if (ctx.isValid()) {
+        b = QJniObject::callStaticMethod<jboolean>(kClass, "batteryRestricted", "(Landroid/content/Context;)Z", ctx.object());
+        QJniEnvironment env;
+        env.checkAndClearExceptions();
+    }
+    if (a != m_allowed || b != m_battery) { m_allowed = a; m_battery = b; emit allowedChanged(); }
 #endif
 }
 
@@ -106,6 +113,40 @@ void Reminders::sample()
     const QJniObject ctx = QNativeInterface::QAndroidApplication::context();
     if (!ctx.isValid()) return;
     QJniObject::callStaticMethod<void>(kClass, "sample", "(Landroid/content/Context;)V", ctx.object());
+    QJniEnvironment env;
+    env.checkAndClearExceptions();
+#endif
+}
+
+bool Reminders::hasAutostart() const
+{
+#ifdef Q_OS_ANDROID
+    const bool h = QJniObject::callStaticMethod<jboolean>(kClass, "hasAutostart", "()Z");
+    QJniEnvironment env;
+    env.checkAndClearExceptions();
+    return h;
+#else
+    return false;
+#endif
+}
+
+void Reminders::askBattery()
+{
+#ifdef Q_OS_ANDROID
+    const QJniObject ctx = QNativeInterface::QAndroidApplication::context();
+    if (!ctx.isValid()) return;
+    QJniObject::callStaticMethod<void>(kClass, "askBattery", "(Landroid/content/Context;)V", ctx.object());
+    QJniEnvironment env;
+    env.checkAndClearExceptions();
+#endif
+}
+
+void Reminders::askAutostart()
+{
+#ifdef Q_OS_ANDROID
+    const QJniObject ctx = QNativeInterface::QAndroidApplication::context();
+    if (!ctx.isValid()) return;
+    QJniObject::callStaticMethod<void>(kClass, "askAutostart", "(Landroid/content/Context;)V", ctx.object());
     QJniEnvironment env;
     env.checkAndClearExceptions();
 #endif

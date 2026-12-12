@@ -26,6 +26,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- to-do reminders are set again after the phone restarts (Reminders.java) -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- reminders on time: a reminder is what this alarm is for (Android 13+); older phones ask for it the old way -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <!-- to ask, once, that battery saving doesn't hold back the reminders -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- focus mode: turns on Do Not Disturb for a session, once you allow it in Settings -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <supports-screens

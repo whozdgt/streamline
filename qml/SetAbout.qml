@@ -151,5 +151,19 @@ ColumnLayout {
                 text: updater.notes
             }
         }
+        SetBlock {      // always there, so notes cleared by accident can still be read
+            label: "Every update"
+            keywords: "release notes changes changelog history versions footnotes"
+            Text {
+                font.family: fonts.family
+                textFormat: Text.PlainText
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
+                text: "The notes for every version of Streamline, newest first."
+            }
+            Flow {
+                Layout.fillWidth: true
+                Btn { large: true; primary: false; label: "Read all update notes"; onClicked: Qt.openUrlExternally("https://github.com/whozdgt/streamline/blob/main/CHANGES.md") }
+            }
+        }
     }
 }

@@ -909,22 +909,6 @@ Window {
             }
         }
 
-        Item {      // Midnight, Home: your picture, beside the round buttons (opens your profile, or signing in)
-            z: 10
-            visible: settings.round && win.view === "home" && !win.expanded && !win.settingsOpen && !(win.phone && win.searchOpen)
-            width: 44; height: 44
-            anchors {
-                right: parent.right
-                rightMargin: win.phone ? (account.signedIn ? 116 : 64) : (account.signedIn ? 188 : 132)      // left of Find people and Settings (and Search on a computer)
-                top: parent.top; topMargin: win.phone ? 10 : 18
-            }
-            Accessible.role: Accessible.Button
-            Accessible.name: account.signedIn ? "Your profile" : "Sign in"
-            Accessible.onPressAction: { if (account.signedIn) win.navigate("profile"); else win.authOpen = true }
-            Avatar { anchors.fill: parent; source: account.signedIn ? account.avatarUrl : "" }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { if (account.signedIn) win.navigate("profile"); else win.authOpen = true } }
-        }
-
         IconButton {      // Home: find people to follow
             z: 10
             visible: win.view === "home" && account.signedIn && !win.expanded && !win.settingsOpen && !(win.phone && (win.drawerOpen || win.searchOpen))

@@ -42,13 +42,12 @@ Item {
     readonly property bool nothing: typing && songCount === 0 && albums.length === 0 && artists.length === 0
         && lists.length === 0 && todoHits.length === 0 && cardHits.length === 0 && podHits.length === 0
 
-    // the box: fixed at the top, on the page's own background, so nothing scrolls into it
-    Rectangle {
+    // the box: fixed at the top; the results below are clipped, so nothing scrolls into it and no band of colour is needed
+    Item {
         id: head
         z: 2
         width: parent.width
         height: box.height + 16
-        color: settings.ground
         Rectangle {
             id: box
             x: root.gutter

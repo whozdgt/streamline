@@ -9,7 +9,10 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Build;
+import android.os.PowerManager;
+import android.provider.Settings;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -35,7 +38,10 @@ import java.util.Set;
 public class Reminders extends BroadcastReceiver {
     static final String PKG = "io.github.whozdgt.streamline";
     static final String PREFS = "streamline_todos";
-    static final String CHANNEL = "todos";
+    // "reminders" pops up on screen; the first channel ("todos") only appeared in the list, and a channel's importance
+    // can't be raised once made, so it's replaced
+    static final String CHANNEL = "reminders";
+    static final String OLD_CHANNEL = "todos";
     static final String ACT_MORNING = PKG + ".REMIND_MORNING";
     static final String ACT_EVENING = PKG + ".REMIND_EVENING";
     static final int NOTE_MORNING = 21, NOTE_EVENING = 22;
@@ -139,8 +145,14 @@ public class Reminders extends BroadcastReceiver {
         LocalDateTime when = LocalDate.now().atTime(minutes / 60, minutes % 60);
         if (!when.isAfter(LocalDateTime.now())) when = when.plusDays(1);
         long ms = when.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
-        // not to the minute (that needs a permission only alarm-clock apps get), but it goes off in Doze too
-        try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, pi); } catch (Throwable t) { am.set(AlarmManager.RTC_WAKEUP, ms, pi); }
+        // on time, in Doze too (USE_EXACT_ALARM: a reminder is what it's for); where exact alarms aren't allowed,
+        // as close as Android lets it
+        try {
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, pi);
+        } catch (Throwable t) {
+            try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, pi); } catch (Throwable t2) { am.set(AlarmManager.RTC_WAKEUP, ms, pi); }
+        }
     }
 
     @Override public void onReceive(Context context, Intent intent) {
@@ -160,8 +172,8 @@ public class Reminders extends BroadcastReceiver {
         Context app = ctx.getApplicationContext();
         if (!morning(app)) {
             List<String> lines = new ArrayList<String>();
-            lines.add("This is how the morning summary looks. On a day with nothing due or overdue, it doesn't come.");
-            post(app, NOTE_MORNING, "Nothing due today", lines);
+            lines.add("Nothing's due today, so this is just a preview. On days like this the real morning summary stays quiet.");
+            post(app, NOTE_MORNING, "Your morning summary", lines);
         }
     }
 
@@ -220,20 +232,24 @@ public class Reminders extends BroadcastReceiver {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null || !nm.areNotificationsEnabled()) return;
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "To-do reminders", NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "To-do reminders", NotificationManager.IMPORTANCE_HIGH);
             ch.setDescription("What's due today each morning, and what's due tomorrow each evening");
             nm.createNotificationChannel(ch);
+            try { nm.deleteNotificationChannel(OLD_CHANNEL); } catch (Throwable t) { /* never made */ }
         }
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, CHANNEL) : new Notification.Builder(ctx);
         int small = ctx.getResources().getIdentifier("ic_launcher_monochrome", "mipmap", ctx.getPackageName());
         if (small == 0) small = android.R.drawable.ic_popup_reminder;
-        Notification.InboxStyle style = new Notification.InboxStyle();
-        for (int i = 0; i < lines.size() && i < 6; i++) style.addLine(lines.get(i));
-        if (lines.size() > 6) style.setSummaryText("and " + (lines.size() - 6) + " more");
+        // the whole text, wrapped, when the notification is opened out (an inbox style cut every line to one row)
+        StringBuilder all = new StringBuilder();
+        for (int i = 0; i < lines.size() && i < 8; i++) { if (i > 0) all.append('\n'); all.append(lines.get(i)); }
+        Notification.BigTextStyle style = new Notification.BigTextStyle().bigText(all.toString());
+        if (lines.size() > 8) style.setSummaryText("and " + (lines.size() - 8) + " more");
         b.setSmallIcon(small)
          .setContentTitle(title)
          .setContentText(lines.size() == 1 ? lines.get(0) : join(lines))
          .setStyle(style)
+         .setShowWhen(true)
          .setAutoCancel(true)
          .setCategory(Notification.CATEGORY_REMINDER)
          .setContentIntent(openApp(ctx, id));
@@ -244,6 +260,36 @@ public class Reminders extends BroadcastReceiver {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < lines.size(); i++) { if (i > 0) b.append(" · "); b.append(lines.get(i)); }
         return b.toString();
+    }
+
+    // ---- staying allowed to run ----
+
+    /** Android's battery saving may hold back or drop reminders for this app. */
+    public static boolean batteryRestricted(Context ctx) {
+        PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+        return pm != null && !pm.isIgnoringBatteryOptimizations(ctx.getPackageName());
+    }
+
+    /** Asks Android to let Streamline run in the background (one yes), or opens the battery list if it can't ask. */
+    public static void askBattery(Context ctx) {
+        Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.getPackageName()));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { ctx.startActivity(i); return; } catch (Throwable t) { /* not on this phone */ }
+        try { ctx.startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable t) { /* none */ }
+    }
+
+    /** Xiaomi, Redmi and POCO phones also stop apps starting on their own unless Autostart is on for them. */
+    public static boolean hasAutostart() {
+        String m = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase(Locale.ROOT);
+        return m.contains("xiaomi") || m.contains("redmi") || m.contains("poco");
+    }
+
+    public static void askAutostart(Context ctx) {
+        Intent i = new Intent().setClassName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity");
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { ctx.startActivity(i); return; } catch (Throwable t) { /* moved on this version */ }
+        Intent app = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.getPackageName()));
+        try { ctx.startActivity(app.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable t) { /* none */ }
     }
 
     /** Opens the app (or brings it back) when tapped. */

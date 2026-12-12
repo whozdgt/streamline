@@ -211,15 +211,15 @@ Item {
             radius: settings.round ? 2 : 0
             color: Qt.rgba(settings.ink.r, settings.ink.g, settings.ink.b, 0.13)
             Rectangle { width: parent.width * ms.live / 100; height: parent.height; radius: parent.radius; color: ms.fill }
-            Rectangle {
+            Rectangle {     // Midnight: a round knob in the subject's colour; Classic: the square knob of the settings sliders
                 visible: !ms.locked
-                width: ms.dragging ? 16 : 13; height: width
-                radius: settings.round ? width / 2 : 2
+                width: settings.round ? (ms.dragging ? 16 : 13) : (ms.dragging ? 19 : 16); height: width
+                radius: settings.round ? width / 2 : 0
                 x: track.width * ms.live / 100 - width / 2
                 anchors.verticalCenter: parent.verticalCenter
-                color: ms.fill
+                color: settings.round ? ms.fill : "white"
                 border.width: 2
-                border.color: settings.boxFill
+                border.color: settings.round ? settings.boxFill : settings.ink
             }
         }
         Text {
