@@ -29,6 +29,9 @@
 #if defined(Q_OS_ANDROID) && !defined(PARAPLAY_STORE)
 #include "android.h"
 #endif
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 
 #ifndef PARAPLAY_BUILD
 #define PARAPLAY_BUILD 0
@@ -46,10 +49,30 @@ QString UpdateChecker::current() const
 }
 
 // Google Play and the App Store don't allow an app to update itself: in a store build the updater does nothing.
+// On Windows the same program goes into the installer and into the Microsoft Store's MSIX package; installed from the
+// Store it runs with a package identity, and then the Store does the updating. (Asked through GetProcAddress so the
+// program still starts on Windows versions without the call.)
+#ifdef Q_OS_WIN
+static bool runsFromMsix()
+{
+    using Fn = LONG(WINAPI *)(UINT32 *, PWSTR);
+    static const int packaged = [] {
+        HMODULE k = GetModuleHandleW(L"kernel32.dll");
+        const auto fn = k ? reinterpret_cast<Fn>(reinterpret_cast<void *>(GetProcAddress(k, "GetCurrentPackageFullName"))) : nullptr;
+        if (!fn) return 0;
+        UINT32 len = 0;
+        return fn(&len, nullptr) == ERROR_INSUFFICIENT_BUFFER ? 1 : 0;       // APPMODEL_ERROR_NO_PACKAGE when not packaged
+    }();
+    return packaged == 1;
+}
+#endif
+
 bool UpdateChecker::store() const
 {
 #ifdef PARAPLAY_STORE
     return true;
+#elif defined(Q_OS_WIN)
+    return runsFromMsix();
 #else
     return false;
 #endif

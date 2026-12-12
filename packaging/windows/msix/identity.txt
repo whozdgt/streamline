@@ -1,0 +1,5 @@
+# From Partner Center › your app › Product management › Product identity. Copy each value exactly.
+# Until these are filled in, the Windows build makes no Store package.
+IDENTITY_NAME=
+PUBLISHER=
+PUBLISHER_DISPLAY_NAME=
