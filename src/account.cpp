@@ -332,7 +332,7 @@ void Account::makeRecoveryCode(const QString &password)
         else if (err.contains(QLatin1String("make_recovery_code")) || err.contains(QLatin1String("schema cache")))
         {
             qWarning("Recovery codes: run supabase/recovery.sql on the server");
-            setMessage(QStringLiteral("Recovery codes aren't available yet. Please try again later! (we appreciate the patience ❤️(unless you're a hacker, if so, fuck off.))"));
+            setMessage(QStringLiteral("Recovery codes aren't available yet. Please try again later! (we appreciate the patience ❤️(unless you're a hacker, in which case, go away.))"));
         }
         else setMessage(err);
     });

@@ -1,3 +1,6 @@
+# Streamline 0.9.8
+- **Family-friendly wording.** Two lines with swearing (on your profile's privacy note and the recovery code message) now keep the joke without it.
+
 # Streamline 0.9.7: in your own words
 - **New wording, written by the developer**, across the welcome screen, the tutorial, Pods, points and pets, friends, your profile, reminders, sign-in and updates: friendlier, chattier and more human.
 
