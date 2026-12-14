@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(musicplayer VERSION 0.9.10 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
+project(musicplayer VERSION 0.9.11 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
 
 if(WIN32)
   enable_language(RC)      # the program's icon and version information
@@ -94,7 +94,7 @@ qt_add_qml_module(musicplayer
   VERSION 1.0
   QML_FILES
     qml/Main.qml qml/PodsPage.qml qml/StartScreen.qml qml/AiModelRow.qml qml/Icon.qml qml/IconButton.qml qml/Cover.qml qml/Progress.qml
-    qml/QualityChip.qml qml/NavItem.qml qml/Sidebar.qml qml/SongList.qml qml/RoundImage.qml qml/Dock.qml qml/LibraryPage.qml qml/AlbumHeader.qml
+    qml/QualityChip.qml qml/NavItem.qml qml/Sidebar.qml qml/SongList.qml qml/RoundImage.qml qml/Dock.qml qml/LibraryWheel.qml qml/SourceButton.qml qml/SourceMenu.qml qml/AlbumHeader.qml
     qml/Groups.qml qml/Carousel.qml qml/PlayerBar.qml qml/ExpandedPlayer.qml qml/SettingsPanel.qml
     qml/SectionLabel.qml qml/ToggleRow.qml qml/Slider255.qml qml/ColorEditor.qml
     qml/SettingItem.qml qml/SetGroup.qml qml/SetBlock.qml qml/SetAccordion.qml qml/SetSlider.qml qml/SliderRow.qml

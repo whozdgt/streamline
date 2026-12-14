@@ -24,8 +24,25 @@ Window {
     readonly property real lh: availH / uiS
     readonly property bool phone: lw < 720             // one column, menu slides in from the left
     readonly property int gutter: phone ? 16 : 36
-    // where the page content starts: below the title, and below the row of buttons (sort, source…) when there is one
-    readonly property real contentTop: phone ? 56 + (chips.height > 0 ? chips.height + 12 : 4) : 90
+    // where the page content starts: below the title (and the Library's wheel), and below the row of buttons (sort,
+    // New playlist…) when there is one
+    readonly property real contentTop: phone ? 56 + (libHeader ? wheel.height + 2 : 0) + (chips.height > 0 ? chips.height + 12 : 4) : 90
+    // Phones: Playlists, Artists, Albums and Songs are one Library page, with a wheel under its title to turn between them
+    readonly property var libSections: ["playlists", "artists", "albums", "songs"]
+    readonly property bool libHeader: phone && libSections.indexOf(view) >= 0 && library.filterKind === ""
+    // the section the Library tab opens on: the one you were on last (Albums to begin with)
+    function libHome() { return libSections.indexOf(settings.libSection) >= 0 ? settings.libSection : "albums" }
+    // where music can come from, for the sources menu: everything, this device, and each server that's switched on
+    readonly property var sourceList: {
+        servers.revision
+        return [{ id: "", name: "Everything", icon: "wave" },
+                { id: "local", name: Qt.platform.os === "ios" ? "This device" : settings.mobile ? "This phone" : "This computer", icon: settings.mobile ? "phone" : "folder" }]
+            .concat(servers.list().filter(function(x) { return x.enabled }).map(function(x) { return { id: x.id, name: x.name, icon: "server" } }))
+    }
+    function sourceEntry(id) {
+        for (let i = 0; i < sourceList.length; ++i) if (sourceList[i].id === id) return sourceList[i]
+        return id === "" || id === "local" ? sourceList[0] : { id: id, name: servers.sourceName(id), icon: "server" }
+    }
     property bool drawerOpen: false
 
     Item {      // Android's Back key lands here when nothing else has the keyboard
@@ -97,7 +114,6 @@ Window {
         if (expanded) { expanded = false; return true }
         if (view === "user" || view === "friendpl") { back(); return true }
         if (library.filterKind !== "") { navigate(backView || "home"); return true }
-        if (phone && (view === "songs" || view === "albums" || view === "artists" || view === "playlists")) { navigate("library"); return true }
         if (view === "flashcards" && flashcardsPage.goBack()) return true
         if (view === "pods" && podsPage.goBack()) return true
         if (view === "notes" && notesPage.goBack()) return true
@@ -115,11 +131,49 @@ Window {
         backView = from || (kind + "s")
         view = "songs"
     }
-    function navigate(v) { library.clearFilter(); searchOpen = false; drawerOpen = false; backView = ""; view = v; barsTucked = false }
+    function navigate(v) {
+        if (sectionSwap.running) { sectionSwap.stop(); libContent.opacity = 1; libShift.x = 0 }      // a wheel turn cut short
+        goTo(v)
+    }
+    function goTo(v) {
+        if (v === "library") v = libHome()          // the Library tab: straight to the section you were on
+        library.clearFilter(); searchOpen = false; drawerOpen = false; backView = ""; view = v; barsTucked = false
+    }
+    // Phones: the Library's wheel settled on another section. The list slides out the way the wheel turned and fades,
+    // and the new one follows it in (Back still goes Home: one section doesn't stack up behind another).
+    function switchSection(v, dir) {
+        sortOpen = false
+        sourceOpen = false
+        sectionSwap.target = v
+        sectionSwap.dir = dir
+        sectionSwap.restart()
+    }
+    SequentialAnimation {
+        id: sectionSwap
+        property string target: ""
+        property int dir: 1
+        ParallelAnimation {
+            NumberAnimation { target: libContent; property: "opacity"; to: 0; duration: 90; easing.type: Easing.InQuad }
+            NumberAnimation { target: libShift; property: "x"; to: -20 * sectionSwap.dir; duration: 90; easing.type: Easing.InQuad }
+        }
+        ScriptAction {
+            script: {
+                if (win.libHeader) win.goTo(sectionSwap.target)
+                libShift.x = 26 * sectionSwap.dir
+            }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: libContent; property: "opacity"; to: 1; duration: 170; easing.type: Easing.OutCubic }
+            NumberAnimation { target: libShift; property: "x"; to: 0; duration: 230; easing.type: Easing.OutCubic }
+        }
+    }
     // Phones: scrolling down a page tucks the tabs away, scrolling back up (or reaching the top) brings them back.
     property bool barsTucked: false
     property string studyView: "flashcards"
-    onViewChanged: if (view === "flashcards" || view === "pods" || view === "notes") studyView = view
+    onViewChanged: {
+        if (view === "flashcards" || view === "pods" || view === "notes") studyView = view
+        if (libSections.indexOf(view) >= 0 && settings.libSection !== view) settings.libSection = view     // for the Library tab
+    }
     property real lastScrollY: 0
     // Only the person's own scrolling counts. A list that moves because the bars changed size, or bounces back at its end,
     // isn't scrolling: counting it made the bars tuck and untuck over and over, and the mini player jump about.
@@ -186,6 +240,7 @@ Window {
         // --set startView=albums, startSettings=look, startExpanded=true, startPanel=addServer|auth: open on a given screen
         // (for checking the interface)
         if (settings.startView) navigate(settings.startView)
+        if (settings.startSources) sourceOpen = true      // --set startSources=true: the Library's sources menu, open
         if (settings.startSettings) { settingsPanel.show(settings.startSettings); settingsOpen = true }
         if (settings.startExpanded) expanded = true
         if (settings.startPanel === "addServer") addServerOpen = true
@@ -245,7 +300,7 @@ Window {
             if (settings.startAlbum) {
                 const list = library.groups("album")
                 for (let i = 0; i < list.length; ++i)
-                    if (list[i].name === settings.startAlbum) { win.pick("album", list[i].key, list[i].name, phone ? "library" : "albums"); break }
+                    if (list[i].name === settings.startAlbum) { win.pick("album", list[i].key, list[i].name, "albums"); break }
             }
             if (settings.startPlay) player.playRow(0)
             if (settings.startTucked) barsTucked = true      // --set startTucked=true: the player squeezed into the bottom bar
@@ -364,7 +419,7 @@ Window {
                             : win.view === "user" ? "‹ " + (social.profile.name || social.profile.username || "Profile")
                             : win.view === "friendpl" ? "‹ " + (social.playlist.name || "Playlist")
                             : library.filterKind !== "" ? "‹ " + library.filterName
-                            : win.view === "library" ? "Library"
+                            : win.libHeader ? "Library"
                             : win.view === "flashcards" ? "Flashcards"
                             : win.view === "pods" ? "Pods"
                             : win.view === "notes" ? "Notes"
@@ -388,12 +443,23 @@ Window {
                             }
                         }
                     }
-                Row {      // sort, source, share…: beside the title on a computer, under it on a phone
+                LibraryWheel {      // phones: Playlists, Artists, Albums, Songs on a dial under the Library's title
+                    id: wheel
+                    z: 5
+                    visible: win.libHeader
+                    width: parent.width
+                    y: title.y + title.height + 2
+                    height: 58
+                    current: win.libHeader ? win.view : ""
+                    onChosen: (v, dir) => win.switchSection(v, dir)
+                }
+                Row {      // sort, source, share…: beside the title on a computer, under it (and the Library's wheel) on a phone
                     id: chips
                     z: 5
                     spacing: 12
                     x: win.phone ? win.gutter : title.x + title.width + 12
-                    y: win.phone ? title.y + title.height + 12 : title.y + (title.height - height) / 2
+                    y: win.phone ? (win.libHeader ? wheel.y + wheel.height : title.y + title.height) + 12 : title.y + (title.height - height) / 2
+                    opacity: win.libHeader ? libContent.opacity : 1         // changing with the list as the wheel turns
                     Item {   // sort button, next to the "Songs" heading
                         visible: win.view === "songs" && library.filterKind === ""
                         height: 36
@@ -513,9 +579,9 @@ Window {
                             onClicked: playlists.setShared(win.currentPlaylist, !playlists.isShared(win.currentPlaylist))
                         }
                     }
-                    Item {   // which source the list shows; only once you have added a server
+                    Item {   // which source the list shows; only once you have added a server (phones: the button in the top-right corner)
                         id: srcChip
-                        visible: servers.count > 0 && library.filterKind === "" && (win.view === "songs" || win.view === "albums" || win.view === "artists")
+                        visible: !win.phone && servers.count > 0 && library.filterKind === "" && (win.view === "songs" || win.view === "albums" || win.view === "artists")
                         height: 36
                         width: srcRow.implicitWidth + 24
                         anchors.verticalCenter: parent.verticalCenter
@@ -566,16 +632,6 @@ Window {
                     onMenuRequested: (path, gx, gy) => { win.menuPath = path; const q = ui.mapFromItem(null, gx, gy); win.menuX = q.x; win.menuY = q.y }
                     onOpenProfile: win.navigate("profile")
                     onSignInRequested: win.authOpen = true
-                }
-                LibraryPage {
-                    visible: win.view === "library"
-                    gutter: win.gutter
-                    bottomMargin: win.dockSpace
-                    onContentYChanged: win.noteScroll(contentY, moving)
-                    anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
-                    onShowView: (v) => { win.navigate(v); win.backView = "library" }
-                    onAddServer: win.addServerOpen = true
-                    onOpenSettings: (section) => { if (section !== "") settingsPanel.show(section); win.settingsOpen = true }
                 }
                 ProfilePage {
                     id: profilePage
@@ -666,72 +722,78 @@ Window {
                     anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
                     onSignInRequested: win.authOpen = true
                 }
-                SongList {
-                    visible: win.view === "songs"
-                    bottomMargin: win.dockSpace
-                    onContentYChanged: win.noteScroll(contentY, moving)
-                    onMenuRequested: (path, gx, gy) => { win.menuPath = path; const q = ui.mapFromItem(null, gx, gy); win.menuX = q.x; win.menuY = q.y }
-                    anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
-                }
-                Groups {
-                    id: albumGrid
-                    kind: "album"
-                    active: win.phone && settings.phoneGrid && win.view === "albums"
-                    visible: active
-                    bottomMargin: win.dockSpace
-                    onContentYChanged: win.noteScroll(contentY, moving)
-                    anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
-                    onPicked: (key, name) => win.pick("album", key, name)
-                }
-                Groups {
-                    id: artistGrid
-                    kind: "artist"
-                    active: win.phone && settings.phoneGrid && win.view === "artists"
-                    visible: active
-                    bottomMargin: win.dockSpace
-                    onContentYChanged: win.noteScroll(contentY, moving)
-                    anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
-                    onPicked: (key, name) => win.pick("artist", key, name)
-                }
-                Groups {
-                    id: playlistGrid
-                    kind: "playlist"
-                    active: win.phone && settings.phoneGrid && win.view === "playlists"
-                    visible: active
-                    bottomMargin: win.dockSpace
-                    onContentYChanged: win.noteScroll(contentY, moving)
-                    anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
-                    onPicked: (key, name) => win.openPlaylist(key, name)
-                }
-                Carousel {
-                    id: albumFlow
-                    kind: "album"
-                    active: !(win.phone && settings.phoneGrid)
-                    phone: win.phone
-                    searching: win.searchOpen && win.view === "albums"
-                    visible: active && win.view === "albums"
-                    anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.phone ? win.contentTop : 70; bottomMargin: win.dockSpace }
-                    onPicked: (key, name) => win.pick("album", key, name)
-                }
-                Carousel {
-                    id: artistFlow
-                    kind: "artist"
-                    active: !(win.phone && settings.phoneGrid)
-                    phone: win.phone
-                    searching: win.searchOpen && win.view === "artists"
-                    visible: active && win.view === "artists"
-                    anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.phone ? win.contentTop : 70; bottomMargin: win.dockSpace }
-                    onPicked: (key, name) => win.pick("artist", key, name)
-                }
-                Carousel {
-                    id: playlistFlow
-                    kind: "playlist"
-                    active: !(win.phone && settings.phoneGrid)
-                    phone: win.phone
-                    searching: win.searchOpen && win.view === "playlists"
-                    visible: active && win.view === "playlists"
-                    anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.phone ? win.contentTop : 70; bottomMargin: win.dockSpace }
-                    onPicked: (key, name) => win.openPlaylist(key, name)
+                Item {      // the songs, albums, artists and playlists lists: on a phone they slide and fade as the Library's wheel turns
+                    id: libContent
+                    anchors.fill: parent
+                    transform: Translate { id: libShift }
+
+                    SongList {
+                        visible: win.view === "songs"
+                        bottomMargin: win.dockSpace
+                        onContentYChanged: win.noteScroll(contentY, moving)
+                        onMenuRequested: (path, gx, gy) => { win.menuPath = path; const q = ui.mapFromItem(null, gx, gy); win.menuX = q.x; win.menuY = q.y }
+                        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
+                    }
+                    Groups {
+                        id: albumGrid
+                        kind: "album"
+                        active: win.phone && settings.phoneGrid && win.view === "albums"
+                        visible: active
+                        bottomMargin: win.dockSpace
+                        onContentYChanged: win.noteScroll(contentY, moving)
+                        anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
+                        onPicked: (key, name) => win.pick("album", key, name)
+                    }
+                    Groups {
+                        id: artistGrid
+                        kind: "artist"
+                        active: win.phone && settings.phoneGrid && win.view === "artists"
+                        visible: active
+                        bottomMargin: win.dockSpace
+                        onContentYChanged: win.noteScroll(contentY, moving)
+                        anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
+                        onPicked: (key, name) => win.pick("artist", key, name)
+                    }
+                    Groups {
+                        id: playlistGrid
+                        kind: "playlist"
+                        active: win.phone && settings.phoneGrid && win.view === "playlists"
+                        visible: active
+                        bottomMargin: win.dockSpace
+                        onContentYChanged: win.noteScroll(contentY, moving)
+                        anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
+                        onPicked: (key, name) => win.openPlaylist(key, name)
+                    }
+                    Carousel {
+                        id: albumFlow
+                        kind: "album"
+                        active: !(win.phone && settings.phoneGrid)
+                        phone: win.phone
+                        searching: win.searchOpen && win.view === "albums"
+                        visible: active && win.view === "albums"
+                        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.phone ? win.contentTop : 70; bottomMargin: win.dockSpace }
+                        onPicked: (key, name) => win.pick("album", key, name)
+                    }
+                    Carousel {
+                        id: artistFlow
+                        kind: "artist"
+                        active: !(win.phone && settings.phoneGrid)
+                        phone: win.phone
+                        searching: win.searchOpen && win.view === "artists"
+                        visible: active && win.view === "artists"
+                        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.phone ? win.contentTop : 70; bottomMargin: win.dockSpace }
+                        onPicked: (key, name) => win.pick("artist", key, name)
+                    }
+                    Carousel {
+                        id: playlistFlow
+                        kind: "playlist"
+                        active: !(win.phone && settings.phoneGrid)
+                        phone: win.phone
+                        searching: win.searchOpen && win.view === "playlists"
+                        visible: active && win.view === "playlists"
+                        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.phone ? win.contentTop : 70; bottomMargin: win.dockSpace }
+                        onPicked: (key, name) => win.openPlaylist(key, name)
+                    }
                 }
             }
 
@@ -788,9 +850,21 @@ Window {
                 }
             }
 
-            Rectangle {   // source dropdown
+            SourceMenu {      // phones, the Library: the sources menu, under the button in the top-right corner
                 z: 30
-                visible: win.sourceOpen
+                x: Math.max(12, srcButton.x + srcButton.width - width)
+                y: srcButton.y + srcButton.height + 6
+                open: win.sourceOpen && win.libHeader
+                sources: win.sourceList
+                current: library.source
+                onPicked: (id) => { library.source = id; win.sourceOpen = false }
+                onAddServer: { win.sourceOpen = false; win.addServerOpen = true }
+                onMusicFolder: { win.sourceOpen = false; settingsPanel.show("library"); win.settingsOpen = true }
+            }
+
+            Rectangle {   // source dropdown (a computer: from the chip beside the title)
+                z: 30
+                visible: win.sourceOpen && !win.phone
                 x: Math.max(10, Math.min(win.srcX, win.lw - width - 10))
                 y: win.srcY + 4
                 width: 240
@@ -887,7 +961,7 @@ Window {
             filled: true
             name: "back"; box: 44; iconSize: 22
             Accessible.name: "Back"
-            onClicked: win.navigate(win.backView || (win.phone ? "library" : "songs"))
+            onClicked: win.navigate(win.backView || (win.phone ? win.libHome() : "songs"))
         }
 
         IconButton {      // phone: closes the search box
@@ -919,12 +993,25 @@ Window {
         }
 
         IconButton {
+            id: gearButton
             z: 10
             visible: !win.settingsOpen && !(win.phone && win.searchOpen)      // hidden while the settings box is open
             anchors { right: parent.right; rightMargin: win.phone ? 12 : 20; top: parent.top; topMargin: win.phone ? 10 : 18 }
             filled: true
             name: settings.round ? "more" : "gear"; box: 44; iconSize: 22
             onClicked: win.settingsOpen = !win.settingsOpen
+        }
+
+        SourceButton {      // phones, the Library: where the music comes from, left of Settings (its menu: SourceMenu)
+            id: srcButton
+            z: 10
+            visible: win.libHeader && !win.expanded && !win.settingsOpen && !win.searchOpen
+            anchors { right: gearButton.left; rightMargin: 6; verticalCenter: gearButton.verticalCenter }
+            maxWidth: gearButton.x - 6 - (title.x + title.implicitWidth + 8)      // never into the title
+            icon: win.sourceEntry(library.source).icon
+            label: win.sourceEntry(library.source).name
+            open: win.sourceOpen
+            onClicked: { win.sortOpen = false; win.sourceOpen = !win.sourceOpen }
         }
 
         MouseArea {                      // click outside the settings box closes it

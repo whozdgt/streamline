@@ -1,3 +1,9 @@
+# Streamline 0.9.11: the Library wheel
+- **A wheel for your Library.** On a phone, Playlists, Artists, Albums and Songs now sit on a dial under the Library's title. Swipe it and it glides on, slows down and settles on a section, or tap the one beside it; the page slides across to match. The Library tab opens straight on the section you were last on.
+- **Sources in the corner.** The button at the top right of the Library shows where your music is coming from (everything, this phone or one of your servers). Tap it to switch, to add a server, or to change your music folder.
+- **Covers that glide.** Swipe through albums, artists or playlists and the covers keep moving and slow down before they settle, instead of stopping after one.
+- **A tidier Library.** The old list of sections and its "More" part are gone (Settings is still under the button in the top-right corner), and so are the greyed-out Spotify and YouTube Music "soon" entries from the sidebar on a computer.
+
 # Streamline 0.9.10: music inside focus
 - **Pick music without leaving focus.** Under the tools there's now a music picker: choose Songs, Albums, Artists or Playlists, search, and tap to play. Open an album, artist or playlist to see its songs.
 - **A calmer focus screen.** The line under the timer is gone, so the tools and music sit higher.
