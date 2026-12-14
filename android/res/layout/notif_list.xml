@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A to-do reminder opened out: every to-do in full, wrapped onto as many lines as it needs. Some phones (Xiaomi's
+     HyperOS among them) cut the built-in "big text" style to one line per to-do, so the text goes in a view of our own. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <TextView
+        android:id="@+id/notif_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@android:style/TextAppearance.Material.Notification"
+        android:lineSpacingExtra="3dp"
+        android:maxLines="16"
+        android:singleLine="false"
+        android:ellipsize="none" />
+    <TextView
+        android:id="@+id/notif_more"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textAppearance="@android:style/TextAppearance.Material.Notification.Info"
+        android:visibility="gone" />
+</LinearLayout>

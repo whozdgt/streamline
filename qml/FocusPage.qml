@@ -24,6 +24,7 @@ Rectangle {
     clip: true
 
     readonly property bool running: stage === "running"
+    onStageChanged: if (stage !== "running") music.reset()
     readonly property int remaining: Math.max(0, minutes * 60 - elapsed)
     readonly property var info: { points.total; return points.activePet !== "" ? points.pet(points.activePet) : ({}) }
     readonly property bool hasPet: points.activePet !== ""
@@ -238,15 +239,16 @@ Rectangle {
         visible: root.stage !== "setup"
 
         Column {
+            id: top
             width: Math.min(root.width - 48, 420)
             x: (root.width - width) / 2
-            y: root.topInset + Math.max(16, Math.min(60, (root.height - root.topInset - root.bottomInset - 760) / 2))
-            spacing: 12
+            y: root.topInset + (root.running ? 12 : Math.max(16, Math.min(60, (root.height - root.topInset - root.bottomInset - 760) / 2)))
+            spacing: root.running ? 8 : 12
 
             Item {          // the ring, with the pet inside
                 id: ring
                 anchors.horizontalCenter: parent.horizontalCenter
-                readonly property int d: root.height < 760 ? 190 : 230
+                readonly property int d: root.running ? (root.height < 760 ? 150 : 180) : (root.height < 760 ? 190 : 230)
                 width: d; height: d
                 Shape {
                     anchors.fill: parent
@@ -289,14 +291,12 @@ Rectangle {
                 Accessible.name: root.stage === "done" ? text : Math.ceil(root.remaining / 60) + " minutes left"
             }
             Words {
+                visible: root.stage === "done"
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 color: settings.inkSoft
-                text: root.stage === "done"
-                      ? (root.finishedAll ? "You focused for " + root.minutes + " minutes" + (root.hasPet ? " with " + root.info.name : "") + ". Lovely work."
-                                          : "You focused for " + Math.floor(root.elapsed / 60) + " minutes before leaving.")
-                      : (root.hasPet ? root.info.name + " is focusing with you" + (root.bonus > 0 ? " · +" + root.bonus + "%" : "") : "Focusing")
-                        + " · " + root.sofar + " points so far"
+                text: root.finishedAll ? "You focused for " + root.minutes + " minutes" + (root.hasPet ? " with " + root.info.name : "") + ". Lovely work."
+                                       : "You focused for " + Math.floor(root.elapsed / 60) + " minutes before leaving."
             }
 
             Row {           // what you can use without leaving focus
@@ -309,55 +309,18 @@ Rectangle {
                 Tool { icon: "checklist"; label: "To-dos"; onClicked: root.toolRequested("todos") }
             }
 
-            Rectangle {     // music
-                visible: root.running && !root.confirming
-                width: parent.width
-                height: 60
-                radius: settings.round ? 16 : 0
-                color: settings.boxFill
-                border.width: settings.round ? 0 : 1
-                border.color: settings.boxLine
-                Column {
-                    anchors { left: parent.left; leftMargin: 16; right: musicBtns.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                    spacing: 2
-                    Words { width: parent.width; wrapMode: Text.NoWrap; elide: Text.ElideRight; font.weight: Font.Bold; text: player.hasTrack ? player.title : "No music playing" }
-                    Words {
-                        width: parent.width; wrapMode: Text.NoWrap; elide: Text.ElideRight
-                        font.pixelSize: Math.round(11.5 * fonts.scale); color: settings.inkSoft
-                        text: player.hasTrack ? player.artist : "Pick something to focus to"
-                    }
-                }
-                Row {
-                    id: musicBtns
-                    anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                    spacing: 2
-                    Repeater {
-                        model: player.hasTrack ? [{ i: "prev", t: "Previous song" }, { i: player.playing ? "pause" : "play", t: player.playing ? "Pause" : "Play" }, { i: "next", t: "Next song" }]
-                                               : [{ i: "song", t: "Choose music" }]
-                        Item {
-                            required property var modelData
-                            width: 44; height: 44
-                            Accessible.role: Accessible.Button
-                            Accessible.name: modelData.t
-                            Icon { anchors.centerIn: parent; name: parent.modelData.i; size: 22; color: settings.ink }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    const i = parent.modelData.i
-                                    if (i === "prev") player.prev()
-                                    else if (i === "next") player.next()
-                                    else if (i === "song") root.toolRequested("music")
-                                    else player.toggle()
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+        }
+
+        FocusMusic {
+            id: music
+            visible: root.running && !root.confirming && height >= 60
+            width: top.width
+            x: top.x
+            anchors { top: top.bottom; topMargin: 12; bottom: bottomCol.top; bottomMargin: 14 }
         }
 
         Column {            // End early, emergency call / Done
+            id: bottomCol
             width: Math.min(root.width - 48, 420)
             x: (root.width - width) / 2
             anchors.bottom: parent.bottom

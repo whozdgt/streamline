@@ -185,9 +185,16 @@ jobs:
           # a song playing, for the mini player and the album-colour glow (a short tone, if ffmpeg is here)
           mkdir -p /tmp/music2 && chmod 777 /tmp/music2
           ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=120" -metadata title="Demo song" -metadata artist="Demo artist" -metadata album="Demo album" /tmp/music2/demo.flac || echo "no ffmpeg"
+          i=0; for t in "Rain on the Window|Quiet Hours|Night Shift" "Paper Planes|Quiet Hours|Night Shift" "Slow Tide|Low Lanterns|Harbour" "Study Hall|Low Lanterns|Harbour" "Morning Light|Mira Vale|Sunroom"; do
+            i=$((i+1)); IFS='|' read -r ti ar al <<< "$t"
+            ffmpeg -loglevel error -f lavfi -i "sine=frequency=$((300+i*40)):duration=90" -metadata title="$ti" -metadata artist="$ar" -metadata album="$al" "/tmp/music2/$i.flac" || true
+          done
           chmod 644 /tmp/music2/* 2>/dev/null || true
           shot dock-tucked 393x852 "--mobile --music /tmp/music2 --set startView=todos --set startPlay=true --set startTucked=true" "$D"
           shot dock-tucked-classic 393x852 "--mobile --music /tmp/music2 --set theme=classic --set startView=todos --set startPlay=true --set startTucked=true" "$D"
+          shot focus-music 393x852 "--mobile --music /tmp/music2 --set startFocus=true --set focusShot=running --set startPlay=true" "STREAMLINE_FOCUS_DEMO=1 $(pets k)"
+          shot focus-music-classic 393x852 "--mobile --music /tmp/music2 --set theme=classic --set startFocus=true --set focusShot=running --set startPlay=true" "STREAMLINE_FOCUS_DEMO=1 $(pets l)"
+          shot focus-pill-tucked 393x852 "--mobile --music /tmp/music2 --set theme=classic --set startFocus=true --set focusShot=pill --set startView=library --set startPlay=true --set startTucked=true" "STREAMLINE_FOCUS_DEMO=1 $(pets n)"
           shot glow-search-classic 393x852 "--mobile --music /tmp/music2 --set theme=classic --set adaptive=true --set startView=search --set startPlay=true" "$D"
           shot glow-todos-classic 393x852 "--mobile --music /tmp/music2 --set theme=classic --set adaptive=true --set startView=todos --set startPlay=true" "$D"
           shot home-midnight 393x852 "--mobile"
