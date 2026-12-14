@@ -3,7 +3,6 @@ import QtQuick
 Rectangle {
     id: root
     property string view
-    property bool streamOpen: false
     property bool drawer: false          // phone: slides over the page, so it needs a solid background
     signal select(string v)
     signal profileClicked()
@@ -158,13 +157,6 @@ Rectangle {
                 }
             }
             NavItem { width: parent.width; text: "Add a server…"; onClicked: root.addServerRequested() }
-            NavItem { width: parent.width; text: "Streaming services"; chevron: true; open: root.streamOpen; onClicked: root.streamOpen = !root.streamOpen }
-            Column {
-                width: parent.width
-                visible: root.streamOpen
-                NavItem { width: parent.width; sub: true; dim: true; text: "Spotify (soon)" }
-                NavItem { width: parent.width; sub: true; dim: true; text: "YouTube Music (soon)" }
-            }
         }
     }
 
