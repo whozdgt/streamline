@@ -1,3 +1,9 @@
+# Streamline 0.9.10: music inside focus
+- **Pick music without leaving focus.** Under the tools there's now a music picker: choose Songs, Albums, Artists or Playlists, search, and tap to play. Open an album, artist or playlist to see its songs.
+- **A calmer focus screen.** The line under the timer is gone, so the tools and music sit higher.
+- **"Back to focus" follows the bar.** When the bottom bar tucks down to one row, the button moves down with it and keeps the same gap.
+- **Reminders in full, on every phone.** Opened out, each to-do now wraps onto as many lines as it needs, including on Xiaomi, Redmi and POCO phones, which were still cutting them short.
+
 # Streamline 0.9.9: reminders that arrive, and a tidier look
 - **Reminders pop up.** They now show on screen when they arrive, not only in the notification list.
 - **The whole text.** Open a reminder out and every to-do is there in full, wrapped, instead of cut off at the edge.

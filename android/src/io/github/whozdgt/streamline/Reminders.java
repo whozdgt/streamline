@@ -13,6 +13,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.view.View;
+import android.widget.RemoteViews;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -240,15 +242,28 @@ public class Reminders extends BroadcastReceiver {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, CHANNEL) : new Notification.Builder(ctx);
         int small = ctx.getResources().getIdentifier("ic_launcher_monochrome", "mipmap", ctx.getPackageName());
         if (small == 0) small = android.R.drawable.ic_popup_reminder;
-        // the whole text, wrapped, when the notification is opened out (an inbox style cut every line to one row)
+        // the whole text, wrapped, when the notification is opened out. The built-in "big text" style isn't enough:
+        // some phones (Xiaomi's HyperOS among them) still cut each to-do to one row, so it goes in a view of our own.
         StringBuilder all = new StringBuilder();
         for (int i = 0; i < lines.size() && i < 8; i++) { if (i > 0) all.append('\n'); all.append(lines.get(i)); }
-        Notification.BigTextStyle style = new Notification.BigTextStyle().bigText(all.toString());
-        if (lines.size() > 8) style.setSummaryText("and " + (lines.size() - 8) + " more");
+        String more = lines.size() > 8 ? "and " + (lines.size() - 8) + " more" : "";
+        int layout = ctx.getResources().getIdentifier("notif_list", "layout", ctx.getPackageName());
+        int bodyId = ctx.getResources().getIdentifier("notif_body", "id", ctx.getPackageName());
+        int moreId = ctx.getResources().getIdentifier("notif_more", "id", ctx.getPackageName());
+        if (Build.VERSION.SDK_INT >= 24 && layout != 0 && bodyId != 0) {
+            RemoteViews big = new RemoteViews(ctx.getPackageName(), layout);
+            big.setTextViewText(bodyId, all.toString());
+            if (moreId != 0 && !more.isEmpty()) { big.setTextViewText(moreId, more); big.setViewVisibility(moreId, View.VISIBLE); }
+            b.setStyle(new Notification.DecoratedCustomViewStyle())
+             .setCustomBigContentView(big);
+        } else {
+            Notification.BigTextStyle style = new Notification.BigTextStyle().bigText(all.toString());
+            if (!more.isEmpty()) style.setSummaryText(more);
+            b.setStyle(style);
+        }
         b.setSmallIcon(small)
          .setContentTitle(title)
          .setContentText(lines.size() == 1 ? lines.get(0) : join(lines))
-         .setStyle(style)
          .setShowWhen(true)
          .setAutoCancel(true)
          .setCategory(Notification.CATEGORY_REMINDER)

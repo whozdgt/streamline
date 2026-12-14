@@ -1082,7 +1082,8 @@ Window {
             visible: win.focusOpen && win.focusMinimized && focusPage.stage === "running"
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: win.dockSpace + 12          // just above the tabs (and the mini player), clear of page titles
+            // just above the bottom bar, the same gap whether the bar is full or tucked down to one row (it follows it down)
+            anchors.bottomMargin: win.dockSpace > 0 ? dock.height + 38 : 12
             time: focusPage.clock(focusPage.remaining)
             onClicked: win.focusMinimized = false
         }

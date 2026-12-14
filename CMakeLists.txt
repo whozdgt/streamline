@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(musicplayer VERSION 0.9.9 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
+project(musicplayer VERSION 0.9.10 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
 
 if(WIN32)
   enable_language(RC)      # the program's icon and version information
@@ -108,7 +108,7 @@ qt_add_qml_module(musicplayer
     qml/FolderPicker.qml qml/GalleryPicker.qml qml/LyricsView.qml qml/Welcome.qml
     qml/HomeLayout.qml qml/HomePage.qml qml/HomeHeading.qml qml/HomePerson.qml qml/HomeFriends.qml
     qml/HomeRequests.qml qml/HomeTop.qml qml/HomeStrip.qml qml/HomeSongs.qml
-    qml/FlashcardsPage.qml qml/TextBox.qml qml/TodosPage.qml qml/DropMenu.qml qml/LogoMark.qml qml/CardEditor.qml qml/PointsStrip.qml qml/PointsPanel.qml qml/PetImage.qml qml/HomePet.qml qml/HomeDue.qml qml/NotesPage.qml qml/FocusPill.qml qml/PetsPanel.qml qml/FocusPage.qml qml/PointsToast.qml)
+    qml/FlashcardsPage.qml qml/TextBox.qml qml/TodosPage.qml qml/DropMenu.qml qml/LogoMark.qml qml/CardEditor.qml qml/PointsStrip.qml qml/PointsPanel.qml qml/PetImage.qml qml/HomePet.qml qml/HomeDue.qml qml/NotesPage.qml qml/FocusPill.qml qml/PetsPanel.qml qml/FocusPage.qml qml/PointsToast.qml qml/FocusMusic.qml)
 
 target_link_libraries(musicplayer PRIVATE
   Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Concurrent Qt6::Network)
