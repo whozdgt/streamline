@@ -21,6 +21,7 @@ Rectangle {
     opacity: open ? 1 : 0
     scale: open ? 1 : 0.94
     visible: opacity > 0
+    enabled: open                            // fading out, it takes no more taps
     Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
     Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
     Accessible.role: Accessible.PopupMenu
