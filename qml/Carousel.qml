@@ -59,7 +59,12 @@ Item {
         preferredHighlightEnd: 0.5
         highlightRangeMode: PathView.StrictlyEnforceRange
         highlightMoveDuration: root.jump ? 0 : 300
-        snapMode: PathView.SnapOneItem
+        // a swipe keeps the covers gliding and slowing down, then settles on the nearest one (one cover per swipe felt stuck).
+        // Deceleration is in tenths of a cover per second², the top speed in pixels per second: anything under 75 counts as
+        // no flick at all, so a low top speed stops the covers dead.
+        snapMode: PathView.SnapToItem
+        flickDeceleration: 250
+        maximumFlickVelocity: 2500
         focus: true
         onVisibleChanged: if (visible) forceActiveFocus()
         Keys.onLeftPressed: decrementCurrentIndex()

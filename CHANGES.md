@@ -1,3 +1,10 @@
+# Streamline 0.9.11: the Library wheel
+- **A wheel for your Library.** On a phone, Songs, Albums, Artists and Playlists are now big animated pictures on a wheel: a pair of notes (white, or black on Classic) in front of a moving visualiser, records sliding out of their sleeve, a microphone with sparkles, and a little CD rack. Swipe it, tap the one beside it or use the arrows to turn it; it goes round and round. Tap the one in the middle to open it: the wheel shrinks up out of the way and the list shows underneath. Tap it again (or its name, or Back) to close it.
+- **Playlists in a CD rack.** Open Playlists and a tall CD rack takes the middle of the wheel, one disc for each playlist. Under it is the player's display and a row of your playlists' CDs: swipe along the row, then swipe a CD up (or tap it) and it flies into the player. The reader on the rack slides to its disc, lights up in the disc's colour and the playlist starts. Tap the name under the CD to open the playlist, or add a new one with + New playlist.
+- **Sources in the corner.** The button at the top right of the Library shows where your music is coming from (everything, this phone or one of your servers). Tap it to switch, to add a server, or to change your music folder.
+- **Covers that glide.** Swipe through albums, artists or playlists and the covers keep moving and slow down before they settle, instead of stopping after one.
+- **A tidier Library.** The old list of sections and its "More" part are gone (Settings is still under the button in the top-right corner), and so are the greyed-out Spotify and YouTube Music "soon" entries from the sidebar on a computer.
+
 # Streamline 0.9.10: music inside focus
 - **Pick music without leaving focus.** Under the tools there's now a music picker: choose Songs, Albums, Artists or Playlists, search, and tap to play. Open an album, artist or playlist to see its songs.
 - **A calmer focus screen.** The line under the timer is gone, so the tools and music sit higher.

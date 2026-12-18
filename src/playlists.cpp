@@ -27,6 +27,8 @@ Playlists::Playlists(Library *lib, QObject *parent) : QObject(parent), m_lib(lib
 
 QString Playlists::filePath(const QString &profile) const
 {
+    const QString demo = qEnvironmentVariable("STREAMLINE_PLAYLISTS_FILE");     // CI pictures: made-up playlists
+    if (!demo.isEmpty() && profile.isEmpty()) return demo;
     const QString d = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(d);
     return d + (profile.isEmpty() ? QStringLiteral("/playlists.json") : QStringLiteral("/playlists-%1.json").arg(profile));

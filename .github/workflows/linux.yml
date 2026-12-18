@@ -197,6 +197,43 @@ jobs:
           shot focus-pill-tucked 393x852 "--mobile --music /tmp/music2 --set theme=classic --set startFocus=true --set focusShot=pill --set startView=library --set startPlay=true --set startTucked=true" "STREAMLINE_FOCUS_DEMO=1 $(pets n)"
           shot glow-search-classic 393x852 "--mobile --music /tmp/music2 --set theme=classic --set adaptive=true --set startView=search --set startPlay=true" "$D"
           shot glow-todos-classic 393x852 "--mobile --music /tmp/music2 --set theme=classic --set adaptive=true --set startView=todos --set startPlay=true" "$D"
+          # the Library: the wheel (Playlists, Artists, Albums, Songs) under its title, the sources menu, an album opened from it
+          # (a made-up library with cover art, as build.yml's pictures use)
+          bash .github/scripts/demo-music.sh /tmp/music3 > /dev/null 2>&1 || echo "no demo music"
+          chmod -R a+rX /tmp/music3 2>/dev/null || true
+          M2="--mobile --music /tmp/music3"
+          # made-up playlists, for the CD rack
+          cat > /tmp/playlists-demo.json <<JSON
+          {"playlists":[
+           {"id":"late","name":"Late-night revision","tracks":[{"title":"Rain on the Window"},{"title":"Slow Tide"}]},
+           {"id":"gym","name":"Gym","tracks":[{"title":"Paper Planes"}]},
+           {"id":"rainy","name":"Rainy bus","tracks":[{"title":"Morning Light"},{"title":"Study Hall"},{"title":"Slow Tide"}]},
+           {"id":"focus","name":"Focus 25","tracks":[]},
+           {"id":"sunday","name":"Sunday reset","tracks":[{"title":"Rain on the Window"}]},
+           {"id":"road","name":"Road trip","tracks":[]}
+          ]}
+          JSON
+          chmod 666 /tmp/playlists-demo.json
+          PL="STREAMLINE_PLAYLISTS_FILE=/tmp/playlists-demo.json"
+          # the wheel closed (the glyphs fill the page), then each section open under it
+          shot lib-wheel 393x852 "$M2 --set startView=songs" "$PL"
+          shot lib-wheel-classic 393x852 "$M2 --set startView=artists --set theme=classic" "$PL"
+          shot lib-albums 393x852 "$M2 --set startView=albums --set startLibOpen=true --set startPlay=true" "$PL"
+          shot lib-albums-classic 393x852 "$M2 --set startView=albums --set startLibOpen=true --set theme=classic" "$PL"
+          shot lib-songs 393x852 "$M2 --set startView=songs --set startLibOpen=true" "$PL"
+          shot lib-songs-classic 393x852 "$M2 --set startView=songs --set startLibOpen=true --set theme=classic --set startPlay=true" "$PL"
+          shot lib-artists 393x852 "$M2 --set startView=artists --set startLibOpen=true" "$PL"
+          shot lib-artists-classic 393x852 "$M2 --set startView=artists --set startLibOpen=true --set theme=classic" "$PL"
+          shot lib-playlists 393x852 "$M2 --set startView=playlists --set startLibOpen=true --set rackKey=rainy" "$PL"
+          shot lib-playlists-classic 393x852 "$M2 --set startView=playlists --set startLibOpen=true --set rackKey=rainy --set theme=classic" "$PL"
+          shot lib-sources 393x852 "$M2 --set startView=albums --set startSources=true"
+          shot lib-sources-classic 393x852 "$M2 --set startView=songs --set theme=classic --set startSources=true"
+          shot lib-album-open 393x852 "$M2 --set startView=albums --set startAlbum=Greenhouse --set shotDelay=4500"
+          shot lib-album-open-classic 393x852 "$M2 --set startView=albums --set theme=classic --set startAlbum=Greenhouse --set shotDelay=4500"
+          shot lib-small 360x780 "$M2 --set startView=albums --set startPlay=true"
+          shot lib-small-classic 360x780 "$M2 --set startView=songs --set theme=classic --set startSources=true"
+          shot lib-tab 393x852 "$M2 --set startView=library --set libSection=playlists --set theme=classic"
+          shot lib-desktop 1280x800 "--music /tmp/music3 --set startView=albums"
           shot home-midnight 393x852 "--mobile"
 
       - uses: actions/upload-artifact@v4
