@@ -26,10 +26,45 @@ Window {
     readonly property int gutter: phone ? 16 : 36
     // where the page content starts: below the title (and the Library's wheel), and below the row of buttons (sort,
     // New playlist…) when there is one
-    readonly property real contentTop: phone ? 56 + (libHeader ? wheel.height + 2 : 0) + (chips.height > 0 ? chips.height + 12 : 4) : 90
+    readonly property real contentTop: phone ? 56 + (libHeader ? wheel.height + 2 : 0) + (chips.visible && chips.height > 0 ? chips.height + 12 : 4) : 90
     // Phones: Playlists, Artists, Albums and Songs are one Library page, with a wheel under its title to turn between them
     readonly property var libSections: ["playlists", "artists", "albums", "songs"]
     readonly property bool libHeader: phone && libSections.indexOf(view) >= 0 && library.filterKind === ""
+    // Phones: whether a Library section is open under the wheel (closed, the wheel fills the page)
+    property bool libOpen: settings.startLibOpen === true
+    readonly property bool libShowsList: !libHeader || (libOpen && view !== "playlists")
+    readonly property bool libShowsRack: libHeader && libOpen && view === "playlists"
+    // the playlists as CDs: each with its own colour, in the order of the list
+    readonly property var rackColours: ["#ff8fd8", "#4cd07a", "#ffc24a", "#b08cff", "#5fd6c4", "#ff8f86"]
+    readonly property var rackDiscs: {
+        playlists.revision
+        return playlists.list().map(function(p, i) { return { key: p.key, name: p.name, sub: p.sub, colour: rackColours[i % rackColours.length] } })
+    }
+    function rackIndex(key) {
+        for (let i = 0; i < rackDiscs.length; ++i) if (rackDiscs[i].key === key) return i
+        return 0
+    }
+    // a CD in the player: the playlist starts from its first song (the Library itself stays as it was)
+    function playDisc(i) {
+        const d = rackDiscs[i]
+        if (!d) return
+        settings.rackKey = d.key
+        library.setPlaylistFilter(d.key, d.name, playlists.paths(d.key))
+        player.playRow(0)
+        library.clearFilter()
+    }
+    property int rackCount: 0
+    onRackDiscsChanged: {
+        const n = rackDiscs.length
+        if (n === rackCount + 1 && rackCount > 0) {      // a new playlist: its disc drops into the next slot
+            wheel.rack.fresh = n - 1
+            deck.browse = n - 1
+        } else {
+            wheel.rack.place(rackIndex(settings.rackKey))
+            deck.browse = wheel.rack.sel
+        }
+        rackCount = n
+    }
     // the section the Library tab opens on: the one you were on last (Albums to begin with)
     function libHome() { return libSections.indexOf(settings.libSection) >= 0 ? settings.libSection : "albums" }
     // where music can come from, for the sources menu: everything, this device, and each server that's switched on
@@ -114,6 +149,7 @@ Window {
         if (expanded) { expanded = false; return true }
         if (view === "user" || view === "friendpl") { back(); return true }
         if (library.filterKind !== "") { navigate(backView || "home"); return true }
+        if (libHeader && libOpen) { libOpen = false; return true }
         if (view === "flashcards" && flashcardsPage.goBack()) return true
         if (view === "pods" && podsPage.goBack()) return true
         if (view === "notes" && notesPage.goBack()) return true
@@ -237,6 +273,9 @@ Window {
     onWatchSocialChanged: social.watch(watchSocial)
     Component.onCompleted: {
         social.watch(watchSocial)
+        rackCount = rackDiscs.length
+        wheel.rack.place(rackIndex(settings.rackKey))
+        deck.browse = wheel.rack.sel
         // --set startView=albums, startSettings=look, startExpanded=true, startPanel=addServer|auth: open on a given screen
         // (for checking the interface)
         if (settings.startView) navigate(settings.startView)
@@ -443,15 +482,19 @@ Window {
                             }
                         }
                     }
-                LibraryWheel {      // phones: Playlists, Artists, Albums, Songs on a dial under the Library's title
+                LibraryWheel {      // phones: Songs, Albums, Artists and Playlists as big glyphs on a wheel under the Library's title
                     id: wheel
                     z: 5
                     visible: win.libHeader
                     width: parent.width
                     y: title.y + title.height + 2
-                    height: 58
+                    height: implicitHeight
                     current: win.libHeader ? win.view : ""
+                    open: win.libOpen
+                    onToggled: (o) => win.libOpen = o
                     onChosen: (v, dir) => win.switchSection(v, dir)
+                    discs: win.rackDiscs
+                    onRackSwiped: (i) => { deck.browse = i; wheel.rack.go(i); win.playDisc(i) }
                 }
                 Row {      // sort, source, share…: beside the title on a computer, under it (and the Library's wheel) on a phone
                     id: chips
@@ -460,6 +503,7 @@ Window {
                     x: win.phone ? win.gutter : title.x + title.width + 12
                     y: win.phone ? (win.libHeader ? wheel.y + wheel.height : title.y + title.height) + 12 : title.y + (title.height - height) / 2
                     opacity: win.libHeader ? libContent.opacity : 1         // changing with the list as the wheel turns
+                    visible: win.libShowsList
                     Item {   // sort button, next to the "Songs" heading
                         visible: win.view === "songs" && library.filterKind === ""
                         height: 36
@@ -722,9 +766,24 @@ Window {
                     anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
                     onSignInRequested: win.authOpen = true
                 }
+                PlaylistDeck {      // phones, Playlists open: the player's display, the row of CDs and New playlist, under the rack
+                    id: deck
+                    z: 4
+                    visible: win.libShowsRack
+                    x: win.gutter
+                    width: parent.width - 2 * win.gutter
+                    y: win.contentTop
+                    opacity: libContent.opacity
+                    discs: win.rackDiscs
+                    playing: wheel.rack.sel
+                    onInserted: (i) => { wheel.rack.go(i, true); win.playDisc(i) }
+                    onOpenRequested: (i) => { const d = win.rackDiscs[i]; if (d) win.openPlaylist(d.key, d.name) }
+                    onAddRequested: { win.promptPath = ""; prompt.visible = true }
+                }
                 Item {      // the songs, albums, artists and playlists lists: on a phone they slide and fade as the Library's wheel turns
                     id: libContent
                     anchors.fill: parent
+                    visible: win.libShowsList
                     transform: Translate { id: libShift }
 
                     SongList {
