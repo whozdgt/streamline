@@ -93,14 +93,25 @@ Item {
         radius: 26
         color: "#dedce3"
         border.width: 1
-        border.color: "#c6c3cd"
+        border.color: settings.round ? "#c6c3cd" : "#33000000"      // a firmer edge on Classic's light page
         clip: true
+        // drawn as one picture, so nothing on the rail (curved shapes included) can stray past its edges
+        layer.enabled: true
+        layer.smooth: true
+        layer.textureSize: Qt.size(width * 2, height * 2)
 
+        Rectangle {      // the bar's glow, in the disc's colour, while it is lit
+            x: 9; y: 7
+            width: 28; height: parent.height - 14
+            radius: 13
+            color: root.readerC
+            opacity: root.flash ? 0.7 : 0
+            layer.enabled: true
+            layer.effect: MultiEffect { blurEnabled: true; blur: 0.6; blurMax: 16; autoPaddingEnabled: true }
+        }
         Item {      // the bar down the left side: glass that picks up the disc's colour along with the reader
             x: 12; y: 10
             width: 22; height: parent.height - 20
-            layer.enabled: root.flash
-            layer.effect: MultiEffect { shadowEnabled: true; shadowColor: root.readerC; shadowBlur: 0.5; shadowHorizontalOffset: 0; shadowVerticalOffset: 0; autoPaddingEnabled: true }
             Rectangle {
                 id: bar
                 anchors.fill: parent
@@ -136,112 +147,128 @@ Item {
             }
         }
 
-        Item {      // the discs and their slots, scrolling together
-            id: rail
-            x: 34
-            width: parent.width - 34
-            height: parent.height
-            y: root.scroll
-            Behavior on y { NumberAnimation { duration: 700; easing.type: Easing.BezierSpline; easing.bezierCurve: root.bezierSoft } }
+        Item {      // the window onto the rail: discs scrolled past its edges are cut off
+            anchors.fill: parent
+            clip: true
+            Item {      // the discs and their slots, scrolling together
+                id: rail
+                x: 34
+                width: parent.width - 34
+                height: parent.height
+                y: root.scroll
+                Behavior on y { NumberAnimation { duration: 700; easing.type: Easing.BezierSpline; easing.bezierCurve: root.bezierSoft } }
 
-            Repeater {      // the slots, sized to their disc, with a couple of empty ones below
-                model: root.count + 2
-                Rectangle {
-                    required property int index
-                    readonly property real w: Math.round(76 * (index === root.at ? 1.12 : 0.92)) + 4
-                    x: rail.width / 2 - w / 2
-                    y: root.centreY(index) - w / 2
-                    width: w; height: w
-                    radius: w / 2
-                    color: "#0d282438"
-                    border.width: 2
-                    border.color: "#38282438"
-                    Behavior on w { NumberAnimation { duration: 500; easing.type: Easing.BezierSpline; easing.bezierCurve: root.bezierSoft } }
+                Repeater {      // the slots, sized to their disc, with a couple of empty ones below
+                    model: root.count + 2
+                    Rectangle {
+                        required property int index
+                        visible: root.centreY(index) + rail.y > -60 && root.centreY(index) + rail.y < root.height + 60
+                        x: rail.width / 2 - width / 2
+                        y: root.centreY(index) - width / 2
+                        width: Math.round(76 * (index === root.at ? 1.12 : 0.92)) + 4
+                        height: width
+                        radius: width / 2
+                        color: "#0d282438"
+                        border.width: 2
+                        border.color: "#38282438"
+                        Behavior on width { NumberAnimation { duration: 500; easing.type: Easing.BezierSpline; easing.bezierCurve: root.bezierSoft } }
+                    }
                 }
-            }
-            Repeater {
-                model: root.discs
-                Item {
-                    id: disc
-                    required property int index
-                    required property var modelData
-                    readonly property bool here: index === root.at
-                    x: rail.width / 2 - 38
-                    y: root.centreY(index) - 38
-                    width: 76; height: 76
-                    scale: here ? 1.12 : 0.92
-                    Behavior on scale { NumberAnimation { duration: 500; easing.type: Easing.BezierSpline; easing.bezierCurve: root.bezierSoft } }
-                    Shape {      // the soft green halo round the disc in the player
-                        x: -16; y: -16; width: 108; height: 108
-                        opacity: disc.here ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: 500 } }
-                        preferredRendererType: Shape.CurveRenderer
-                        ShapePath {
-                            strokeWidth: -1
-                            fillGradient: RadialGradient {
-                                centerX: 54; centerY: 54; centerRadius: 54; focalX: 54; focalY: 54
-                                GradientStop { position: 0.6; color: Qt.rgba(settings.accent.r, settings.accent.g, settings.accent.b, 0.45) }
-                                GradientStop { position: 1; color: "transparent" }
-                            }
-                            PathSvg { path: "M0 54A54 54 0 1 0 108 54A54 54 0 1 0 0 54Z" }
-                        }
-                    }
-                    CdDisc {
-                        anchors.fill: parent
-                        colour: disc.modelData.colour
-                        spinning: disc.here
-                    }
-                    Item {      // the glass over the disc in the player, with room left for the reader's arm and ring
-                        anchors.fill: parent
-                        scale: root.covered === disc.index ? 1 : 0
-                        visible: scale > 0.01
-                        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.InQuad } }
-                        Shape {
-                            width: 100; height: 100
-                            scale: 0.76
-                            transformOrigin: Item.TopLeft
+                Repeater {
+                    model: root.discs
+                    Item {
+                        id: disc
+                        required property int index
+                        required property var modelData
+                        readonly property bool here: index === root.at
+                        // only the discs in view are drawn (the rack's edge cuts the rest off anyway)
+                        visible: root.centreY(index) + rail.y > -60 && root.centreY(index) + rail.y < root.height + 60
+                        x: rail.width / 2 - 38
+                        y: root.centreY(index) - 38
+                        width: 76; height: 76
+                        scale: here ? 1.12 : 0.92
+                        Behavior on scale { NumberAnimation { duration: 500; easing.type: Easing.BezierSpline; easing.bezierCurve: root.bezierSoft } }
+                        Shape {      // the soft green halo round the disc in the player
+                            x: -16; y: -16; width: 108; height: 108
+                            opacity: disc.here ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: 500 } }
                             preferredRendererType: Shape.CurveRenderer
-                            ShapePath { strokeWidth: -1; fillColor: "#42a9cbe0"; PathSvg { path: "M6.21 35.9A46 46 0 1 1 6.21 64.1L35.26 64.1A20.4 20.4 0 1 0 35.26 35.9Z" } }
                             ShapePath {
                                 strokeWidth: -1
-                                fillGradient: LinearGradient {
-                                    x1: 4; y1: 4; x2: 96; y2: 96
-                                    GradientStop { position: 0; color: "#00ffffff" }
-                                    GradientStop { position: 0.26; color: "#57ffffff" }
-                                    GradientStop { position: 0.4; color: "#0affffff" }
-                                    GradientStop { position: 0.62; color: "#00ffffff" }
-                                    GradientStop { position: 0.76; color: "#24ffffff" }
-                                    GradientStop { position: 0.86; color: "#00ffffff" }
+                                fillGradient: RadialGradient {
+                                    centerX: 54; centerY: 54; centerRadius: 54; focalX: 54; focalY: 54
+                                    GradientStop { position: 0.6; color: Qt.rgba(settings.accent.r, settings.accent.g, settings.accent.b, 0.45) }
+                                    GradientStop { position: 1; color: "transparent" }
                                 }
-                                PathSvg { path: "M6.21 35.9A46 46 0 1 1 6.21 64.1L35.26 64.1A20.4 20.4 0 1 0 35.26 35.9Z" }
-                            }
-                            ShapePath {
-                                fillColor: "transparent"
-                                strokeWidth: 1.6
-                                strokeColor: root.flash ? root.readerC : "#47ffffff"
-                                PathSvg { path: "M7.27 35.9A45 45 0 1 1 7.27 64.1" }
+                                PathSvg { path: "M0 54A54 54 0 1 0 108 54A54 54 0 1 0 0 54Z" }
                             }
                         }
+                        CdDisc {
+                            anchors.fill: parent
+                            colour: disc.modelData.colour
+                            spinning: disc.here
+                        }
+                        Item {      // the glass over the disc in the player, with room left for the reader's arm and ring
+                            anchors.fill: parent
+                            scale: root.covered === disc.index ? 1 : 0
+                            visible: scale > 0.01
+                            Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.InQuad } }
+                            Shape {
+                                width: 100; height: 100
+                                scale: 0.76
+                                transformOrigin: Item.TopLeft
+                                preferredRendererType: Shape.CurveRenderer
+                                ShapePath { strokeWidth: -1; fillColor: "#42a9cbe0"; PathSvg { path: "M6.21 35.9A46 46 0 1 1 6.21 64.1L35.26 64.1A20.4 20.4 0 1 0 35.26 35.9Z" } }
+                                ShapePath {
+                                    strokeWidth: -1
+                                    fillGradient: LinearGradient {
+                                        x1: 4; y1: 4; x2: 96; y2: 96
+                                        GradientStop { position: 0; color: "#00ffffff" }
+                                        GradientStop { position: 0.26; color: "#57ffffff" }
+                                        GradientStop { position: 0.4; color: "#0affffff" }
+                                        GradientStop { position: 0.62; color: "#00ffffff" }
+                                        GradientStop { position: 0.76; color: "#24ffffff" }
+                                        GradientStop { position: 0.86; color: "#00ffffff" }
+                                    }
+                                    PathSvg { path: "M6.21 35.9A46 46 0 1 1 6.21 64.1L35.26 64.1A20.4 20.4 0 1 0 35.26 35.9Z" }
+                                }
+                                ShapePath {
+                                    fillColor: "transparent"
+                                    strokeWidth: 1.6
+                                    strokeColor: root.flash ? root.readerC : "#47ffffff"
+                                    PathSvg { path: "M7.27 35.9A45 45 0 1 1 7.27 64.1" }
+                                }
+                            }
+                        }
+                        // a disc that has just been added rolls in from the right
+                        property real dropX: 0
+                        property real dropTurn: 0
+                        transform: [Rotation { origin.x: 38; origin.y: 38; angle: disc.dropTurn }, Translate { x: disc.dropX }]
+                        ParallelAnimation {
+                            id: dropIn
+                            NumberAnimation { target: disc; property: "dropX"; from: 150; to: 0; duration: 900; easing.type: Easing.OutBack }
+                            NumberAnimation { target: disc; property: "dropTurn"; from: -240; to: 0; duration: 900; easing.type: Easing.OutCubic }
+                            NumberAnimation { target: disc; property: "opacity"; from: 0; to: 1; duration: 540 }
+                        }
+                        Component.onCompleted: if (index === root.fresh) dropIn.start()
                     }
-                    // a disc that has just been added rolls in from the right
-                    property real dropX: 0
-                    property real dropTurn: 0
-                    transform: [Rotation { origin.x: 38; origin.y: 38; angle: disc.dropTurn }, Translate { x: disc.dropX }]
-                    ParallelAnimation {
-                        id: dropIn
-                        NumberAnimation { target: disc; property: "dropX"; from: 150; to: 0; duration: 900; easing.type: Easing.OutBack }
-                        NumberAnimation { target: disc; property: "dropTurn"; from: -240; to: 0; duration: 900; easing.type: Easing.OutCubic }
-                        NumberAnimation { target: disc; property: "opacity"; from: 0; to: 1; duration: 540 }
-                    }
-                    Component.onCompleted: if (index === root.fresh) dropIn.start()
                 }
             }
         }
 
+        Item {      // the reader's glow, in the disc's colour, while it is lit
+            x: 30
+            y: root.readerY - 22
+            Behavior on y { NumberAnimation { duration: 450; easing.type: Easing.BezierSpline; easing.bezierCurve: root.bezierMove } }
+            width: 80; height: 44
+            opacity: root.flash ? 0.75 : 0
+            layer.enabled: true
+            layer.effect: MultiEffect { blurEnabled: true; blur: 0.6; blurMax: 16; autoPaddingEnabled: true }
+            Rectangle { x: 4; y: 10; width: 54; height: 24; color: root.readerC }
+            Rectangle { x: 52; y: 2; width: 40; height: 40; radius: 20; color: root.readerC }
+        }
         Item {      // the reader: the arm out of the bar, and the ring over the disc's centre, meeting edge to edge
             anchors.fill: parent
-            layer.enabled: root.flash
-            layer.effect: MultiEffect { shadowEnabled: true; shadowColor: root.readerC; shadowBlur: 0.45; shadowHorizontalOffset: 0; shadowVerticalOffset: 0; autoPaddingEnabled: true }
             Item {      // the arm, revealed from the bar outwards
                 x: 34
                 y: root.readerY - 18

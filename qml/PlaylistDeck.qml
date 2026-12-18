@@ -31,6 +31,7 @@ Item {
         spacing: 8
 
         Rectangle {      // the display: dark with green digits on Midnight; on Classic it blends into the page
+            id: display
             anchors.horizontalCenter: parent.horizontalCenter
             width: root.midnight ? lcd.implicitWidth + 24 : parent.width
             height: lcd.implicitHeight + 20
@@ -43,8 +44,8 @@ Item {
                 id: lcd
                 anchors.centerIn: parent
                 spacing: 2
-                Text { anchors.horizontalCenter: parent.horizontalCenter; font.family: fonts.family; textFormat: Text.PlainText; text: "PLAYLIST"; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.5; color: parent.parent.digits }
-                Text { anchors.horizontalCenter: parent.horizontalCenter; font.family: fonts.family; textFormat: Text.PlainText; text: root.two(root.count ? root.playing + 1 : 0); font.pixelSize: 26; font.weight: Font.ExtraBold; font.letterSpacing: 1; color: parent.parent.digits }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; font.family: fonts.family; textFormat: Text.PlainText; text: "PLAYLIST"; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.5; color: display.digits }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; font.family: fonts.family; textFormat: Text.PlainText; text: root.two(root.count ? root.playing + 1 : 0); font.pixelSize: 26; font.weight: Font.ExtraBold; font.letterSpacing: 1; color: display.digits }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; font.family: fonts.family; textFormat: Text.PlainText; text: "OF " + root.two(root.count); font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1; color: settings.inkSoft }
             }
             Accessible.role: Accessible.StaticText
@@ -79,12 +80,24 @@ Item {
                     Item {      // flies up into the player, then a copy settles back into the row
                         id: fx
                         width: 72; height: 72
+                        Rectangle {      // a soft shadow under the CD in the middle
+                            x: 2; y: 8; width: 68; height: 68; radius: 34
+                            opacity: cd.mid ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: 300 } }
+                            gradient: Gradient {
+                                orientation: Gradient.Vertical
+                                GradientStop { position: 0; color: "#00000000" }
+                                GradientStop { position: 1; color: "#00000000" }
+                            }
+                            color: "transparent"
+                            layer.enabled: true
+                            layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 24; autoPaddingEnabled: true }
+                            Rectangle { anchors.fill: parent; radius: 34; color: "#73000000" }
+                        }
                         CdDisc {
                             anchors.fill: parent
                             colour: cd.modelData.colour
                             dim: false
-                            layer.enabled: cd.mid
-                            layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#80000000"; shadowBlur: 0.7; shadowVerticalOffset: 6; shadowHorizontalOffset: 0; autoPaddingEnabled: true }
                         }
                     }
                     // it flies straight up into the player; once it's in, a copy settles back into the row
