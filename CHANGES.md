@@ -1,3 +1,9 @@
+# Streamline 0.9.12: safer pictures
+- **Pictures are checked before they're opened.** Profile pictures, banners and album covers are only shown if they really are pictures. Before this, a file made to look like one could keep the app busy and stop every other picture from loading.
+- **Note photos stay in their own folder.** Only photos the app named itself are saved, shown or deleted with a note, so a tampered name in your account can't reach any other file.
+- **Deleting your account on the website** now removes your notes' photos too, as deleting it in the app always has.
+- **Other people's moving banners** keep going round.
+
 # Streamline 0.9.11: the Library wheel
 - **A wheel for your Library.** On a phone, Songs, Albums, Artists and Playlists are now big animated pictures on a wheel: a pair of notes (white, or black on Classic) in front of a moving visualiser, records sliding out of their sleeve, a microphone with sparkles, and a little CD rack. Swipe it, tap the one beside it or use the arrows to turn it; it goes round and round. Tap the one in the middle to open it: the wheel shrinks up out of the way and the list shows underneath. Tap it again (or its name, or Back) to close it.
 - **Playlists in a CD rack.** Open Playlists and a tall CD rack takes the middle of the wheel, one disc for each playlist. Under it is the player's display and a row of your playlists' CDs: swipe along the row, then swipe a CD up (or tap it) and it flies into the player. The reader on the rack slides to its disc, lights up in the disc's colour and the playlist starts. Tap the name under the CD to open the playlist, or add a new one with + New playlist.

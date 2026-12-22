@@ -14,6 +14,7 @@
 #include <algorithm>
 
 #include "account.h"
+#include "pictures.h"
 
 namespace {
 const char *const kBucket = "note-photos";
@@ -35,6 +36,18 @@ QString whenLabel(qint64 ms)
     if (days == 1) return QStringLiteral("Yesterday");
     if (days < 7) return t.date().toString(QStringLiteral("dddd"));
     return t.date().toString(t.date().year() == QDate::currentDate().year() ? QStringLiteral("d MMM") : QStringLiteral("d MMM yyyy"));
+}
+
+// A note as it was saved or came from the account, keeping only photos with a name the app gives them: each name
+// becomes part of a file's path here, and "../" in one would lead out of the photos' folder.
+QJsonObject cleaned(QJsonObject n)
+{
+    const QJsonArray all = n.value(QLatin1String("photos")).toArray();
+    QJsonArray good;
+    for (const QJsonValue &v : all)
+        if (pictures::notePhotoName(v.toString())) good.append(v);
+    n.insert(QStringLiteral("photos"), good);
+    return n;
 }
 } // namespace
 
@@ -93,10 +106,15 @@ QString Notes::photoDir() const
     return d;
 }
 
+QString Notes::photoFile(const QString &name) const
+{
+    return pictures::notePhotoName(name) ? photoDir() + QLatin1Char('/') + name : QString();
+}
+
 QString Notes::photoUrl(const QString &name) const
 {
-    const QString f = photoDir() + QLatin1Char('/') + name;
-    return QFile::exists(f) ? QUrl::fromLocalFile(f).toString() : QString();
+    const QString f = photoFile(name);
+    return !f.isEmpty() && QFile::exists(f) ? QUrl::fromLocalFile(f).toString() : QString();
 }
 
 QVariantList Notes::list(const QString &query) const
@@ -201,7 +219,9 @@ void Notes::remove(const QString &id)
     QJsonObject *n = find(id);
     if (!n) return;
     for (const QJsonValue &v : n->value(QLatin1String("photos")).toArray()) {
-        QFile::remove(photoDir() + QLatin1Char('/') + v.toString());
+        const QString f = photoFile(v.toString());
+        if (f.isEmpty()) continue;
+        QFile::remove(f);
         if (m_account && !m_syncedUid.isEmpty()) m_account->storeRemove(QString::fromLatin1(kBucket), v.toString());
     }
     // kept as a marker (no words, no photos) so other devices learn it's gone
@@ -232,8 +252,8 @@ bool Notes::addPhoto(const QString &id, const QString &file)
     if (img.isNull()) return false;
     const QString name = n->value(QLatin1String("id")).toString().left(8) + QLatin1Char('-')
                          + QString::number(now(), 36) + QStringLiteral(".jpg");
-    const QString out = photoDir() + QLatin1Char('/') + name;
-    if (!img.save(out, "JPEG", 82)) return false;
+    const QString out = photoFile(name);
+    if (out.isEmpty() || !img.save(out, "JPEG", 82)) return false;
     if (path == cameraFile()) QFile::remove(path);
     QJsonArray photos = n->value(QLatin1String("photos")).toArray();
     photos.append(name);
@@ -257,8 +277,11 @@ void Notes::removePhoto(const QString &id, const QString &name)
         if (v.toString() != name) kept.append(v);
     if (kept.size() == photos.size()) return;
     n->insert(QStringLiteral("photos"), kept);
-    QFile::remove(photoDir() + QLatin1Char('/') + name);
-    if (m_account && !m_syncedUid.isEmpty()) m_account->storeRemove(QString::fromLatin1(kBucket), name);
+    const QString f = photoFile(name);
+    if (!f.isEmpty()) {
+        QFile::remove(f);
+        if (m_account && !m_syncedUid.isEmpty()) m_account->storeRemove(QString::fromLatin1(kBucket), name);
+    }
     touch(*n);
 }
 
@@ -269,7 +292,7 @@ void Notes::load()
     QFile f(dataDir() + QStringLiteral("/notes.json"));
     if (!f.open(QIODevice::ReadOnly)) return;
     const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
-    for (const QJsonValue &v : o.value(QLatin1String("notes")).toArray()) m_notes.append(v.toObject());
+    for (const QJsonValue &v : o.value(QLatin1String("notes")).toArray()) m_notes.append(cleaned(v.toObject()));
     for (const QJsonValue &v : o.value(QLatin1String("dirty")).toArray()) m_dirty.insert(v.toString());
     for (const QJsonValue &v : o.value(QLatin1String("uploaded")).toArray()) m_uploaded.insert(v.toString());
 }
@@ -322,7 +345,7 @@ void Notes::pull()
                 m_dirty.insert(n.value(QLatin1String("id")).toString());
             }
         for (const QJsonValue &v : d.array()) {
-            QJsonObject r = v.toObject();
+            QJsonObject r = cleaned(v.toObject());
             const QString id = r.value(QLatin1String("id")).toString();
             r.insert(QStringLiteral("owner"), uid);
             QJsonObject *mine = find(id);
@@ -347,12 +370,12 @@ void Notes::fetchPhotos(const QJsonObject &n)
 {
     for (const QJsonValue &v : n.value(QLatin1String("photos")).toArray()) {
         const QString name = v.toString();
-        const QString file = photoDir() + QLatin1Char('/') + name;
-        if (QFile::exists(file) || m_fetching.contains(name)) continue;
+        const QString file = photoFile(name);
+        if (file.isEmpty() || QFile::exists(file) || m_fetching.contains(name)) continue;
         m_fetching.insert(name);
         m_account->storeGet(QString::fromLatin1(kBucket), name, [this, name, file](bool ok, const QByteArray &data) {
             m_fetching.remove(name);
-            if (!ok || data.isEmpty()) return;
+            if (!ok || pictures::kind(data) != "jpeg" || !pictures::safe(data)) return;      // only ever a photo
             QFile out(file);
             if (out.open(QIODevice::WriteOnly)) { out.write(data); out.close(); }
             m_uploaded.insert(name);
@@ -380,8 +403,9 @@ void Notes::push()
         // photos taken while signed out, or whose upload failed
         for (const QJsonValue &p : n->value(QLatin1String("photos")).toArray()) {
             const QString name = p.toString();
-            if (m_uploaded.contains(name)) continue;
-            QFile f(photoDir() + QLatin1Char('/') + name);
+            const QString file = photoFile(name);
+            if (file.isEmpty() || m_uploaded.contains(name)) continue;
+            QFile f(file);
             if (!f.open(QIODevice::ReadOnly)) continue;
             m_account->storePut(QString::fromLatin1(kBucket), name, f.readAll(), "image/jpeg",
                                 [this, name](bool ok, const QJsonDocument &, int st) { if (ok || st == 409) m_uploaded.insert(name); });

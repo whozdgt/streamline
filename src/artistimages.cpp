@@ -1,4 +1,5 @@
 #include "artistimages.h"
+#include "pictures.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -100,7 +101,7 @@ void ArtistImages::pump()
         connect(ir, &QNetworkReply::finished, this, [this, ir, k]() {
             ir->deleteLater();
             QImage img;
-            if (ir->error() == QNetworkReply::NoError) img.loadFromData(ir->readAll());
+            if (ir->error() == QNetworkReply::NoError) img = pictures::read(ir->readAll());
             if (img.isNull()) markNone(k);
             else {
                 img.scaled(500, 500, Qt::KeepAspectRatio, Qt::SmoothTransformation).save(m_cacheDir + "/" + k + ".jpg", "JPG", 85);

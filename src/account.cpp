@@ -19,6 +19,7 @@
 #include <utility>
 
 #include "backend_config.h"
+#include "pictures.h"
 #include "playlists.h"
 
 namespace {
@@ -748,7 +749,7 @@ void Account::loadImage(const QString &kind)
         const QString &current = kind == QLatin1String("avatar") ? m_avatarPath : m_bannerPath;
         if (r->error() != QNetworkReply::NoError || current != path || m_uid.isEmpty()) return;
         const QByteArray bytes = r->readAll();
-        if (bytes.isEmpty()) return;
+        if (!pictures::safe(bytes)) return;
         QDir().mkpath(cacheDir());
         QFile out(file);
         if (out.open(QIODevice::WriteOnly | QIODevice::Truncate)) { out.write(bytes); out.close(); }

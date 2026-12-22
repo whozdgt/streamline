@@ -19,6 +19,7 @@
 #include <algorithm>
 
 #include "library.h"
+#include "pictures.h"
 
 namespace {
 
@@ -814,7 +815,7 @@ void ServerManager::loadCover(const QString &serverId, const QString &coverId, s
     Entry *e = find(serverId);
     if (!e || !e->client || coverId.isEmpty()) { cb(QImage()); return; }
     const QString file = coverFile(serverId, coverId);
-    if (QFileInfo::exists(file)) { cb(QImage(file)); return; }
+    if (QFileInfo::exists(file)) { cb(pictures::readFile(file)); return; }
     auto &waiting = m_coverWaiters[file];
     waiting.push_back(std::move(cb));
     if (waiting.size() > 1) return;                       // already on its way
@@ -824,7 +825,7 @@ void ServerManager::loadCover(const QString &serverId, const QString &coverId, s
         QImage img;
         if (r->error() == QNetworkReply::NoError) {
             const QByteArray data = r->readAll();
-            img = QImage::fromData(data);
+            img = pictures::read(data);
             if (!img.isNull()) {
                 QDir().mkpath(QFileInfo(file).path());
                 QFile f(file);

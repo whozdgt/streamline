@@ -1,22 +1,12 @@
 #include "cover.h"
+#include "pictures.h"
 
-#include <QBuffer>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QImageReader>
 
 #include <taglib/fileref.h>
 #include <taglib/tvariant.h>
-
-static QImage decode(QImageReader &r, const QSize &target) {
-    QSize s = r.size();
-    if (target.isValid() && s.isValid() && (s.width() > target.width() || s.height() > target.height())) {
-        s.scale(target, Qt::KeepAspectRatio);
-        r.setScaledSize(s);
-    }
-    return r.read();
-}
 
 QImage loadCover(const QString &path, const QSize &target)
 {
@@ -36,11 +26,7 @@ QImage loadCover(const QString &path, const QSize &target)
                 if (best.isEmpty() || pic.value("pictureType").toString() == "Front Cover") best = bv;
             }
             if (!best.isEmpty()) {
-                QByteArray bytes(best.data(), int(best.size()));
-                QBuffer buf(&bytes);
-                buf.open(QIODevice::ReadOnly);
-                QImageReader r(&buf);
-                QImage img = decode(r, target);
+                const QImage img = pictures::read(QByteArray(best.data(), int(best.size())), target);
                 if (!img.isNull()) return img;
             }
         }
@@ -50,8 +36,7 @@ QImage loadCover(const QString &path, const QSize &target)
         for (const char *ext : {"jpg", "jpeg", "png", "webp"}) {
             const QString p = dir.filePath(QString::fromLatin1(base) + "." + QLatin1String(ext));
             if (QFileInfo::exists(p)) {
-                QImageReader r(p);
-                QImage img = decode(r, target);
+                const QImage img = pictures::readFile(p, target);
                 if (!img.isNull()) return img;
             }
         }

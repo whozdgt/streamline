@@ -26,6 +26,7 @@
 #include "cover.h"
 #include "flashcards.h"
 #include "fonts.h"
+#include "pictures.h"
 #include "pods.h"
 #include "speccatalog.h"
 #include "aimodels.h"
@@ -281,7 +282,9 @@ int main(int argc, char *argv[])
         if (k == "artistSplit" || k == "artistExceptions") applySplit();
     });
 
+    PictureNetwork pictureNetwork;          // other people's pictures are checked before they are opened
     QQmlApplicationEngine engine;
+    engine.setNetworkAccessManagerFactory(&pictureNetwork);
     engine.addImageProvider("cover", new CoverProvider);
     engine.addImageProvider("remote", new RemoteCoverProvider(&servers));
     QQmlContext *ctx = engine.rootContext();

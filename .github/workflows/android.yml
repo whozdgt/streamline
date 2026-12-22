@@ -88,6 +88,13 @@ jobs:
           aqt install-qt all_os android "$QT_VERSION" android_arm64_v8a -m qtmultimedia -O "$GITHUB_WORKSPACE/qt/Qt"
           ls "$GITHUB_WORKSPACE/qt/Qt/$QT_VERSION"
 
+      # Streamline has no SVG pictures of its own, and must not draw anyone else's (see src/pictures.h): take Qt's two
+      # SVG plugins out before the app is put together, with the CMake files that would look for them.
+      - name: Leave out Qt's SVG plugins
+        run: |
+          q="$GITHUB_WORKSPACE/qt/Qt/$QT_VERSION/android_arm64_v8a"
+          find "$q/plugins" "$q/lib/cmake/Qt6Gui" \( -iname '*qsvg*' \) -print -delete
+
       - name: Android SDK and NDK
         run: |
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -234,6 +241,7 @@ jobs:
           apk="${{ steps.sign.outputs.apk }}"
           "$ANDROID_HOME/build-tools/${BUILD_TOOLS}/aapt2" dump badging "$apk" | grep -E "^(package|sdkVersion|targetSdkVersion)" || true
           "$ANDROID_HOME/build-tools/${BUILD_TOOLS}/zipalign" -c -P 16 4 "$apk" && echo "zip alignment: OK"
+          if unzip -l "$apk" | grep -i 'plugins_.*qsvg'; then echo "::error title=SVG::Qt's SVG plugins are in the app"; exit 1; fi
           rm -rf so && mkdir so && unzip -q -o "$apk" 'lib/*' -d so
           bash .github/scripts/check-16k.sh so || echo "::warning title=16 KB pages::Some native libraries aren't 16 KB aligned (see log)"
 
