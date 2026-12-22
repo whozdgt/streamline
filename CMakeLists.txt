@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(musicplayer VERSION 0.9.11 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
+project(musicplayer VERSION 0.9.12 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
 
 if(WIN32)
   enable_language(RC)      # the program's icon and version information
@@ -61,7 +61,7 @@ qt_standard_project_setup(REQUIRES 6.6)
 
 qt_add_executable(musicplayer
   src/main.cpp src/library.cpp src/library.h src/player.cpp src/player.h
-  src/cover.cpp src/cover.h src/types.h src/fuzzy.h src/lyrics.cpp src/lyrics.h
+  src/cover.cpp src/cover.h src/pictures.cpp src/pictures.h src/types.h src/fuzzy.h src/lyrics.cpp src/lyrics.h
   src/artistimages.cpp src/artistimages.h src/playlists.cpp src/playlists.h
   src/account.cpp src/account.h src/backend_config.h
   src/servers.cpp src/servers.h src/updater.cpp src/updater.h src/update_config.h

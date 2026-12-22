@@ -88,6 +88,8 @@ jobs:
           dq="$(command -v windeployqt6 || command -v windeployqt-qt6 || command -v windeployqt)"
           echo "using: $dq" | tee deploy.log
           "$dq" --release --no-translations --dir dist --qmldir qml dist/musicplayer.exe >> deploy.log 2>&1 || fail "windeployqt failed"
+          # Streamline has no SVG pictures of its own, and must not draw anyone else's (see src/pictures.h)
+          rm -f dist/imageformats/qsvg.dll dist/iconengines/qsvgicon.dll
           # tell Qt where the plugins and QML modules are (the MSYS2 layout differs from the usual one)
           printf '[Paths]\nPrefix = .\nPlugins = plugins\nQmlImports = qml\n' > dist/qt.conf
           # windeployqt only knows Qt's own libraries: add what mpv, TagLib and the rest need (repeat: plugins need things too)

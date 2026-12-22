@@ -51,6 +51,14 @@ jobs:
           ./build-tests/nest_test tests/spec_sample.txt
           ./build-tests/podai_test models/meaning-bge-small-en-v1.5-q8_0.gguf models/writer-qwen2.5-0.5b-instruct-q4_k_m.gguf tests/spec_sample.txt
 
+      # Pictures from other people and servers: a drawing disguised as a PNG must be turned down (qt6-svg is installed,
+      # so without the check it would be drawn).
+      - name: Pictures test
+        run: |
+          cmake -S tests/pictures -B build-pictures -G Ninja -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-pictures
+          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout 60 ./build-pictures/pictures_test
+
       - name: Starts and exits (no display needed)
         run: QT_QPA_PLATFORM=offscreen ./build/musicplayer --version
 

@@ -50,6 +50,7 @@ private:
     QJsonObject *find(const QString &id);
     const QJsonObject *find(const QString &id) const;
     QString photoDir() const;
+    QString photoFile(const QString &name) const;               // where a photo is kept; empty for a name the app wouldn't give
     QString photoUrl(const QString &name) const;
     void touch(QJsonObject &n);
     void load();

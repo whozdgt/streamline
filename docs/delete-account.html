@@ -17,7 +17,7 @@
 
   <h1>Delete your Streamline account</h1>
   <p>This deletes your account and everything stored with it, straight away: your profile, profile picture and
-  banner, playlists saved to your account, follows, blocks, reports and listening status. Nothing is kept afterwards.
+  banner, notes and their photos, points and pets, playlists saved to your account, follows, blocks, reports and listening status. Nothing is kept afterwards.
   Music files on your devices are not touched.</p>
   <p class="muted">You can also do this in the app: open your profile and choose Delete account.</p>
 
@@ -87,7 +87,7 @@ $("form").addEventListener("submit", async (e) => {
     const uid = auth.data.user && auth.data.user.id;
     if (!uid) throw new Error("no user id");
     say("Removing your pictures…");
-    for (const b of ["avatars", "banners", "artist-photos"]) await purge(b, uid, token);
+    for (const b of ["avatars", "banners", "artist-photos", "note-photos"]) await purge(b, uid, token);
     say("Deleting your account…");
     const gone = await call("POST", "/rest/v1/rpc/delete_my_account", token, {});
     if (!gone.ok) throw new Error("delete_my_account " + gone.status);
