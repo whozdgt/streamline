@@ -30,6 +30,12 @@ drop policy if exists "notes: change own" on public.notes;
 create policy "notes: change own" on public.notes
   for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+-- a note can only list photos with names the app gives them ("3f2a9c1e-m1x2y3z4.jpg"): each name becomes part of a
+-- file's path on your devices. NOT VALID: for every change from now on, without refusing notes already saved.
+alter table public.notes drop constraint if exists notes_photo_names;
+alter table public.notes add constraint notes_photo_names check (
+  not jsonb_path_exists(photos, 'strict $[*] ? (@.type() != "string" || !(@ like_regex "^[0-9a-f]{8}-[0-9a-z]{1,16}[.]jpg$"))')) not valid;
+
 revoke all on public.notes from anon;
 grant select, insert, update on public.notes to authenticated;
 
