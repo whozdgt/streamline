@@ -49,10 +49,10 @@ create policy "banners delete own" on storage.objects for delete to authenticate
   using (bucket_id = 'banners' and (storage.foldername(name))[1] = auth.uid()::text);
 
 -- ============ A PROFILE CAN ONLY POINT AT ITS OWN FILES ============
+-- The name has to follow the app's own pattern (<your id>/avatar-<time>.<type>), as in hardening.sql.
 alter table public.profiles drop constraint if exists avatar_in_own_folder;
-alter table public.profiles add constraint avatar_in_own_folder
-  check (avatar_path is null or avatar_path like (id::text || '/avatar-%'));
-
+alter table public.profiles add constraint avatar_in_own_folder check (
+  avatar_path is null or avatar_path ~ ('^' || id::text || '/avatar-[0-9]+\.(jpg|jpeg|png|webp)$')) not valid;
 alter table public.profiles drop constraint if exists banner_in_own_folder;
-alter table public.profiles add constraint banner_in_own_folder
-  check (banner_path is null or banner_path like (id::text || '/banner-%'));
+alter table public.profiles add constraint banner_in_own_folder check (
+  banner_path is null or banner_path ~ ('^' || id::text || '/banner-[0-9]+\.(jpg|jpeg|png|webp|gif)$')) not valid;
