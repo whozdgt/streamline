@@ -3,6 +3,8 @@
 #include <QBuffer>
 #include <QDateTime>
 #include <QDir>
+#include <QElapsedTimer>
+#include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
@@ -21,6 +23,7 @@
 #include "backend_config.h"
 #include "pictures.h"
 #include "playlists.h"
+#include "safekeep.h"
 
 namespace {
 
@@ -167,7 +170,9 @@ bool preparePicture(bool avatar, const QString &path, QByteArray &data, QByteArr
 Account::Account(Playlists *pl, QObject *parent) : QObject(parent), m_playlists(pl)
 {
     QSettings st;
-    m_refresh = st.value("account/refresh").toString();
+    const QString key = st.value("account/refresh").toString();
+    m_refresh = safekeep::unseal(key);
+    if (const QString sealed = safekeep::seal(key); key == m_refresh && sealed != key) st.setValue("account/refresh", sealed);   // saved before it was sealed
     m_uid = st.value("account/uid").toString();
     m_username = st.value("account/username").toString();
     m_syncPlaylists = st.value("account/syncPlaylists", true).toBool();
@@ -180,11 +185,37 @@ Account::Account(Playlists *pl, QObject *parent) : QObject(parent), m_playlists(
     connect(pl, &Playlists::revisionChanged, this, [this]() {
         if (!m_syncing && signedIn() && m_syncPlaylists) m_syncTimer.start();     // sync shortly after a change
     });
+    m_leaveTimer.setInterval(400);
+    connect(&m_leaveTimer, &QTimer::timeout, this, &Account::leaveTick);
+    addShelf({[pl]() { return pl->waiting(); }, [pl]() { pl->join(); },
+              [this]() {
+                  if (m_playlists->count() == 0 || (m_syncPlaylists && m_editsSynced == m_playlists->edits())) return QStringList();
+                  return QStringList{m_syncPlaylists ? QStringLiteral("your playlists") : QStringLiteral("your playlists (syncing them is switched off)")};
+              },
+              [this]() { if (m_syncPlaylists) syncNow(); }, [pl](const QString &uid) { pl->forget(uid); }});
     if (signedIn()) {
         loadImage(QStringLiteral("avatar"));
         loadImage(QStringLiteral("banner"));
-        QTimer::singleShot(0, this, &Account::afterSignIn);
+        QTimer::singleShot(0, this, [this]() {
+            afterSignIn();
+            // closed before answering; or the first start since the app began asking, when things made while signed out
+            // may still be sitting here
+            if (signedIn() && QSettings().value("account/askJoin", true).toBool()) offerJoin();
+        });
     }
+}
+
+// Closed straight after signing out: give the server a moment to hear about it.
+Account::~Account()
+{
+    if (m_ending <= 0) return;
+    QEventLoop loop;
+    QElapsedTimer t;
+    t.start();
+    QTimer poll;
+    connect(&poll, &QTimer::timeout, &loop, [&]() { if (m_ending <= 0 || t.elapsed() > 2000) loop.quit(); });
+    poll.start(20);
+    loop.exec();
 }
 
 void Account::setSyncPlaylists(bool on)
@@ -198,9 +229,15 @@ void Account::setMessage(const QString &m) { m_message = m; emit changed(); }
 void Account::fail(const QString &m) { m_busy = false; m_syncing = false; setMessage(m); }
 
 void Account::request(const QByteArray &verb, const QString &path, const QJsonDocument &body, const Done &done,
-                      bool auth, const Extra &extra)
+                      bool auth, const Extra &extra, bool tellStale)
 {
-    auto send = [this, verb, path, body, done, auth, extra]() {
+    const quint64 session = m_session;
+    const auto stale = [this, session, auth, tellStale, done]() {
+        if (!auth || session == m_session) return false;
+        if (tellStale) done(false, QJsonDocument(), 401);
+        return true;
+    };
+    auto send = [this, verb, path, body, done, auth, extra, stale]() {
         QNetworkRequest rq{QUrl(QString::fromLatin1(kSupabaseUrl) + path)};
         rq.setRawHeader("apikey", kSupabaseKey);
         if (auth && !m_access.isEmpty()) rq.setRawHeader("Authorization", "Bearer " + m_access.toUtf8());
@@ -211,15 +248,20 @@ void Account::request(const QByteArray &verb, const QString &path, const QJsonDo
         QNetworkReply *r = verb == "GET" ? m_net.get(rq)
                          : (verb == "DELETE" && data.isEmpty()) ? m_net.deleteResource(rq)
                          : m_net.sendCustomRequest(rq, verb, data);
-        connect(r, &QNetworkReply::finished, this, [r, done]() {
+        connect(r, &QNetworkReply::finished, this, [this, r, done, stale]() {
             r->deleteLater();
+            if (stale()) return;
             const int status = r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            if (status == 0) m_offline = true;
             const QJsonDocument d = QJsonDocument::fromJson(r->readAll());
             done(status >= 200 && status < 300, d, status);
         });
     };
     if (!auth) { send(); return; }
-    ensureToken([done, send](bool ok) { if (ok) send(); else done(false, QJsonDocument(), 401); });
+    ensureToken([done, send, stale](bool ok) {
+        if (stale()) return;
+        if (ok) send(); else done(false, QJsonDocument(), 401);
+    });
 }
 
 void Account::ensureToken(const std::function<void(bool)> &cb)
@@ -232,7 +274,14 @@ void Account::ensureToken(const std::function<void(bool)> &cb)
     m_refreshingToken = true;
     request("POST", QStringLiteral("/auth/v1/token?grant_type=refresh_token"),
             QJsonDocument(QJsonObject{{"refresh_token", m_refresh}}),
-            [this](bool ok, const QJsonDocument &d, int st) {
+            [this, session = m_session, old = m_refresh](bool ok, const QJsonDocument &d, int st) {
+                if (session != m_session) {
+                    // Signed out while a new key was on its way. It must not sign you back in: end that one instead.
+                    m_ending = std::max(0, m_ending - 1);
+                    if (ok) revoke(d.object().value(QLatin1String("access_token")).toString(), d.object().value(QLatin1String("refresh_token")).toString(), 0);
+                    else if (st == 0) revoke(QString(), old, 0);
+                    return;
+                }
                 m_refreshingToken = false;
                 if (ok) storeSession(d.object());
                 // Only a refusal ends the session. A dropped connection must not sign you out.
@@ -251,9 +300,45 @@ void Account::storeSession(const QJsonObject &o)
     const QString uid = o.value(QLatin1String("user")).toObject().value(QLatin1String("id")).toString();
     if (!uid.isEmpty()) m_uid = uid;
     QSettings st;
-    st.setValue("account/refresh", m_refresh);
+    st.setValue("account/refresh", safekeep::seal(m_refresh));
     st.setValue("account/uid", m_uid);
     st.setValue("account/username", m_username);
+}
+
+void Account::signedInAs(const QString &username, const QJsonObject &session)
+{
+    if (signedIn()) { endSession(); signOutLocal(); }      // someone was still signed in here
+    m_username = username;
+    storeSession(session);
+    m_playlists->useProfile(m_uid);
+    emit changed();                                        // everything switches to this account's own things
+    offerJoin();
+}
+
+// ---------- things made here while signed out ----------
+QString Account::listed(const QStringList &things)
+{
+    if (things.size() < 2) return things.value(0);
+    return things.mid(0, things.size() - 1).join(QStringLiteral(", ")) + QStringLiteral(" and ") + things.last();
+}
+
+void Account::offerJoin()
+{
+    QStringList found;
+    for (const Shelf &s : std::as_const(m_shelves)) found += s.waiting();
+    m_joinOffer = listed(found);
+    QSettings().setValue("account/askJoin", !found.isEmpty());      // asked again next time if the app closes first
+    emit changed();
+}
+
+void Account::joinHere(bool mine)
+{
+    if (m_joinOffer.isEmpty()) return;
+    m_joinOffer.clear();
+    QSettings().setValue("account/askJoin", false);
+    if (mine && signedIn())
+        for (const Shelf &s : std::as_const(m_shelves)) s.join();
+    emit changed();
 }
 
 void Account::signUp(const QString &username, const QString &password)
@@ -267,8 +352,7 @@ void Account::signUp(const QString &username, const QString &password)
                            {"data", QJsonObject{{"username", u}}}};
     request("POST", QStringLiteral("/auth/v1/signup"), QJsonDocument(body), [this, u, password](bool ok, const QJsonDocument &d, int st) {
         if (!ok || d.object().value(QLatin1String("access_token")).toString().isEmpty()) { fail(friendly(apiError(d, st), true)); return; }
-        m_username = u;
-        storeSession(d.object());
+        signedInAs(u, d.object());
         emit signedUp(u);
         afterSignIn();
         makeRecoveryCode(password);      // shown once, straight away: the only way back in without the password
@@ -290,8 +374,7 @@ void Account::passwordSignIn(const QString &u, const QString &password, const st
     request("POST", QStringLiteral("/auth/v1/token?grant_type=password"), QJsonDocument(body),
             [this, u, then](bool ok, const QJsonDocument &d, int st) {
         if (!ok) { fail(friendly(apiError(d, st), false)); return; }
-        m_username = u;
-        storeSession(d.object());
+        signedInAs(u, d.object());
         afterSignIn();
         if (then) then();
     }, false);
@@ -405,7 +488,15 @@ void Account::afterSignIn()
 
 void Account::signOutLocal()
 {
+    ++m_session;                                                     // answers still on their way belong to the old one
+    m_refreshingToken = false;
+    const auto waiting = std::exchange(m_tokenWaiters, {});
+    m_syncTimer.stop();
+    m_leaveTimer.stop(); m_leaving = false; m_leaveUnsaved.clear();
+    m_joinOffer.clear();
+    m_editsSynced = -1;
     if (!m_uid.isEmpty()) QDir(cacheDir()).removeRecursively();      // forget the cached pictures
+    QDir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/picked")).removeRecursively();
     m_avatarPath.clear(); m_bannerPath.clear(); m_avatarUrl.clear(); m_bannerUrl.clear(); m_uploading = false;
     m_access.clear(); m_refresh.clear(); m_uid.clear(); m_username.clear(); m_displayName.clear(); m_bio.clear();
     m_visibility = QStringLiteral("private"); m_discoverable = false; m_showPlaylists = false;
@@ -415,11 +506,105 @@ void Account::signOutLocal()
     QSettings st;
     st.remove("account/refresh"); st.remove("account/uid"); st.remove("account/username"); st.remove("account/lastSync");
     st.remove("account/avatarPath"); st.remove("account/bannerPath");
+    st.setValue("account/askJoin", false);
     m_playlists->useProfile(QString());
+    for (const auto &w : waiting) w(false);
     setMessage(QString());
 }
 
-void Account::signOut() { signOutLocal(); }
+// Tells the server this sign-in is over, so a copy of its key stops working too. The device forgets the key either way.
+void Account::endSession()
+{
+    // a new key is on its way: ensureToken ends that one when it arrives
+    if (m_refresh.isEmpty()) return;
+    if (m_refreshingToken) { ++m_ending; return; }
+    revoke(QDateTime::currentSecsSinceEpoch() < m_expires - 30 ? m_access : QString(), m_refresh, 0);
+}
+
+void Account::revoke(const QString &access, const QString &refresh, int tries, bool renewed)
+{
+    // No connection? Try again a few times while the app is open.
+    const auto later = [this, access, refresh, tries, renewed]() {
+        static const int waits[] = {5, 30, 120, 600};
+        if (tries < 4) QTimer::singleShot(waits[tries] * 1000, this, [this, access, refresh, tries, renewed]() { revoke(access, refresh, tries + 1, renewed); });
+    };
+    if (access.isEmpty()) {                     // signing out needs a current pass: swap the key for one first
+        if (refresh.isEmpty() || renewed) return;
+        ++m_ending;
+        request("POST", QStringLiteral("/auth/v1/token?grant_type=refresh_token"), QJsonDocument(QJsonObject{{"refresh_token", refresh}}),
+                [this, later](bool ok, const QJsonDocument &d, int st) {
+            --m_ending;
+            if (ok) revoke(d.object().value(QLatin1String("access_token")).toString(), QString(), 0, true);
+            else if (st == 0) later();          // any other answer: the session is already over
+        }, false);
+        return;
+    }
+    // "local": this sign-in only. Your other devices stay signed in.
+    ++m_ending;
+    request("POST", QStringLiteral("/auth/v1/logout?scope=local"), {}, [this, refresh, later](bool ok, const QJsonDocument &, int st) {
+        --m_ending;
+        if (st == 0) later();
+        else if (!ok && !refresh.isEmpty()) revoke(QString(), refresh, 0);      // the pass had run out
+    }, false, {{"Authorization", "Bearer " + access.toUtf8()}});
+}
+
+void Account::signOut(bool forget)
+{
+    if (!signedIn() || m_leaving) return;
+    if (!forget) { endSession(); signOutLocal(); return; }
+    m_leaving = true;
+    m_offline = false;
+    m_leaveUnsaved.clear();
+    m_leaveTicks = 0;
+    for (const Shelf &s : std::as_const(m_shelves)) if (!s.unsaved().isEmpty()) s.save();
+    m_leaveTimer.start();
+    emit changed();
+}
+
+QStringList Account::unsavedHere() const
+{
+    QStringList left;
+    for (const Shelf &s : m_shelves) left += s.unsaved();
+    return left;
+}
+
+// Nothing is removed from the device until the account has it.
+void Account::leaveTick()
+{
+    const QStringList left = unsavedHere();
+    if (left.isEmpty()) { leaveNow(); return; }
+    ++m_leaveTicks;
+    if (m_leaveTicks % 10 == 0)
+        for (const Shelf &s : std::as_const(m_shelves)) if (!s.unsaved().isEmpty()) s.save();
+    if (m_leaveTicks < 50 && !(m_offline && m_leaveTicks > 4)) return;      // 20 seconds, or straight away with no connection
+    m_leaveTimer.stop();
+    m_leaving = false;
+    m_leaveUnsaved = listed(left);
+    emit changed();
+}
+
+void Account::forgetAnyway()
+{
+    if (signedIn() && !m_leaveUnsaved.isEmpty()) leaveNow();
+}
+
+void Account::stay()
+{
+    m_leaveTimer.stop();
+    m_leaving = false;
+    m_leaveUnsaved.clear();
+    emit changed();
+}
+
+void Account::leaveNow()
+{
+    const QString uid = m_uid;
+    endSession();
+    signOutLocal();
+    for (const Shelf &s : std::as_const(m_shelves)) s.forget(uid);
+    emit forgotten();
+    setMessage(QStringLiteral("You're signed out, and your data has been removed from this device."));
+}
 
 void Account::saveProfile(const QString &displayName, const QString &bio, const QString &visibility,
                           bool discoverable, bool showPlaylists, bool listeningPublic, bool showCounts, const QString &topArtists)
@@ -506,6 +691,7 @@ void Account::queuePush(const QVariantMap &pl)
 void Account::reconcile(const QJsonArray &remote)
 {
     m_jobs.clear();
+    m_editsSending = m_playlists->edits();
     QHash<QString, QJsonObject> rem;
     for (const QJsonValue &v : remote) { const QJsonObject o = v.toObject(); rem.insert(o.value(QLatin1String("id")).toString(), o); }
 
@@ -558,6 +744,8 @@ void Account::finishSync(bool ok, const QString &err)
     if (ok) {
         m_lastSync = QDateTime::currentDateTime().toString(QStringLiteral("d MMM, HH:mm"));
         QSettings().setValue("account/lastSync", m_lastSync);
+        m_editsSynced = m_editsSending;
+        if (m_playlists->edits() != m_editsSynced && m_syncPlaylists) m_syncTimer.start();      // changed meanwhile: go again
         setMessage(QStringLiteral("Synced."));
     } else {
         setMessage(err.isEmpty() ? QStringLiteral("Sync failed.") : err);
@@ -581,7 +769,11 @@ void Account::exportData()
             }
             const QString path = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) + "/music-data-" + m_username + ".json";
             QFile f(path);
-            if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) { f.write(out.toJson(QJsonDocument::Indented)); setMessage("Saved to " + path); }
+            if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);       // it's everything in your account: only you may read it
+                f.write(out.toJson(QJsonDocument::Indented));
+                setMessage("Saved to " + path);
+            }
             else setMessage(QStringLiteral("Couldn't save the file."));
         });
     });
@@ -603,7 +795,10 @@ void Account::deleteAccount()
                 [this](bool ok, const QJsonDocument &d, int st) {
             m_uploading = false;
             if (!ok) { setMessage(apiError(d, st)); return; }
-            signOutLocal();
+            const QString uid = m_uid;
+            signOutLocal();                       // its sessions went with it
+            for (const Shelf &s : std::as_const(m_shelves)) s.forget(uid);
+            emit forgotten();
             setMessage(QStringLiteral("Your account was deleted."));
         });
     });
@@ -643,9 +838,15 @@ QString Account::localFileUrl(const QString &source) const
     return (!p.isEmpty() && QFileInfo(p).isFile()) ? QUrl::fromLocalFile(p).toString() : QString();
 }
 
-void Account::putObject(const QString &bucket, const QString &path, const QByteArray &data, const QByteArray &mime, const Done &done)
+void Account::putObject(const QString &bucket, const QString &path, const QByteArray &data, const QByteArray &mime, const Done &done, bool tellStale)
 {
-    ensureToken([this, bucket, path, data, mime, done](bool ok) {
+    const auto stale = [this, session = m_session, tellStale, done]() {
+        if (session == m_session) return false;
+        if (tellStale) done(false, QJsonDocument(), 401);
+        return true;
+    };
+    ensureToken([this, bucket, path, data, mime, done, stale](bool ok) {
+        if (stale()) return;
         if (!ok) { done(false, QJsonDocument(), 401); return; }
         QNetworkRequest rq{QUrl(QString::fromLatin1(kSupabaseUrl) + QStringLiteral("/storage/v1/object/") + bucket + QLatin1Char('/') + path)};
         rq.setRawHeader("apikey", kSupabaseKey);
@@ -653,8 +854,9 @@ void Account::putObject(const QString &bucket, const QString &path, const QByteA
         rq.setHeader(QNetworkRequest::ContentTypeHeader, mime);
         rq.setTransferTimeout(90000);
         QNetworkReply *r = m_net.post(rq, data);
-        connect(r, &QNetworkReply::finished, this, [r, done]() {
+        connect(r, &QNetworkReply::finished, this, [this, r, done, stale]() {
             r->deleteLater();
+            if (stale()) return;
             const int status = r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
             const QJsonDocument d = QJsonDocument::fromJson(r->readAll());
             done(status >= 200 && status < 300, d, status);
@@ -665,17 +867,18 @@ void Account::putObject(const QString &bucket, const QString &path, const QByteA
 void Account::storeGet(const QString &bucket, const QString &name, const std::function<void(bool, const QByteArray &)> &done)
 {
     const QString path = m_uid + QLatin1Char('/') + name;
-    ensureToken([this, bucket, path, done](bool ok) {
-        if (!ok) { done(false, {}); return; }
+    ensureToken([this, bucket, path, done, session = m_session](bool ok) {
+        if (!ok || session != m_session) { done(false, {}); return; }
         QNetworkRequest rq{QUrl(QString::fromLatin1(kSupabaseUrl) + QStringLiteral("/storage/v1/object/authenticated/") + bucket + QLatin1Char('/') + path)};
         rq.setRawHeader("apikey", kSupabaseKey);
         rq.setRawHeader("Authorization", "Bearer " + m_access.toUtf8());
         rq.setTransferTimeout(60000);
         QNetworkReply *r = m_net.get(rq);
-        connect(r, &QNetworkReply::finished, this, [r, done]() {
+        connect(r, &QNetworkReply::finished, this, [this, r, done, session]() {
             r->deleteLater();
             const int status = r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-            done(status >= 200 && status < 300, r->readAll());
+            const bool mine = session == m_session;          // signed out meanwhile: it isn't kept here
+            done(mine && status >= 200 && status < 300, mine ? r->readAll() : QByteArray());
         });
     });
 }

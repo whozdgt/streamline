@@ -4,6 +4,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QRandomGenerator>
 #include <QSaveFile>
@@ -19,13 +20,19 @@ namespace {
 QString today() { return QDate::currentDate().toString(Qt::ISODate); }
 QString yesterday() { return QDate::currentDate().addDays(-1).toString(Qt::ISODate); }
 
-QString filePath()
+QString filePath(const QString &uid)
 {
     const QString demo = qEnvironmentVariable("STREAMLINE_POINTS_FILE");          // CI pictures
-    if (!demo.isEmpty()) return demo;
+    if (!demo.isEmpty() && uid.isEmpty()) return demo;
     const QString d = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(d);
-    return d + QStringLiteral("/points.json");
+    return d + (uid.isEmpty() ? QStringLiteral("/points.json") : QStringLiteral("/points-%1.json").arg(uid));
+}
+
+QJsonObject readFile(const QString &path)
+{
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object() : QJsonObject();
 }
 
 struct Badge { const char *id, *name, *blurb; };
@@ -88,6 +95,7 @@ QString focusLabel(const QString &f)
 
 Points::Points(Todos *todos, Flashcards *cards, QObject *parent) : QObject(parent), m_todos(todos)
 {
+    claimOldFile();
     load();
     m_pushTimer.setSingleShot(true);
     m_pushTimer.setInterval(4000);          // a burst of reviews is one upload
@@ -100,11 +108,131 @@ Points::Points(Todos *todos, Flashcards *cards, QObject *parent) : QObject(paren
 void Points::setAccount(Account *account)
 {
     m_account = account;
-    connect(account, &Account::changed, this, [this]() {
-        if (!m_account->signedIn()) { m_syncedUid.clear(); return; }
-        if (m_account->uid() != m_syncedUid) pull();
+    const auto follow = [this]() {
+        const QString uid = m_account->signedIn() ? m_account->uid() : QString();
+        if (uid != m_owner) switchTo(uid);
+        if (!uid.isEmpty() && uid != m_syncedUid) pull();
+    };
+    connect(account, &Account::changed, this, follow);
+    // the first start signed in since each account got its own file: points not marked with an account yet are its own
+    if (account->signedIn() && !QFile::exists(filePath(account->uid())) && QFile::rename(filePath(QString()), filePath(account->uid()))) {
+        m_owner = account->uid();
+        load();
+        m_new = true;                           // never compared with the account's: added to it, not instead of it
+    }
+    follow();
+    account->addShelf({[this]() { return waiting(); }, [this]() { join(); }, [this]() { return unsaved(); },
+                       [this]() { if (m_syncedUid == m_owner) push(); else pull(); }, [this](const QString &uid) { forget(uid); }});
+}
+
+// ---------- whose they are ----------
+
+// Before each account had its own file there was one, marked with the account it belonged to.
+void Points::claimOldFile()
+{
+    const QString uid = readFile(filePath(QString())).value(QLatin1String("owner")).toString();
+    if (uid.isEmpty() || uid.contains(QLatin1Char('/')) || uid.contains(QLatin1Char('\\'))) return;
+    QFile::remove(filePath(uid));
+    QFile::rename(filePath(QString()), filePath(uid));
+}
+
+void Points::switchTo(const QString &uid)
+{
+    if (m_updated > 0) write();
+    ++m_run;                                    // answers for the last account are no longer wanted
+    m_pulling = m_joining = false;
+    m_pushTimer.stop();
+    m_syncedUid.clear();
+    m_syncNote.clear();
+    m_sent = -1;
+    m_owner = uid;
+    load();
+    emit changed();
+}
+
+QJsonObject Points::guest() const
+{
+    if (m_owner.isEmpty()) return {};
+    const QJsonObject o = readFile(filePath(QString()));
+    const int life = std::max(o.value(QLatin1String("lifetime")).toInt(), o.value(QLatin1String("total")).toInt());
+    return life > 0 || !o.value(QLatin1String("pets")).toObject().isEmpty() ? o : QJsonObject();
+}
+
+QStringList Points::waiting() const
+{
+    const QJsonObject g = guest();
+    QStringList out;
+    const int p = g.value(QLatin1String("total")).toInt(), n = int(g.value(QLatin1String("pets")).toObject().size());
+    if (p > 0) out << (p == 1 ? QStringLiteral("1 point") : QStringLiteral("%1 points").arg(p));
+    if (n > 0) out << (n == 1 ? QStringLiteral("1 pet") : QStringLiteral("%1 pets").arg(n));
+    if (out.isEmpty() && !g.isEmpty()) out << QStringLiteral("a study streak");        // spent or lost, but there was something
+    return out;
+}
+
+void Points::join()
+{
+    if (m_owner.isEmpty()) return;
+    if (m_syncedUid != m_owner) { m_joining = true; return; }        // the account's own first: pull() comes back here
+    m_joining = false;
+    const QJsonObject g = guest();
+    if (g.isEmpty()) return;
+    QFile::remove(filePath(QString()));
+    absorb(g);
+    checkLevel();
+    checkBadges();
+    save();
+    emit changed();
+}
+
+void Points::absorb(const QJsonObject &o)
+{
+    const auto n = [](const QJsonObject &from, const char *k) { return std::max(0, from.value(QLatin1String(k)).toInt()); };
+    if (n(o, "lifetime") == 0 && n(o, "total") == 0 && o.value(QLatin1String("pets")).toObject().isEmpty()) return;
+    if (m_lifetime == 0 && m_pets.isEmpty() && m_opened == 0) {      // nothing here yet: simply take them over, crates and all
+        const int welcome = m_free;
+        fromJson(o);
+        if (m_opened == 0) m_free = std::max(m_free, welcome);
+        return;
+    }
+    m_total += n(o, "total");
+    m_lifetime += o.contains(QLatin1String("lifetime")) ? n(o, "lifetime") : n(o, "total");
+    // the days in a row: the longer run of the two, if it's still going
+    const QString day = o.value(QLatin1String("lastDay")).toString();
+    const bool alive = day == today() || day == yesterday();
+    if (alive && n(o, "streak") > streak()) m_streak = n(o, "streak");
+    m_lastDay = std::max(m_lastDay, day);                               // "yyyy-MM-dd": the later one sorts last
+    m_best = std::max({m_best, n(o, "best"), m_streak});
+    QList<QJsonObject> all;
+    for (const QJsonValue &v : std::as_const(m_events)) all << v.toObject();
+    for (const QJsonValue &v : o.value(QLatin1String("events")).toArray()) all << v.toObject();
+    std::stable_sort(all.begin(), all.end(), [](const QJsonObject &a, const QJsonObject &b) {
+        return a.value(QLatin1String("t")).toDouble() > b.value(QLatin1String("t")).toDouble();        // newest first
     });
-    if (account->signedIn()) pull();
+    m_events = QJsonArray();
+    for (const QJsonObject &e : std::as_const(all)) if (m_events.size() < 60) m_events.append(e);
+    const QJsonObject aw = o.value(QLatin1String("awards")).toObject();
+    for (auto it = aw.begin(); it != aw.end(); ++it) if (!m_awards.contains(it.key())) m_awards.insert(it.key(), it.value().toInt());
+    if (o.value(QLatin1String("cardDay")).toString() == m_cardDay) m_cardPoints = std::min(kCardCap, m_cardPoints + n(o, "cardPoints"));
+    if (o.value(QLatin1String("focusDay")).toString() == m_focusDay) m_focusToday = std::min(kFocusCap, m_focusToday + n(o, "focusToday"));
+    const QJsonObject c = o.value(QLatin1String("counts")).toObject();
+    m_done += n(c, "done"); m_early += n(c, "early"); m_cards += n(c, "cards"); m_sessions += n(c, "sessions");
+    m_opened += n(c, "opened"); m_focusMinutes += n(c, "focusMinutes"); m_focusSessions += n(c, "focusSessions");
+    for (const QJsonValue &v : o.value(QLatin1String("badges")).toArray()) m_badges.insert(v.toString());
+    const QJsonObject pets = o.value(QLatin1String("pets")).toObject();
+    for (auto it = pets.begin(); it != pets.end(); ++it)
+        if (findPet(it.key()) && it.value().toInt() > 0) m_pets[it.key()] += it.value().toInt();
+    if (m_active.isEmpty()) m_active = o.value(QLatin1String("active")).toString();
+}
+
+QStringList Points::unsaved() const
+{
+    if (m_owner.isEmpty() || (m_lifetime == 0 && m_pets.isEmpty()) || m_sent == m_updated) return {};
+    return {QStringLiteral("your points and pets")};
+}
+
+void Points::forget(const QString &uid)
+{
+    if (!uid.isEmpty() && uid != m_owner) QFile::remove(filePath(uid));
 }
 
 int Points::level() const
@@ -479,7 +607,7 @@ QJsonObject Points::toJson() const
         {QStringLiteral("badges"), b}, {QStringLiteral("pets"), pets}, {QStringLiteral("active"), m_active},
         {QStringLiteral("free"), m_free}, {QStringLiteral("levelSeen"), m_levelSeen},
         {QStringLiteral("focusDay"), m_focusDay}, {QStringLiteral("focusToday"), m_focusToday},
-        {QStringLiteral("updated"), double(m_updated)}, {QStringLiteral("owner"), m_owner}};
+        {QStringLiteral("updated"), double(m_updated)}};
 }
 
 void Points::fromJson(const QJsonObject &o)
@@ -522,24 +650,33 @@ void Points::fromJson(const QJsonObject &o)
     m_focusDay = o.value(QLatin1String("focusDay")).toString();
     m_focusToday = o.value(QLatin1String("focusToday")).toInt();
     m_updated = qint64(o.value(QLatin1String("updated")).toDouble());
-    m_owner = o.value(QLatin1String("owner")).toString();
 }
 
 void Points::load()
 {
-    QFile f(filePath());
-    if (!f.open(QIODevice::ReadOnly)) { m_free = 1; return; }      // new here: a crate to start with
-    fromJson(QJsonDocument::fromJson(f.readAll()).object());
+    const QJsonObject o = readFile(filePath(m_owner));
+    m_new = !m_owner.isEmpty() && (o.isEmpty() || o.value(QLatin1String("new")).toBool());
+    if (!o.isEmpty()) { fromJson(o); return; }
+    fromJson(QJsonObject{{QStringLiteral("levelSeen"), 1}});        // a clean start
+    // New here: a crate to start with. Not after signing out, or every sign-out would give another (an account's own
+    // welcome crate comes with its first sync, see pull()).
+    if (m_owner.isEmpty() && QDir(QFileInfo(filePath(QString())).path()).entryList({QStringLiteral("points-*.json")}).isEmpty()) m_free = 1;
+}
+
+void Points::write()
+{
+    QJsonObject o = toJson();
+    if (m_new) o.insert(QStringLiteral("new"), true);
+    QSaveFile f(filePath(m_owner));
+    if (!f.open(QIODevice::WriteOnly)) return;
+    f.write(QJsonDocument(o).toJson(QJsonDocument::Compact));
+    f.commit();
 }
 
 void Points::save()
 {
     m_updated = QDateTime::currentMSecsSinceEpoch();
-    QSaveFile f(filePath());
-    if (f.open(QIODevice::WriteOnly)) {
-        f.write(QJsonDocument(toJson()).toJson(QJsonDocument::Compact));
-        f.commit();
-    }
+    write();
     if (m_account && m_account->signedIn() && !m_syncedUid.isEmpty()) m_pushTimer.start();
 }
 
@@ -556,9 +693,9 @@ void Points::pull()
     m_pulling = true;
     const QString uid = m_account->uid();
     m_account->call("GET", QStringLiteral("/rest/v1/study_progress?select=data&user_id=eq.") + uid, QJsonDocument(),
-                    [this, uid](bool ok, const QJsonDocument &d, int status) {
+                    [this, uid, run = m_run](bool ok, const QJsonDocument &d, int status) {
+        if (run != m_run) return;                 // signed out or switched meanwhile
         m_pulling = false;
-        if (!m_account || m_account->uid() != uid) return;
         if (!ok) {
             m_syncNote = status == 404 || status == 400
                 ? (qWarning("Points: run supabase/pets.sql on the server"), QStringLiteral("Your pets can't be saved to your account yet. They're safe on this device."))
@@ -569,13 +706,19 @@ void Points::pull()
         const QJsonArray rows = d.array();
         if (!rows.isEmpty()) {
             const QJsonObject remote = rows.first().toObject().value(QLatin1String("data")).toObject();
-            if (!m_owner.isEmpty() && m_owner != uid) fromJson(remote);       // someone else's progress was here: theirs is in their account
-            else merge(remote);
+            if (m_new) {                          // the account's own, plus anything earned here in the meantime
+                const QJsonObject here = toJson();
+                fromJson(remote);
+                absorb(here);
+            } else merge(remote);
+        } else if (m_new && m_lifetime == 0 && m_opened == 0) {
+            m_free = std::max(m_free, 1);         // a new account: a crate to start with
         }
-        m_owner = uid;
+        m_new = false;
         m_syncedUid = uid;
         m_syncNote.clear();
         save();
+        if (m_joining) join();
         push();
         emit changed();
     });
@@ -615,7 +758,9 @@ void Points::push()
     const QJsonObject row{{QStringLiteral("user_id"), m_syncedUid}, {QStringLiteral("data"), toJson()},
                           {QStringLiteral("updated_at"), QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs)}};
     m_account->call("POST", QStringLiteral("/rest/v1/study_progress?on_conflict=user_id"), QJsonDocument(QJsonArray{row}),
-                    [this](bool ok, const QJsonDocument &, int status) {
+                    [this, run = m_run, sent = m_updated](bool ok, const QJsonDocument &, int status) {
+        if (run != m_run) return;
+        if (ok) m_sent = sent;
         const QString note = ok ? QString()
             : status == 404 || status == 400 ? (qWarning("Points: run supabase/pets.sql on the server"), QStringLiteral("Your pets can't be saved to your account yet. They're safe on this device."))
                                              : QStringLiteral("Couldn't save to your account just now. It'll try again.");

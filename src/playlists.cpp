@@ -44,7 +44,12 @@ void Playlists::load()
 {
     m_pls.clear();
     m_deleted.clear();
-    QFile f(filePath(m_profile));
+    read(filePath(m_profile), m_pls, m_deleted);
+}
+
+void Playlists::read(const QString &file, QVector<Pl> &pls, QStringList &deleted)
+{
+    QFile f(file);
     if (!f.open(QIODevice::ReadOnly)) return;
     const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
     const QJsonArray arr = doc.isArray() ? doc.array() : doc.object().value(QLatin1String("playlists")).toArray();
@@ -60,23 +65,25 @@ void Playlists::load()
             p.items.push_back({t.value(QLatin1String("path")).toString(), t.value(QLatin1String("title")).toString(),
                                t.value(QLatin1String("artist")).toString(), t.value(QLatin1String("album")).toString()});
         }
-        if (!p.id.isEmpty()) m_pls.push_back(p);
+        if (!p.id.isEmpty()) pls.push_back(p);
     }
-    for (const QJsonValue &d : doc.object().value(QLatin1String("deleted")).toArray()) m_deleted << d.toString();
+    for (const QJsonValue &d : doc.object().value(QLatin1String("deleted")).toArray()) deleted << d.toString();
 }
 
-void Playlists::save()
+void Playlists::save() { write(filePath(m_profile), m_pls, m_deleted); }
+
+void Playlists::write(const QString &file, const QVector<Pl> &pls, const QStringList &deleted)
 {
     QJsonArray arr;
-    for (const Pl &p : m_pls) {
+    for (const Pl &p : pls) {
         QJsonArray tracks;
         for (const Item &i : p.items)
             tracks.push_back(QJsonObject{{"path", i.path}, {"title", i.title}, {"artist", i.artist}, {"album", i.album}});
         arr.push_back(QJsonObject{{"id", p.id}, {"name", p.name}, {"updated", double(p.updated)}, {"shared", p.shared}, {"tracks", tracks}});
     }
     QJsonArray del;
-    for (const QString &d : m_deleted) del.push_back(d);
-    QFile f(filePath(m_profile));
+    for (const QString &d : deleted) del.push_back(d);
+    QFile f(file);
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
         f.write(QJsonDocument(QJsonObject{{"playlists", arr}, {"deleted", del}}).toJson(QJsonDocument::Compact));
 }
@@ -86,12 +93,53 @@ void Playlists::useProfile(const QString &id)
     if (id == m_profile) return;
     save();
     m_profile = id;
-    // first sign-in on this computer: start from the guest playlists
-    if (!id.isEmpty() && !QFile::exists(filePath(id)) && QFile::exists(filePath(QString())))
-        QFile::copy(filePath(QString()), filePath(id));
     load();
     ++m_rev;
     emit revisionChanged();
+}
+
+// Earlier versions copied the signed-out playlists into an account and left them there too: those copies don't count.
+QVector<Playlists::Pl> Playlists::guests() const
+{
+    QVector<Pl> all;
+    QStringList deleted;
+    if (!m_profile.isEmpty()) read(filePath(QString()), all, deleted);
+    all.removeIf([this](const Pl &g) {
+        return m_deleted.contains(g.id) || std::any_of(m_pls.begin(), m_pls.end(), [&g](const Pl &p) { return p.id == g.id; });
+    });
+    return all;
+}
+
+QStringList Playlists::waiting() const
+{
+    const auto n = guests().size();
+    if (n == 0) return {};
+    return {n == 1 ? QStringLiteral("1 playlist") : QStringLiteral("%1 playlists").arg(n)};
+}
+
+void Playlists::join()
+{
+    const QVector<Pl> theirs = guests();
+    if (m_profile.isEmpty()) return;
+    QFile::remove(filePath(QString()));
+    if (theirs.isEmpty()) return;
+    m_pls += theirs;
+    changed();
+}
+
+void Playlists::forget(const QString &id)
+{
+    if (id.isEmpty() || id == m_profile) return;
+    QVector<Pl> gone, guest;
+    QStringList deleted, guestDeleted;
+    read(filePath(id), gone, deleted);
+    QFile::remove(filePath(id));
+    // and any copies an earlier version left among the signed-out ones
+    read(filePath(QString()), guest, guestDeleted);
+    const auto n = guest.removeIf([&gone](const Pl &g) { return std::any_of(gone.begin(), gone.end(), [&g](const Pl &p) { return p.id == g.id; }); });
+    if (n == 0) return;
+    write(filePath(QString()), guest, guestDeleted);
+    if (m_profile.isEmpty()) { load(); ++m_rev; emit revisionChanged(); }
 }
 
 QVariantList Playlists::list() const

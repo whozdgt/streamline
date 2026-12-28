@@ -15,7 +15,7 @@ Item {
         else if (creating) account.signUp(userIn.text, passIn.text)
         else account.signIn(userIn.text, passIn.text)
     }
-    onVisibleChanged: if (visible) { userIn.text = ""; passIn.text = ""; codeIn.text = ""; resetting = false; userIn.forceActiveFocus() }
+    onVisibleChanged: if (visible) { account.clearMessage(); userIn.text = ""; passIn.text = ""; codeIn.text = ""; resetting = false; userIn.forceActiveFocus() }
     Connections { target: account; function onChanged() { if (account.signedIn) root.closeRequested() } }
 
     Rectangle { anchors.fill: parent; color: root.themed ? Qt.rgba(0, 0, 0, 0.5) : Qt.rgba(1, 1, 1, 0.35) }

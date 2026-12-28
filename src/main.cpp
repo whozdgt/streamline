@@ -39,6 +39,7 @@
 #include "library.h"
 #include "player.h"
 #include "playlists.h"
+#include "safekeep.h"
 #include "playstats.h"
 #include "safearea.h"
 #include "servers.h"
@@ -105,6 +106,7 @@ int main(int argc, char *argv[])
     cli.addOption(mobileOpt);
     cli.process(app);
 
+    safekeep::lockFolders();      // before anything of yours is written
     QSettings st;
     auto *settings = new QQmlPropertyMap(&app);
     const auto flag = [&](const char *k, bool d) { settings->insert(k, st.value(k, d).toBool()); };
@@ -311,6 +313,13 @@ int main(int argc, char *argv[])
     FocusMode focusMode;
     Notes notes;
     notes.setAccount(&account);
+    // Someone's things were just removed from this device: what the settings remember of them goes too.
+    QObject::connect(&account, &Account::forgotten, settings, [settings, &st]() {
+        for (const char *k : {"subjectColors", "rackKey"}) {
+            settings->insert(k, QString::fromLatin1(k) == QLatin1String("subjectColors") ? QStringLiteral("{}") : QString());
+            st.remove(k);
+        }
+    });
     ctx->setContextProperty("notes", &notes);
     ctx->setContextProperty("focusMode", &focusMode);
     ctx->setContextProperty("points", &points);

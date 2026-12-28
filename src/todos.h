@@ -14,7 +14,9 @@ class Account;
 class QJsonDocument;
 
 // The to-do list from Dayline, kept as the same records Dayline keeps (id, title, notes, due, color, flag, status…),
-// saved in todos.json. Signed in, it syncs with the account's "dayline_items" rows exactly as Dayline does: pull what
+// saved in todos.json; each account has its own file (todos-<its id>.json), so nobody's list turns up in someone else's.
+// Signing out goes back to the signed-out list, and signing in again brings the account's back. To-dos made while signed
+// out join an account only when the person who signs in says they're theirs. Signed in, it syncs with the account's "dayline_items" rows exactly as Dayline does: pull what
 // changed since last time, keep whichever copy was edited most recently, push what changed here. So the same to-dos
 // show up in Dayline on a phone and in Streamline. Calendar events live in the same table and are left untouched.
 class Todos : public QObject {
@@ -80,9 +82,14 @@ private:
     QVariantMap view(const QJsonObject &o) const;
     void complete(QJsonObject &o);               // tick it off, or move a repeating one on
     bool matches(const QJsonObject &o, const QString &filter, const QString &query, const QString &color, const QString &list) const;
-    QString filePath() const;
-    void load();
+    QString filePath(const QString &uid) const;
+    void load();                                 // m_uid's list
     void save() const;
+    void claimOldFile();                         // from when every account shared one file
+    QVector<QJsonObject> guests() const;         // made while signed out, and not in this account's list
+    void join();
+    QStringList waiting() const;
+    void forget(const QString &uid);
     void stamp(QJsonObject &o);                  // mark as edited now, and queue it for sync
     void changed();
     void accountChanged();
@@ -107,5 +114,5 @@ private:
     QJsonArray m_pushRows;
     QHash<QString, qint64> m_sent;
     bool m_syncing = false, m_again = false, m_pullChanged = false;
-    int m_rev = 0;
+    int m_rev = 0, m_run = 0;                    // m_run: which sync run an answer belongs to
 };

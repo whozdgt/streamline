@@ -30,6 +30,8 @@ const QList<QPair<QByteArray, QByteArray>> kMinimal{{"Prefer", "return=minimal"}
 PlayStats::PlayStats(Player *player, Library *library, Account *account, QObject *parent)
     : QObject(parent), m_player(player), m_lib(library), m_acc(account)
 {
+    m_uid = account->signedIn() ? account->uid() : QString();
+    claimOldFile();
     load();
     loadDevice();
     m_syncOn = QSettings().value(QStringLiteral("stats/sync"), true).toBool();
@@ -42,7 +44,9 @@ PlayStats::PlayStats(Player *player, Library *library, Account *account, QObject
     connect(&m_every, &QTimer::timeout, this, &PlayStats::sync);
     m_every.start();
     connect(m_acc, &Account::changed, this, &PlayStats::onAccount);
-    onAccount();
+    schedule(4000);
+    m_acc->addShelf({[this]() { return waiting(); }, [this]() { join(); }, [this]() { return unsaved(); },
+                     [this]() { sync(); }, [this](const QString &uid) { forget(uid); }});
 }
 
 // ---------------------------------------------------------------- counting on this device
@@ -54,12 +58,33 @@ QString PlayStats::dataDir() const
     return dir;
 }
 
-QString PlayStats::filePath() const { return dataDir() + QStringLiteral("/plays.log"); }
-
-void PlayStats::load()
+QString PlayStats::filePath(const QString &uid) const
 {
-    QFile f(filePath());
-    if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return;
+    return dataDir() + (uid.isEmpty() ? QStringLiteral("/plays.log") : QStringLiteral("/plays-%1.log").arg(uid));
+}
+
+QString PlayStats::devicePath(const QString &uid) const
+{
+    return dataDir() + (uid.isEmpty() ? QStringLiteral("/plays.device") : QStringLiteral("/plays-%1.device").arg(uid));
+}
+
+// Before each account had its own file there was one, and it went to whichever account was signed in. The first start
+// signed in after that change (an account without a device id of its own yet) hands it to that account, id and all, so
+// the account goes on counting this device where it left off.
+void PlayStats::claimOldFile()
+{
+    if (m_uid.isEmpty() || QFile::exists(devicePath(m_uid)) || !QFile::exists(devicePath(QString()))) return;
+    QFile::rename(filePath(QString()), filePath(m_uid));
+    QFile::rename(devicePath(QString()), devicePath(m_uid));
+}
+
+void PlayStats::load() { m_plays = read(filePath(m_uid)); }
+
+QVector<PlayStats::Play> PlayStats::read(const QString &file)
+{
+    QVector<Play> out;
+    QFile f(file);
+    if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return out;
     while (!f.atEnd()) {
         const QString line = QString::fromUtf8(f.readLine()).trimmed();
         const int tab = int(line.indexOf(QLatin1Char('\t')));
@@ -67,23 +92,24 @@ void PlayStats::load()
         bool ok = false;
         const qint64 t = line.left(tab).toLongLong(&ok);
         const QString artist = line.mid(tab + 1).trimmed();
-        if (ok && !artist.isEmpty()) m_plays.push_back({t, artist});
+        if (ok && !artist.isEmpty()) out.push_back({t, artist});
     }
+    return out;
 }
 
 void PlayStats::rewrite()
 {
-    QSaveFile f(filePath());
+    QSaveFile f(filePath(m_uid));
     if (!f.open(QIODevice::WriteOnly | QIODevice::Text)) return;
     for (const Play &p : m_plays) f.write(QByteArray::number(p.when) + '\t' + p.artist.toUtf8() + '\n');
     f.commit();
 }
 
-// The device's id lives next to plays.log, so the two always travel together: a backup restored on a new phone
-// brings both, and that phone carries on as the same device instead of counting the old plays a second time.
+// The device's id lives next to the plays it goes with, so the two always travel together: a backup restored on a new
+// phone brings both, and that phone carries on as the same device instead of counting the old plays a second time.
 void PlayStats::loadDevice()
 {
-    const QString path = dataDir() + QStringLiteral("/plays.device");
+    const QString path = devicePath(m_uid);
     QFile f(path);
     if (f.open(QIODevice::ReadOnly)) {
         const QString id = QString::fromLatin1(f.readAll()).trimmed();
@@ -135,7 +161,7 @@ void PlayStats::record()
     if (artists.isEmpty()) return;
 
     const qint64 now = QDateTime::currentSecsSinceEpoch();
-    QFile f(filePath());
+    QFile f(filePath(m_uid));
     const bool open = f.open(QIODevice::Append | QIODevice::Text);
     for (QString a : artists) {
         a.replace(QLatin1Char('\t'), QLatin1Char(' ')).replace(QLatin1Char('\n'), QLatin1Char(' '));
@@ -207,15 +233,66 @@ void PlayStats::onAccount()
 {
     const QString uid = m_acc->signedIn() ? m_acc->uid() : QString();
     if (uid == m_uid) return;
+    m_timer.stop();
     m_uid = uid;
+    load();                  // this account's own plays (each play was written down as it was counted)
+    loadDevice();
     m_sent.clear();
     m_remote.clear();
     m_fresh = true;
     m_missing = false;
-    m_busy = false;          // replies for the old account are ignored (they check m_uid)
+    m_busy = m_again = false;          // replies for the old account are ignored (they check m_uid)
     ++m_rev;
     emit changed();
     if (!m_uid.isEmpty()) schedule(4000);
+}
+
+// ---------------------------------------------------------------- whose plays they are
+
+QStringList PlayStats::waiting() const
+{
+    const auto n = m_uid.isEmpty() ? 0 : read(filePath(QString())).size();
+    if (n == 0) return {};
+    return {n == 1 ? QStringLiteral("1 song play") : QStringLiteral("%1 song plays").arg(n)};
+}
+
+void PlayStats::join()
+{
+    if (m_uid.isEmpty()) return;
+    const QVector<Play> theirs = read(filePath(QString()));
+    if (!theirs.isEmpty()) {
+        m_plays += theirs;
+        std::stable_sort(m_plays.begin(), m_plays.end(), [](const Play &a, const Play &b) { return a.when < b.when; });
+        rewrite();
+    }
+    QFile::remove(filePath(QString()));
+    QFile::remove(devicePath(QString()));
+    if (theirs.isEmpty()) return;
+    ++m_rev;
+    emit changed();
+    schedule(1000);
+}
+
+QStringList PlayStats::unsaved() const
+{
+    if (m_uid.isEmpty() || m_plays.isEmpty()) return {};
+    if (!m_syncOn) return {QStringLiteral("your play history (syncing it is switched off)")};
+    if (!m_fresh) {
+        const QHash<QString, Count> now = wanted();
+        const bool same = now.size() == m_sent.size() && std::all_of(now.keyBegin(), now.keyEnd(), [&](const QString &k) {
+            return m_sent.contains(k) && m_sent.value(k).plays == now.value(k).plays;
+        });
+        if (same) return {};
+    }
+    return {QStringLiteral("your play history")};
+}
+
+void PlayStats::forget(const QString &uid)
+{
+    if (uid.isEmpty() || uid == m_uid) return;
+    QFile::remove(filePath(uid));
+    QFile::remove(devicePath(uid));
+    QSettings().remove(QStringLiteral("stats/clearSeen/") + uid);
 }
 
 void PlayStats::schedule(int ms)
@@ -388,7 +465,7 @@ void PlayStats::done(bool ok, int status, const QByteArray &body)
 void PlayStats::clear()
 {
     m_plays.clear();
-    QFile::remove(filePath());
+    QFile::remove(filePath(m_uid));
     m_remote.clear();
     m_sent.clear();
     m_fresh = true;

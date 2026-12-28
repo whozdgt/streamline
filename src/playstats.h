@@ -16,6 +16,8 @@ class Player;
 // Counts what you listen to, so the Home page can show your top artists.
 // A play counts once you have really listened to half the song or 30 seconds, whichever comes first.
 // Each play is kept on this device in a plain text file next to the other app data (one line per play: time, artist).
+// Each account has its own (plays-<its id>.log), and so does listening while signed out (plays.log), which joins an
+// account only when the person who signs in says it was them.
 //
 // Signed in (and unless "Sync my top artists" is off), the device also keeps its counts in the account's play_counts
 // table (supabase/top_artists.sql): per artist and day for the last four weeks, and one all-time row per artist for
@@ -56,8 +58,15 @@ private:
     void onPosition();
     void record();
     QString dataDir() const;
-    QString filePath() const;
+    QString filePath(const QString &uid) const;
+    QString devicePath(const QString &uid) const;
+    static QVector<Play> read(const QString &file);
+    void claimOldFile();                       // from when every account shared one file
     void load();
+    QStringList waiting() const;
+    void join();
+    QStringList unsaved() const;
+    void forget(const QString &uid);
     void rewrite();
     void loadDevice();
 
@@ -84,7 +93,7 @@ private:
     bool m_counted = false;
     int m_rev = 0;
 
-    QString m_device;               // this install's id in play_counts (kept next to plays.log)
+    QString m_device;               // this install's id in play_counts (kept next to the plays it goes with)
     QString m_uid;                  // the account the state below belongs to
     bool m_syncOn = true;
     bool m_missing = false;

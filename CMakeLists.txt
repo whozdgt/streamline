@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(musicplayer VERSION 0.9.12 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
+project(musicplayer VERSION 0.9.13 LANGUAGES C CXX)      # C: Monocypher, which checks update signatures
 
 if(WIN32)
   enable_language(RC)      # the program's icon and version information
@@ -63,7 +63,7 @@ qt_add_executable(musicplayer
   src/main.cpp src/library.cpp src/library.h src/player.cpp src/player.h
   src/cover.cpp src/cover.h src/pictures.cpp src/pictures.h src/types.h src/fuzzy.h src/lyrics.cpp src/lyrics.h
   src/artistimages.cpp src/artistimages.h src/playlists.cpp src/playlists.h
-  src/account.cpp src/account.h src/backend_config.h
+  src/account.cpp src/account.h src/backend_config.h src/safekeep.cpp src/safekeep.h
   src/servers.cpp src/servers.h src/updater.cpp src/updater.h src/update_config.h
   src/updatesig.cpp src/updatesig.h
   src/third_party/monocypher/monocypher.c src/third_party/monocypher/monocypher.h
@@ -99,7 +99,7 @@ qt_add_qml_module(musicplayer
     qml/SectionLabel.qml qml/ToggleRow.qml qml/Slider255.qml qml/ColorEditor.qml
     qml/SettingItem.qml qml/SetGroup.qml qml/SetBlock.qml qml/SetAccordion.qml qml/SetSlider.qml qml/SliderRow.qml
     qml/ValueRow.qml qml/SetNavItem.qml qml/SetSearch.qml qml/Swatch.qml qml/HexField.qml qml/ThemeEditor.qml
-    qml/SetLibrary.qml qml/SetSound.qml qml/SetLook.qml qml/SetHome.qml qml/SetAI.qml qml/SetTodos.qml qml/SetAbout.qml qml/RecoveryCodePanel.qml qml/TipCard.qml qml/SearchPage.qml qml/TutorialPage.qml qml/IntroGlow.qml
+    qml/SetLibrary.qml qml/SetSound.qml qml/SetLook.qml qml/SetHome.qml qml/SetAI.qml qml/SetTodos.qml qml/SetAbout.qml qml/RecoveryCodePanel.qml qml/JoinPanel.qml qml/SignOutPanel.qml qml/TipCard.qml qml/SearchPage.qml qml/TutorialPage.qml qml/IntroGlow.qml
     qml/ArtistPhoto.qml qml/SearchBar.qml qml/NamePrompt.qml
     qml/Btn.qml qml/AuthPanel.qml qml/ProfilePage.qml qml/Avatar.qml qml/ImagePopup.qml
     qml/CoverTile.qml qml/Field.qml qml/AddServerPanel.qml
@@ -278,6 +278,7 @@ else()
       set(WINDOWS_BUILD 0)
     endif()
     target_compile_definitions(musicplayer PRIVATE PARAPLAY_BUILD=${WINDOWS_BUILD})
+    target_link_libraries(musicplayer PRIVATE crypt32)      # the sign-in key is sealed with DPAPI (src/safekeep.cpp)
     target_sources(musicplayer PRIVATE src/winmedia.cpp src/winmedia.h "${CMAKE_CURRENT_BINARY_DIR}/musicplayer.rc")
     if(WINDOWS_FONT_DIR)
       set(font_files "")

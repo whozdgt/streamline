@@ -134,6 +134,7 @@ Window {
         if (docPicker.visible) { docPicker.visible = false; return true }
         if (addServerOpen) { addServerOpen = false; return true }
         if (authOpen) { authOpen = false; return true }
+        if (signOutPanel.visible) { signOutPanel.close(); return true }
         if (startScreen.visible) return startScreen.goBack()                 // the welcome screen: out of its tutorial, else nothing
         if (tutorialOpen) { tutorialOpen = false; return true }
         if (focusOpen && !focusMinimized) { if (!focusPage.goBack()) focusOpen = false; return true }        // while it runs: "End early?"
@@ -685,6 +686,7 @@ Window {
                     onContentYChanged: win.noteScroll(contentY, moving)
                     anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
                     onSignInRequested: win.authOpen = true
+                    onSignOutRequested: signOutPanel.open = true
                     onImageRequested: (kind) => { imagePopup.kind = kind; imagePopup.visible = true }
                 }
                 ProfilePreview {
@@ -1143,6 +1145,17 @@ Window {
             anchors.fill: parent
         }
 
+        // Things made here while signed out: does the person who just signed in want them?
+        JoinPanel {
+            z: startScreen.visible ? 121.5 : 58.5
+            anchors.fill: parent
+        }
+        SignOutPanel {
+            id: signOutPanel
+            z: 58
+            anchors.fill: parent
+        }
+
         // The first time the app opens: a welcome, and the offer of the free on-device AI for Pods
         StartScreen {
             id: startScreen
@@ -1317,5 +1330,5 @@ Window {
     Shortcut { sequence: "Right"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || win.view === "songs"); onActivated: player.seek(player.position + 5) }
     Shortcut { sequence: "N"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || (win.view !== "flashcards" && win.view !== "pods" && win.view !== "notes" && win.view !== "todos")); onActivated: player.next() }
     Shortcut { sequence: "P"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || (win.view !== "flashcards" && win.view !== "pods" && win.view !== "notes" && win.view !== "todos")); onActivated: player.prev() }
-    Shortcut { sequence: "Escape"; onActivated: { if (folderPicker.visible) folderPicker.visible = false; else if (docPicker.visible) docPicker.visible = false; else if (win.addServerOpen) win.addServerOpen = false; else if (win.authOpen) win.authOpen = false; else if (imagePopup.visible) imagePopup.visible = false; else if (prompt.visible) prompt.visible = false; else if (win.menuPath !== "") win.menuPath = ""; else if (win.sourceOpen) win.sourceOpen = false; else if (win.searchOpen) win.searchOpen = false; else if (win.settingsOpen) { if (!settingsPanel.goBack()) win.settingsOpen = false } else if (!win.expanded && (win.view === "user" || win.view === "friendpl")) win.back(); else if (!win.expanded && win.view === "flashcards") flashcardsPage.goBack(); else if (!win.expanded && win.view === "pods") podsPage.goBack(); else if (!win.expanded && win.view === "notes") notesPage.goBack(); else if (!win.expanded && win.view === "todos") todosPage.goBack(); else win.expanded = false } }
+    Shortcut { sequence: "Escape"; onActivated: { if (folderPicker.visible) folderPicker.visible = false; else if (docPicker.visible) docPicker.visible = false; else if (win.addServerOpen) win.addServerOpen = false; else if (win.authOpen) win.authOpen = false; else if (signOutPanel.visible) signOutPanel.close(); else if (imagePopup.visible) imagePopup.visible = false; else if (prompt.visible) prompt.visible = false; else if (win.menuPath !== "") win.menuPath = ""; else if (win.sourceOpen) win.sourceOpen = false; else if (win.searchOpen) win.searchOpen = false; else if (win.settingsOpen) { if (!settingsPanel.goBack()) win.settingsOpen = false } else if (!win.expanded && (win.view === "user" || win.view === "friendpl")) win.back(); else if (!win.expanded && win.view === "flashcards") flashcardsPage.goBack(); else if (!win.expanded && win.view === "pods") podsPage.goBack(); else if (!win.expanded && win.view === "notes") notesPage.goBack(); else if (!win.expanded && win.view === "todos") todosPage.goBack(); else win.expanded = false } }
 }
