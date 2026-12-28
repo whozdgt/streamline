@@ -96,7 +96,7 @@ def find(label, exact=False):
 
 # Where things are on the pretend phone (1080 x 2400), for when the screen can't be read
 AT = {"Home": (125, 2225), "Library": (293, 2225), "Friends": (458, 2225), "To-dos": (622, 2225), "Study": (790, 2225),
-      "Search": (955, 2225), "Settings": (992, 219), "Add a to-do": (455, 600), "Download and start": (540, 2142)}
+      "Search": (955, 2225), "Settings": (992, 219), "Add a to-do": (455, 600), "Download and start": (540, 2142), "New note": (904, 484)}
 
 
 def tap(label, exact=True, wait=2.0, tries=2):
@@ -237,8 +237,9 @@ def back_works():
     shot("back-home")
     tap("Study")
     print("  on screen:", names()[:40])
-    if tap("Notes", exact=False) and tap("New note"):
+    if check(tap("Notes", exact=False) and tap("New note"), "a new note opens"):
         shot("note")
+        print("  on screen:", names()[:40])
         if tap("Camera", wait=6):
             top = sh("dumpsys activity activities | grep -m1 topResumedActivity")
             check("camera" in top.lower(), "Camera opens the phone's camera: " + top.strip()[-90:])
@@ -253,6 +254,11 @@ def back_works():
             if not front():
                 break
         shot("after-backs")
+    # how Update now hands the download to Android, and the camera is told where to put a photo
+    sh(f"echo shared > /data/data/{PKG}/cache/t.txt; chown $(stat -c %u:%g /data/data/{PKG}) /data/data/{PKG}/cache/t.txt; restorecon /data/data/{PKG}/cache/t.txt")
+    for where in ("cache/t.txt", f"root/data/data/{PKG}/cache/t.txt"):
+        got = sh(f"content read --uri content://{PKG}.qtprovider/{where} 2>&1").strip()
+        check(got == "shared", f"a file can be handed to another app ({where.split('/')[0]}): {got[:160]}")
     open_again()
     tap("Home")
     back()
