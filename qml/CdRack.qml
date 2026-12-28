@@ -133,7 +133,7 @@ Item {
                     y: 0
                     spacing: 7
                     Repeater {
-                        model: Math.ceil(bar.height / 10)
+                        model: Math.max(0, Math.ceil(bar.height / 10))
                         Rectangle { width: bar.width; height: 3; color: "#4dffffff" }
                     }
                 }

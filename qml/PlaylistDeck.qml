@@ -15,8 +15,9 @@ Item {
     property bool compact: false            // not much room: the display on one line
     readonly property int count: discs.length
     implicitHeight: col.implicitHeight
-    // how tall it is with the display on three lines, whichever way it's showing (so choosing one can't change the choice)
-    readonly property real fullHeight: col.implicitHeight - display.height + tall.implicitHeight + 20
+    // how tall it is with the display on three lines, worked out without asking how it's showing now: that depends on this
+    readonly property real fullHeight: tall.implicitHeight + 20 + row.height + addButton.height + 2 * col.spacing
+                                       + (count > 0 ? names.implicitHeight + col.spacing : 0)
     readonly property bool midnight: settings.round
     readonly property var bezierSoft: [0.2, 0.85, 0.25, 1, 1, 1]
     function two(n) { return (n < 10 ? "0" : "") + n }
@@ -182,7 +183,8 @@ Item {
             }
         }
 
-        Column {      // the CD in the middle: its name (tap to open it) and whether it is the one in the player
+        Column {
+            id: names                   // the CD in the middle: its name (tap to open it) and whether it is the one in the player
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width - 40
             visible: root.count > 0
@@ -216,6 +218,7 @@ Item {
         }
 
         Rectangle {      // + New playlist
+            id: addButton
             anchors.horizontalCenter: parent.horizontalCenter
             width: 220
             height: 44
