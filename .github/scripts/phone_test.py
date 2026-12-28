@@ -129,8 +129,9 @@ def version():
 
 
 def crashes():
-    log = adb("logcat", "-d", "-b", "crash")
-    return log if PKG in log else ""
+    """What Android wrote about the app crashing, from the top ("" if it hasn't)."""
+    log = [re.sub(r"^\S+ \S+ +\d+ +\d+ ", "", l) for l in adb("logcat", "-d", "-b", "crash").splitlines()]
+    return "\n".join(l[:200] for l in log[:70]) if any(PKG in l for l in log) else ""
 
 
 def player():
@@ -187,7 +188,7 @@ def update():
     time.sleep(10)
     check(bool(pid()) and front(), f"{version()} opens")
     shot("updated")
-    check(not crashes(), "nothing crashed " + crashes()[-1500:])
+    check(not crashes(), "nothing crashed " + crashes())
 
 
 def opens():
@@ -195,7 +196,12 @@ def opens():
     adb("install", "-g", sys.argv[3], check=True, timeout=300)
     adb("logcat", "-c")
     start()
-    check(bool(pid()) and front(), f"{version()} opens")
+    if not check(bool(pid()) and front(), f"{version()} opens"):
+        print(crashes())
+        print(sh("cat /proc/cpuinfo | grep -m1 flags"))
+        log = adb("logcat", "-d")
+        print("\n".join([l[:220] for l in log.splitlines() if re.search(r"[Ss]treamline|Qt|libc |linker", l)][-60:]))
+        raise SystemExit("it doesn't start, so there's nothing more to try")
     shot("welcome")
     print("  on screen:", names()[:40])
     tap("Download and start", wait=6)            # the welcome screen; it also fetches the small AI model
@@ -302,7 +308,7 @@ def internet():
     log = adb("logcat", "-d", f"--pid={pid()}") if pid() else ""
     for line in [l for l in log.splitlines() if re.search(r" [EWF] |[Ss]sl|tls", l) and "Qt A11Y" not in l][-80:]:
         print("  log:", line[:220])
-    check(not crashes(), "nothing crashed " + crashes()[-1500:])
+    check(not crashes(), "nothing crashed " + crashes())
 
 
 for part in (setup, opens, back_works, music, internet, update):
