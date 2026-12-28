@@ -1,3 +1,8 @@
+# Streamline 0.9.15: newer, safer parts on Android
+- **Newer building blocks.** The Android app now uses Qt 6.12, a long-term version, and OpenSSL 3.5, which gets security fixes until 2030. The old ones had stopped getting them.
+- **Back goes back everywhere.** The Back button and swipe take you up one step wherever you are, even with the cursor in a text box. On Home, Back now puts Streamline in the background instead of closing it, so it opens again where you left it.
+- **Tested before it's released.** Every change to the Android app is now tried out on a pretend phone first: opening, going back, playing music, connecting securely and updating.
+
 # Streamline 0.9.14: room for the player
 - **+ New playlist is back within reach.** With a song playing, the mini player used to sit on top of the playlist's name and the New playlist button in your Library. The CD rack now makes room, and grows back when nothing's playing. On a small phone, or with large text, that part of the page scrolls too.
 - **Bigger pause and next buttons** in the mini player on phones.
