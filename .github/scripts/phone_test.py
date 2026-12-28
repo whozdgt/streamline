@@ -150,11 +150,16 @@ def back():
     time.sleep(1.5)
 
 
+def type_in(text):
+    for w in re.findall(r"\S+ ?", text):         # a word at a time: the pretend phone's keyboard is slow
+        sh("input text '" + w.replace(" ", "%s") + "'")
+        time.sleep(1.5)
+
+
 def add_todo(title):
     tap("To-dos")
     tap("Add a to-do", wait=1.5)
-    sh("input text '" + title.replace(" ", "%s") + "'")
-    time.sleep(1)
+    type_in(title)
     sh("input keyevent 66")
     time.sleep(1.5)
     if "mInputShown=true" in sh("dumpsys input_method | grep mInputShown"):
@@ -173,6 +178,8 @@ def setup():
     w.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(i * 440 * 2 * math.pi / 22050))) for i in range(22050 * 180)))
     w.close()
     adb("push", "Test tone.wav", "/sdcard/Music/Test tone.wav")
+    sh("content call --uri content://media --method scan_volume --arg external_primary")
+    time.sleep(3)
 
 
 def update():
@@ -218,8 +225,11 @@ def back_works():
     print("\n2. Back")
     first = pid()
     tap("To-dos")
+    tap("Add a to-do", wait=2)                   # with the cursor in a text box, and the keyboard put away
     back()
-    check(front(), "Back on To-dos stays in the app")
+    check(front() and find("Add a to-do") is not None, "the first Back puts the keyboard away")
+    back()
+    check(front() and find("Playlists") is not None, "the next goes from To-dos to Home")
     shot("back-home")
     tap("Study")
     print("  on screen:", names()[:40])
@@ -251,7 +261,7 @@ def back_works():
     tap("To-dos")
     sh("input swipe 2 1200 600 1200 120")
     time.sleep(2)
-    check(front(), "the Back gesture on To-dos stays in the app")
+    check(front() and find("Playlists") is not None, "the Back gesture goes from To-dos to Home")
     shot("gesture")
 
 
@@ -264,8 +274,9 @@ def music():
     print("\n3. Music")
     open_again()
     tap("Search")
-    sh("input text 'Test%stone'")
-    time.sleep(2)
+    print("  Android knows about:", sh("content query --uri content://media/external/audio/media --projection _data:title").strip()[:300])
+    print("  ", sh("ls -la /sdcard/Music").strip().replace("\n", " | "), sh(f"dumpsys package {PKG} | grep -E 'READ_MEDIA_AUDIO|MANAGE_EXTERNAL'").strip()[:300])
+    type_in("Test tone")
     print("  on screen:", names()[:40])
     shot("search")
     tap("Test tone", exact=False, wait=4)

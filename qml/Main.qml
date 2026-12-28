@@ -81,10 +81,9 @@ Window {
     }
     property bool drawerOpen: false
 
-    Item {      // Android's Back key lands here when nothing else has the keyboard
+    Item {      // has the keyboard when nothing else does
         anchors.fill: parent
         focus: true
-        Keys.onBackPressed: (e) => { e.accepted = win.handleBack() }
     }
 
     property bool expanded: false
@@ -129,7 +128,8 @@ Window {
         if (v === "artists") return grid ? artistGrid : artistFlow
         return grid ? playlistGrid : playlistFlow
     }
-    // The phone's Back button / swipe: close the top-most thing, or go up one level. False = nothing left to close.
+    // The phone's Back button / swipe: close the top-most thing, or go up one level. False = nothing left to close, and
+    // the app steps into the background. (Called from C++, BackKey in main.cpp, wherever the keyboard is.)
     function handleBack() {
         if (folderPicker.visible) { folderPicker.visible = false; return true }
         if (docPicker.visible) { docPicker.visible = false; return true }

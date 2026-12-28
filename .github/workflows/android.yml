@@ -470,7 +470,7 @@ jobs:
           "$bin/sdkmanager" emulator platform-tools "$img" > /dev/null
           echo no | "$bin/avdmanager" create avd -n phone -k "$img" -d pixel_7 --force
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-boot-anim -no-snapshot -no-metrics -gpu lavapipe -memory 4096 -cores 4 > emulator.log 2>&1 &
           timeout 400 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
           "$ANDROID_HOME/platform-tools/adb" shell getprop ro.product.cpu.abilist
       - name: Update and use the app

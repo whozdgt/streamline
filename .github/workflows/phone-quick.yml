@@ -9,7 +9,7 @@ concurrency: {group: phone-quick, cancel-in-progress: true}
 jobs:
   phone:
     name: quick phone ${{ matrix.gpu }}
-    strategy: {fail-fast: false, matrix: {gpu: [swangle_indirect, lavapipe, swiftshader]}}
+    strategy: {fail-fast: false, matrix: {gpu: [lavapipe]}}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

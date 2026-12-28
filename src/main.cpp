@@ -2,6 +2,7 @@
 #include <clocale>
 #include <memory>
 
+#include <QKeyEvent>
 #include <QColor>
 #include <QCommandLineParser>
 #include <QDir>
@@ -59,6 +60,34 @@
 #include <cstdio>
 #include <cstring>
 #include "winmedia.h"
+#endif
+
+#ifdef Q_OS_ANDROID
+namespace {
+// Android's Back, button or swipe. Caught at the window, before whatever has the keyboard: since Qt 6.12 a Back that a text
+// box doesn't answer sends the app into the background straight away, without asking the page first.
+class BackKey : public QObject {
+public:
+    explicit BackKey(QQuickWindow *w) : QObject(w), m_window(w) { w->installEventFilter(this); }
+    bool eventFilter(QObject *, QEvent *e) override
+    {
+        if (e->type() != QEvent::KeyPress && e->type() != QEvent::KeyRelease) return false;
+        auto *k = static_cast<QKeyEvent *>(e);
+        if (k->key() != Qt::Key_Back) return false;
+        if (e->type() == QEvent::KeyPress) {
+            QVariant went;
+            QMetaObject::invokeMethod(m_window, "handleBack", Q_RETURN_ARG(QVariant, went));
+            m_went = went.toBool();
+        }
+        k->setAccepted(m_went);           // not accepted: nothing left to go back to
+        return true;
+    }
+
+private:
+    QQuickWindow *m_window;
+    bool m_went = false;
+};
+}
 #endif
 
 int main(int argc, char *argv[])
@@ -335,6 +364,9 @@ int main(int argc, char *argv[])
     if (engine.rootObjects().isEmpty()) return 1;
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
     safeArea.watch(window);
+#ifdef Q_OS_ANDROID
+    new BackKey(window);
+#endif
     if (cli.isSet(shotOpt) && window) {
         const QStringList wh = cli.value(sizeOpt).split(QLatin1Char('x'));
         if (wh.size() == 2) window->resize(wh[0].toInt(), wh[1].toInt());
