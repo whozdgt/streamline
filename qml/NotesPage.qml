@@ -76,6 +76,8 @@ Item {
         interval: 100
         onTriggered: { settings.startNote = false; root.openNote(root.shown[0].id) }
     }
+    // signed out (or into another account) while a note was open: it isn't theirs to see
+    Connections { target: notes; function onChanged() { if (root.openId !== "" && notes.get(root.openId).id === undefined) { saveTimer.stop(); root.openId = ""; root.viewing = ""; root.confirmDelete = false } } }
     Timer { id: saveTimer; interval: 600; onTriggered: notes.update(root.openId, titleEdit.text, bodyEdit.text) }
     onVisibleChanged: if (!visible) saveNow()
 

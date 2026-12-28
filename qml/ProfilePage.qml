@@ -5,6 +5,7 @@ Flickable {
     id: root
     readonly property int gut: width < 600 ? 16 : 36      // side margin; smaller on a phone
     signal signInRequested()
+    signal signOutRequested()
     signal imageRequested(string kind)      // "avatar" or "banner"
     contentWidth: width
     contentHeight: col.implicitHeight + 40
@@ -47,6 +48,13 @@ Flickable {
             spacing: 14
             Text { font.family: fonts.family; textFormat: Text.PlainText; Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(14 * fonts.scale); color: root.pri; text: "You're using the app as a guest, meaning your playlists will always stay on this computer 😊" }
             Btn { label: "Sign in or create an account"; onClicked: root.signInRequested() }
+            Text {      // "You're signed out…", "Your account was deleted."
+                font.family: fonts.family
+                textFormat: Text.PlainText
+                visible: account.message !== ""
+                Layout.fillWidth: true; wrapMode: Text.Wrap; font.pixelSize: Math.round(12 * fonts.scale); lineHeight: 1.3; color: root.muted
+                text: account.message
+            }
         }
 
         ColumnLayout {
@@ -228,7 +236,7 @@ Flickable {
                 spacing: 10
                 Btn { label: "Save profile"; enabled: !account.busy; onClicked: account.saveProfile(nameIn.text, bioIn.text, root.vis, root.disc, root.showPl, root.listen, root.counts, root.tops) }
                 Btn { primary: false; label: "Sync now"; enabled: !account.busy; onClicked: account.syncNow() }
-                Btn { primary: false; label: "Sign out"; onClicked: account.signOut() }
+                Btn { primary: false; label: "Sign out"; onClicked: root.signOutRequested() }
             }
             Text {
                 font.family: fonts.family

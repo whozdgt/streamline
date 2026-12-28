@@ -49,6 +49,13 @@ QJsonObject cleaned(QJsonObject n)
     n.insert(QStringLiteral("photos"), good);
     return n;
 }
+
+bool blank(const QJsonObject &n)              // nothing written and no photos
+{
+    return n.value(QLatin1String("title")).toString().trimmed().isEmpty()
+        && n.value(QLatin1String("body")).toString().trimmed().isEmpty()
+        && n.value(QLatin1String("photos")).toArray().isEmpty();
+}
 } // namespace
 
 Notes::Notes(QObject *parent) : QObject(parent)
@@ -62,14 +69,32 @@ Notes::Notes(QObject *parent) : QObject(parent)
 void Notes::setAccount(Account *account)
 {
     m_account = account;
+    m_uid = owner();
     connect(account, &Account::changed, this, [this]() {
-        if (!m_account->signedIn()) {
-            if (!m_syncedUid.isEmpty()) { m_syncedUid.clear(); ++m_revision; emit changed(); }      // their notes hide
-            return;
+        const QString uid = owner();
+        if (uid != m_uid) {                       // the last person's notes hide, this one's show
+            m_uid = uid;
+            ++m_run;
+            m_pulling = false;
+            m_syncedUid.clear();
+            m_syncNote.clear();
+            m_pushTimer.stop();
+            ++m_revision;
+            emit changed();
         }
-        if (m_account->uid() != m_syncedUid) pull();
+        if (!uid.isEmpty() && uid != m_syncedUid) pull();
     });
     if (account->signedIn()) pull();
+    const auto say = [](qsizetype n) -> QStringList {
+        if (n == 0) return {};
+        return {n == 1 ? QStringLiteral("1 note") : QStringLiteral("%1 notes").arg(n)};
+    };
+    account->addShelf({[this, say]() { return say(waiting()); }, [this]() { join(); }, [this, say]() { return say(unsaved().size()); },
+        [this]() {
+            m_dirty += unsaved();                  // a note whose photo didn't go up goes again with it
+            if (m_syncedUid == owner()) push(); else pull();
+        },
+        [this](const QString &uid) { forget(uid); }});
 }
 
 QString Notes::owner() const
@@ -92,11 +117,80 @@ QJsonObject *Notes::find(const QString &id)
     return nullptr;
 }
 
-const QJsonObject *Notes::find(const QString &id) const
+const QJsonObject *Notes::mine(const QString &id) const
 {
+    const QString o = owner();
     for (const QJsonObject &n : m_notes)
-        if (n.value(QLatin1String("id")).toString() == id) return &n;
+        if (n.value(QLatin1String("id")).toString() == id) return n.value(QLatin1String("owner")).toString() == o ? &n : nullptr;
     return nullptr;
+}
+
+// ---------- whose notes they are ----------
+
+int Notes::waiting() const
+{
+    if (owner().isEmpty()) return 0;
+    return int(std::count_if(m_notes.begin(), m_notes.end(), [](const QJsonObject &n) {
+        return n.value(QLatin1String("owner")).toString().isEmpty() && !n.value(QLatin1String("deleted")).toBool() && !blank(n);
+    }));
+}
+
+void Notes::join()
+{
+    const QString uid = owner();
+    if (uid.isEmpty()) return;
+    bool any = false;
+    for (QJsonObject &n : m_notes) {
+        if (!n.value(QLatin1String("owner")).toString().isEmpty() || n.value(QLatin1String("deleted")).toBool()) continue;
+        n.insert(QStringLiteral("owner"), uid);
+        m_dirty.insert(n.value(QLatin1String("id")).toString());
+        any = true;
+    }
+    if (!any) return;
+    ++m_revision;
+    save();
+    emit changed();
+    push();                                       // or, if the account's own notes are still on their way, when they've come
+}
+
+QSet<QString> Notes::unsaved() const
+{
+    const QString uid = owner();
+    QSet<QString> out;
+    if (uid.isEmpty()) return out;
+    for (const QJsonObject &n : m_notes) {
+        if (n.value(QLatin1String("owner")).toString() != uid) continue;
+        const QString id = n.value(QLatin1String("id")).toString();
+        const bool gone = n.value(QLatin1String("deleted")).toBool();
+        bool left = m_dirty.contains(id) && (gone || !blank(n));
+        if (!gone)
+            for (const QJsonValue &p : n.value(QLatin1String("photos")).toArray())
+                left = left || (!m_uploaded.contains(p.toString()) && QFile::exists(photoFile(p.toString())));
+        if (left) out.insert(id);
+    }
+    return out;
+}
+
+void Notes::forget(const QString &uid)
+{
+    if (uid.isEmpty() || uid == owner()) return;
+    QSet<QString> photos;
+    m_notes.removeIf([&](const QJsonObject &n) {
+        if (n.value(QLatin1String("owner")).toString() != uid) return false;
+        m_dirty.remove(n.value(QLatin1String("id")).toString());
+        for (const QJsonValue &p : n.value(QLatin1String("photos")).toArray()) photos.insert(p.toString());
+        return true;
+    });
+    for (const QJsonObject &n : std::as_const(m_notes))
+        for (const QJsonValue &p : n.value(QLatin1String("photos")).toArray()) photos.remove(p.toString());
+    for (const QString &p : std::as_const(photos)) {
+        const QString f = photoFile(p);
+        if (!f.isEmpty()) QFile::remove(f);
+        m_uploaded.remove(p);
+    }
+    ++m_revision;
+    save();
+    emit changed();
 }
 
 QString Notes::photoDir() const
@@ -152,7 +246,7 @@ QVariantList Notes::list(const QString &query) const
 
 QVariantMap Notes::get(const QString &id) const
 {
-    const QJsonObject *n = find(id);
+    const QJsonObject *n = mine(id);
     if (!n || n->value(QLatin1String("deleted")).toBool()) return {};
     QVariantList photos;
     for (const QJsonValue &v : n->value(QLatin1String("photos")).toArray())
@@ -181,10 +275,8 @@ QString Notes::create(const QString &subject)
 
 bool Notes::isEmpty(const QString &id) const
 {
-    const QJsonObject *n = find(id);
-    return !n || (n->value(QLatin1String("title")).toString().trimmed().isEmpty()
-                  && n->value(QLatin1String("body")).toString().trimmed().isEmpty()
-                  && n->value(QLatin1String("photos")).toArray().isEmpty());
+    const QJsonObject *n = mine(id);
+    return !n || blank(*n);
 }
 
 void Notes::touch(QJsonObject &n)
@@ -199,7 +291,7 @@ void Notes::touch(QJsonObject &n)
 
 void Notes::update(const QString &id, const QString &title, const QString &body)
 {
-    QJsonObject *n = find(id);
+    QJsonObject *n = mine(id);
     if (!n || (n->value(QLatin1String("title")).toString() == title && n->value(QLatin1String("body")).toString() == body)) return;
     n->insert(QStringLiteral("title"), title);
     n->insert(QStringLiteral("body"), body);
@@ -208,7 +300,7 @@ void Notes::update(const QString &id, const QString &title, const QString &body)
 
 void Notes::setSubject(const QString &id, const QString &subject)
 {
-    QJsonObject *n = find(id);
+    QJsonObject *n = mine(id);
     if (!n || n->value(QLatin1String("subject")).toString() == subject) return;
     n->insert(QStringLiteral("subject"), subject);
     touch(*n);
@@ -216,7 +308,7 @@ void Notes::setSubject(const QString &id, const QString &subject)
 
 void Notes::remove(const QString &id)
 {
-    QJsonObject *n = find(id);
+    QJsonObject *n = mine(id);
     if (!n) return;
     for (const QJsonValue &v : n->value(QLatin1String("photos")).toArray()) {
         const QString f = photoFile(v.toString());
@@ -239,7 +331,7 @@ QString Notes::cameraFile() const
 
 bool Notes::addPhoto(const QString &id, const QString &file)
 {
-    QJsonObject *n = find(id);
+    QJsonObject *n = mine(id);
     if (!n) return false;
     QString path = file;
     if (path.startsWith(QLatin1String("file:"))) path = QUrl(path).toLocalFile();
@@ -270,7 +362,7 @@ bool Notes::addPhoto(const QString &id, const QString &file)
 
 void Notes::removePhoto(const QString &id, const QString &name)
 {
-    QJsonObject *n = find(id);
+    QJsonObject *n = mine(id);
     if (!n) return;
     QJsonArray photos = n->value(QLatin1String("photos")).toArray(), kept;
     for (const QJsonValue &v : photos)
@@ -328,9 +420,9 @@ void Notes::pull()
     m_pulling = true;
     const QString uid = m_account->uid();
     m_account->call("GET", QStringLiteral("/rest/v1/notes?select=id,title,body,subject,photos,created,updated,deleted&user_id=eq.") + uid,
-                    QJsonDocument(), [this, uid](bool ok, const QJsonDocument &d, int status) {
+                    QJsonDocument(), [this, uid, run = m_run](bool ok, const QJsonDocument &d, int status) {
+        if (run != m_run) return;                 // signed out or switched meanwhile
         m_pulling = false;
-        if (!m_account || m_account->uid() != uid) return;
         if (!ok) {
             if (status == 404 || status == 400) qWarning("Notes: run supabase/notes.sql on the server");
             m_syncNote = status == 404 || status == 400 ? QStringLiteral("Your notes can't be saved to your account yet. They're safe on this device.")
@@ -338,20 +430,14 @@ void Notes::pull()
             emit changed();
             return;
         }
-        // notes written while signed out join this account
-        for (QJsonObject &n : m_notes)
-            if (n.value(QLatin1String("owner")).toString().isEmpty() && !n.value(QLatin1String("deleted")).toBool()) {
-                n.insert(QStringLiteral("owner"), uid);
-                m_dirty.insert(n.value(QLatin1String("id")).toString());
-            }
         for (const QJsonValue &v : d.array()) {
             QJsonObject r = cleaned(v.toObject());
             const QString id = r.value(QLatin1String("id")).toString();
             r.insert(QStringLiteral("owner"), uid);
-            QJsonObject *mine = find(id);
-            if (!mine) { m_notes.append(r); fetchPhotos(r); continue; }
-            if (r.value(QLatin1String("updated")).toDouble() > mine->value(QLatin1String("updated")).toDouble()) {
-                *mine = r;                              // the newer copy wins
+            QJsonObject *here = find(id);
+            if (!here) { m_notes.append(r); fetchPhotos(r); continue; }
+            if (r.value(QLatin1String("updated")).toDouble() > here->value(QLatin1String("updated")).toDouble()) {
+                *here = r;                              // the newer copy wins
                 m_dirty.remove(id);
                 fetchPhotos(r);
             }
@@ -389,9 +475,9 @@ void Notes::push()
 {
     if (!m_account || !m_account->signedIn() || m_syncedUid != m_account->uid() || m_dirty.isEmpty()) return;
     QJsonArray rows;
-    QStringList ids;
+    QHash<QString, double> ids;                   // what's being sent, and when each was last changed
     for (const QString &id : std::as_const(m_dirty)) {
-        const QJsonObject *n = find(id);
+        const QJsonObject *n = mine(id);
         if (!n || n->value(QLatin1String("owner")).toString() != m_syncedUid) continue;
         if (!n->value(QLatin1String("deleted")).toBool() && isEmpty(id)) continue;     // an empty new note stays here
         rows.append(QJsonObject{{QStringLiteral("id"), id}, {QStringLiteral("user_id"), m_syncedUid},
@@ -399,7 +485,7 @@ void Notes::push()
                                 {QStringLiteral("subject"), n->value(QLatin1String("subject"))}, {QStringLiteral("photos"), n->value(QLatin1String("photos"))},
                                 {QStringLiteral("created"), n->value(QLatin1String("created"))}, {QStringLiteral("updated"), n->value(QLatin1String("updated"))},
                                 {QStringLiteral("deleted"), n->value(QLatin1String("deleted"))}});
-        ids.append(id);
+        ids.insert(id, n->value(QLatin1String("updated")).toDouble());
         // photos taken while signed out, or whose upload failed
         for (const QJsonValue &p : n->value(QLatin1String("photos")).toArray()) {
             const QString name = p.toString();
@@ -413,9 +499,14 @@ void Notes::push()
     }
     if (rows.isEmpty()) return;
     m_account->call("POST", QStringLiteral("/rest/v1/notes?on_conflict=id"), QJsonDocument(rows),
-                    [this, ids](bool ok, const QJsonDocument &, int status) {
+                    [this, ids, run = m_run](bool ok, const QJsonDocument &, int status) {
+        if (run != m_run) return;
         if (ok) {
-            for (const QString &id : ids) m_dirty.remove(id);
+            for (auto it = ids.begin(); it != ids.end(); ++it) {
+                const QJsonObject *n = find(it.key());                      // changed again while it was on its way? it goes once more
+                if (!n || n->value(QLatin1String("updated")).toDouble() == it.value()) m_dirty.remove(it.key());
+            }
+            if (!m_dirty.isEmpty()) m_pushTimer.start();
             if (!m_syncNote.isEmpty()) { m_syncNote.clear(); emit changed(); }
             save();
             return;

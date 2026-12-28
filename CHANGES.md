@@ -1,3 +1,12 @@
+# Streamline 0.9.13: signing out properly
+- **Signing out really signs you out.** Your sign-in is now ended on the server as well, not only forgotten by the device, so a copy of it can't be used afterwards.
+- **Sharing a phone or computer.** Everyone's to-dos, points, pets, playlists and play history are kept apart. Before this, the next person to sign in could get yours added to their account. Signing out hides yours; signing back in brings them straight back.
+- **Sign out and remove my data.** A new choice when you sign out, for a phone or computer that isn't yours. Your latest changes are saved to your account first. If something can't be saved, it tells you what, and removes nothing until you decide.
+- **"Is this yours?"** If you made things before signing in, Streamline now asks before adding them to your account.
+- **Your sign-in is stored more safely** on computers: scrambled with your Windows sign-in on Windows, and in folders only you can open on Linux.
+- **Notes you change while they're being saved** are saved again, so your last few words always reach your account.
+- **Deleting your account** in the app now clears what that device kept for it too.
+
 # Streamline 0.9.12: safer pictures
 - **Pictures are checked before they're opened.** Profile pictures, banners and album covers are only shown if they really are pictures. Before this, a file made to look like one could keep the app busy and stop every other picture from loading.
 - **Note photos stay in their own folder.** Only photos the app named itself are saved, shown or deleted with a note, so a tampered name in your account can't reach any other file.

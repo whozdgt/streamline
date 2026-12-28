@@ -13,8 +13,8 @@ class Account;
 
 // Notes: a title, the writing, an optional subject (a to-do subject, so it shares its colour) and photos (from the
 // camera, scaled to 1600 px, kept beside notes.json). Saved to your account when you're signed in: the notes table and
-// the note-photos storage folder (supabase/notes.sql). A note made while signed out joins the account you sign in to;
-// signing out hides an account's notes on this device until you sign in again.
+// the note-photos storage folder (supabase/notes.sql). A note made while signed out joins an account only when the
+// person who signs in says it's theirs; signing out hides an account's notes on this device until you sign in again.
 class Notes : public QObject {
     Q_OBJECT
     Q_PROPERTY(int revision READ revision NOTIFY changed)       // goes up with every change, for bindings
@@ -47,8 +47,13 @@ signals:
 
 private:
     QString owner() const;                     // whose notes show now ("" when signed out)
-    QJsonObject *find(const QString &id);
-    const QJsonObject *find(const QString &id) const;
+    QJsonObject *find(const QString &id);                       // any note kept here, whoever's it is
+    const QJsonObject *mine(const QString &id) const;           // only if it's yours to see now
+    QJsonObject *mine(const QString &id) { return const_cast<QJsonObject *>(std::as_const(*this).mine(id)); }
+    int waiting() const;                       // notes made while signed out
+    void join();
+    QSet<QString> unsaved() const;             // your notes (their ids) that aren't in your account yet
+    void forget(const QString &uid);
     QString photoDir() const;
     QString photoFile(const QString &name) const;               // where a photo is kept; empty for a name the app wouldn't give
     QString photoUrl(const QString &name) const;
@@ -65,7 +70,8 @@ private:
     QSet<QString> m_dirty;                     // ids not yet saved to the account
     QSet<QString> m_uploaded;                  // photo names already in storage
     QSet<QString> m_fetching;
-    QString m_syncedUid, m_syncNote;
+    QString m_uid, m_syncedUid, m_syncNote;    // who's signed in, and whose notes have been fetched
     bool m_pulling = false;
+    int m_run = 0;                             // goes up when the account changes: older answers are ignored
     int m_revision = 0;
 };

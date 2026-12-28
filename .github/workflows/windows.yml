@@ -78,6 +78,12 @@ jobs:
           fi
           exit "$rc"
 
+      # The sign-in key is sealed with the person's Windows sign-in (src/safekeep.cpp)
+      - name: Sign-in key test
+        run: |
+          cmake -S tests/safekeep -B build-safekeep -G Ninja -DCMAKE_BUILD_TYPE=Release > /dev/null &&
+          cmake --build build-safekeep && ./build-safekeep/safekeep_test
+
       - name: Gather the program and everything it needs
         run: |
           set +e

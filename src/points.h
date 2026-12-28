@@ -26,7 +26,9 @@ class Account;
 // that a copy gives 50 points back. Your active pet boosts one kind of points (cards, to-dos or your streak; the two
 // Transcendent pets boost everything) by 2, 4, 6, 8, 12 or 20% by rarity, plus 2% for each level after the first, and
 // every pet boosts focus minutes.
-// Kept in points.json, and in your account (study_progress, supabase/pets.sql) when you're signed in.
+// Kept in your account (study_progress, supabase/pets.sql) and in points-<account id>.json when you're signed in, and in
+// points.json when you're not. What was earned while signed out is added to an account only when the person who signs in
+// says it's theirs.
 class Points : public QObject {
     Q_OBJECT
     Q_PROPERTY(int total READ total NOTIFY changed)               // points to spend
@@ -100,8 +102,17 @@ private:
     void touchDay();
     void checkBadges();
     void checkLevel();
-    void load();
-    void save();
+    void load();                              // m_owner's
+    void write();
+    void save();                              // something changed: write it, and send it to the account soon
+    void claimOldFile();                      // from when every account shared one file
+    void switchTo(const QString &uid);
+    QJsonObject guest() const;                // earned while signed out; {} if there's nothing to speak of
+    void absorb(const QJsonObject &other);    // add someone's points, pets and badges to these
+    QStringList waiting() const;
+    void join();
+    QStringList unsaved() const;
+    void forget(const QString &uid);
     QJsonObject toJson() const;
     void fromJson(const QJsonObject &o);
     void pull();
@@ -111,9 +122,11 @@ private:
     Todos *m_todos;
     Account *m_account = nullptr;
     QTimer m_pushTimer;
-    QString m_syncedUid, m_owner, m_syncNote;
-    bool m_pulling = false;
-    qint64 m_updated = 0;
+    QString m_syncedUid, m_owner, m_syncNote;  // m_owner: whose these are ("" while signed out)
+    bool m_pulling = false, m_joining = false; // m_joining: add the signed-out ones once the account's own have come
+    bool m_new = false;                       // this device hasn't seen the account's own points yet
+    int m_run = 0;                            // goes up when the account changes: older answers are ignored
+    qint64 m_updated = 0, m_sent = -1;        // m_sent: the m_updated the account has
 
     int m_total = 0, m_lifetime = 0;
     QJsonArray m_events;                   // the latest 60: { t, p, w }

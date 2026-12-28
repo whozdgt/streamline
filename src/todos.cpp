@@ -94,6 +94,8 @@ qint64 parseStamp(const QString &s)
 
 Todos::Todos(Account *account, QObject *parent) : QObject(parent), m_account(account)
 {
+    claimOldFile();
+    m_uid = account->signedIn() ? account->uid() : QString();
     load();
     m_timer.setSingleShot(true);
     connect(&m_timer, &QTimer::timeout, this, &Todos::sync);
@@ -101,24 +103,43 @@ Todos::Todos(Account *account, QObject *parent) : QObject(parent), m_account(acc
     connect(&m_every, &QTimer::timeout, this, [this]() { if (!m_uid.isEmpty()) sync(); });
     m_every.start();
     connect(m_account, &Account::changed, this, &Todos::accountChanged);
-    const QString before = m_uid;
-    accountChanged();
-    if (!m_uid.isEmpty() && m_uid == before) scheduleSync(3000);
+    scheduleSync(3000);
+    m_account->addShelf({[this]() { return waiting(); }, [this]() { join(); },
+        [this]() -> QStringList {
+            const auto n = m_dirty.size();
+            if (n == 0) return {};
+            return {n == 1 ? QStringLiteral("1 to-do") : QStringLiteral("%1 to-dos").arg(n)};
+        },
+        [this]() { sync(); }, [this](const QString &uid) { forget(uid); }});
 }
 
-QString Todos::filePath() const
+QString Todos::filePath(const QString &uid) const
 {
     const QString demo = qEnvironmentVariable("STREAMLINE_TODOS_FILE");      // CI pictures: a made-up list
-    if (!demo.isEmpty()) return demo;
+    if (!demo.isEmpty() && uid.isEmpty()) return demo;
     const QString d = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(d);
-    return d + QStringLiteral("/todos.json");
+    return d + (uid.isEmpty() ? QStringLiteral("/todos.json") : QStringLiteral("/todos-%1.json").arg(uid));
+}
+
+// Before each account had its own file there was one, marked with the account it was last synced with.
+void Todos::claimOldFile()
+{
+    QFile f(filePath(QString()));
+    if (!f.open(QIODevice::ReadOnly)) return;
+    const QString uid = QJsonDocument::fromJson(f.readAll()).object().value(QLatin1String("uid")).toString();
+    f.close();
+    static const QRegularExpression id(QStringLiteral("^[0-9a-fA-F-]{36}$"));
+    if (!id.match(uid).hasMatch()) return;
+    QFile::remove(filePath(uid));
+    f.rename(filePath(uid));
 }
 
 void Todos::load()
 {
-    m_todos.clear(); m_gone.clear(); m_dirty.clear(); m_uid.clear(); m_cursor.clear();
-    QFile f(filePath());
+    m_todos.clear(); m_gone.clear(); m_dirty.clear(); m_cursor.clear();
+    m_lastColor = QStringLiteral("amber");
+    QFile f(filePath(m_uid));
     if (!f.open(QIODevice::ReadOnly)) return;
     const QJsonObject root = QJsonDocument::fromJson(f.readAll()).object();
     for (const QJsonValue &v : root.value(QLatin1String("todos")).toArray()) {
@@ -128,7 +149,6 @@ void Todos::load()
     const QJsonObject gone = root.value(QLatin1String("gone")).toObject();
     for (auto it = gone.begin(); it != gone.end(); ++it) m_gone.insert(it.key(), qint64(it.value().toDouble()));
     for (const QJsonValue &v : root.value(QLatin1String("dirty")).toArray()) m_dirty.insert(v.toString());
-    m_uid = root.value(QLatin1String("uid")).toString();
     m_cursor = root.value(QLatin1String("cursor")).toString();
     const QString lc = root.value(QLatin1String("lastColor")).toString();
     if (!lc.isEmpty()) m_lastColor = lc;
@@ -146,10 +166,9 @@ void Todos::save() const
     root.insert(QLatin1String("todos"), todos);
     root.insert(QLatin1String("gone"), gone);
     root.insert(QLatin1String("dirty"), dirty);
-    root.insert(QLatin1String("uid"), m_uid);
     root.insert(QLatin1String("cursor"), m_cursor);
     root.insert(QLatin1String("lastColor"), m_lastColor);
-    QSaveFile f(filePath());                     // a temporary file first, so a crash can't leave half a file
+    QSaveFile f(filePath(m_uid));                     // a temporary file first, so a crash can't leave half a file
     if (!f.open(QIODevice::WriteOnly)) return;
     f.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
     f.commit();
@@ -584,25 +603,62 @@ int Todos::clearDone()
 
 // ---------------------------------------------------------------- account and sync
 
-// Signing in sends everything on this device into the account on the first sync (as Dayline does).
-// Signing out keeps the to-dos here and forgets where the sync had got to.
+// Each account's to-dos stay its own: this only changes which list is showing.
 void Todos::accountChanged()
 {
     const QString uid = m_account->signedIn() ? m_account->uid() : QString();
     if (uid == m_uid) return;
-    m_uid = uid;
-    m_cursor.clear();
-    m_gone.clear();
-    m_dirty.clear();
+    save();
+    ++m_run;                                      // answers for the last account are no longer wanted
+    m_syncing = m_again = m_pullChanged = false;
+    m_pushRows = QJsonArray();
+    m_sent.clear();
     m_error.clear();
     m_lastSync = 0;
     m_timer.stop();
-    if (!m_uid.isEmpty()) {
-        for (const QJsonObject &o : m_todos) m_dirty.insert(str(o, "id"));
-        scheduleSync(1500);
-    }
-    save();
+    m_uid = uid;
+    load();
+    m_cursor.clear();                             // the first sync looks at everything again
+    scheduleSync(1500);
+    ++m_rev;
+    emit revisionChanged();
     emit syncChanged();
+}
+
+QVector<QJsonObject> Todos::guests() const
+{
+    QVector<QJsonObject> out;
+    if (m_uid.isEmpty()) return out;
+    QFile f(filePath(QString()));
+    if (!f.open(QIODevice::ReadOnly)) return out;
+    for (const QJsonValue &v : QJsonDocument::fromJson(f.readAll()).object().value(QLatin1String("todos")).toArray()) {
+        const QJsonObject o = v.toObject();
+        if (!str(o, "id").isEmpty() && o.value(QLatin1String("title")).isString() && indexOf(str(o, "id")) < 0) out.push_back(o);
+    }
+    return out;
+}
+
+QStringList Todos::waiting() const
+{
+    const auto n = guests().size();
+    if (n == 0) return {};
+    return {n == 1 ? QStringLiteral("1 to-do") : QStringLiteral("%1 to-dos").arg(n)};
+}
+
+void Todos::join()
+{
+    const QVector<QJsonObject> theirs = guests();
+    if (m_uid.isEmpty()) return;
+    for (const QJsonObject &o : theirs) { m_todos.push_back(o); m_dirty.insert(str(o, "id")); }
+    save();
+    QFile::remove(filePath(QString()));
+    if (theirs.isEmpty()) return;
+    changed();
+}
+
+void Todos::forget(const QString &uid)
+{
+    if (!uid.isEmpty() && uid != m_uid) QFile::remove(filePath(uid));
 }
 
 QString Todos::syncLine() const
@@ -650,8 +706,8 @@ void Todos::pull(int offset, const QString &uid)
     QString path = QStringLiteral("/rest/v1/dayline_items?select=id,kind,data,deleted,updated_at&user_id=eq.%1&order=updated_at.asc,id.asc&limit=500&offset=%2")
                        .arg(QString::fromLatin1(QUrl::toPercentEncoding(uid)), QString::number(offset));
     if (!m_since.isEmpty()) path += QStringLiteral("&updated_at=gt.") + QString::fromLatin1(QUrl::toPercentEncoding(m_since));
-    m_account->call("GET", path, QJsonDocument(), [this, offset, uid](bool ok, const QJsonDocument &d, int status) {
-        if (uid != m_uid) { m_syncing = false; m_again = false; emit syncChanged(); return; }      // signed out or switched meanwhile
+    m_account->call("GET", path, QJsonDocument(), [this, offset, uid, run = m_run](bool ok, const QJsonDocument &d, int status) {
+        if (run != m_run) return;                 // signed out or switched meanwhile
         if (!ok || !d.isArray()) { finish(false, ok ? -1 : status, d); return; }
         const QJsonArray rows = d.array();
         for (const QJsonValue &v : rows) {
@@ -734,8 +790,8 @@ void Todos::pushChunk(int from, const QString &uid)
     QJsonArray chunk;
     for (int i = from; i < m_pushRows.size() && i < from + 200; ++i) chunk.append(m_pushRows.at(i));
     m_account->call("POST", QStringLiteral("/rest/v1/dayline_items?on_conflict=user_id,id"), QJsonDocument(chunk),
-        [this, from, uid](bool ok, const QJsonDocument &d, int status) {
-            if (uid != m_uid) { m_syncing = false; m_again = false; emit syncChanged(); return; }
+        [this, from, uid, run = m_run](bool ok, const QJsonDocument &d, int status) {
+            if (run != m_run) return;
             if (!ok) { finish(false, status, d); return; }
             pushChunk(from + 200, uid);
         }, {{"Prefer", "resolution=merge-duplicates,return=minimal"}});
