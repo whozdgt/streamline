@@ -151,9 +151,10 @@ jobs:
           # Built under the names Qt looks for, libcrypto_3.so and libssl_3.so: Android has a libcrypto.so and libssl.so of
           # its own, which must not be picked up instead. (Renaming them afterwards with patchelf, as Qt's guide says,
           # and then stripping them left files Android's loader crashed on.)
-          echo 'my %targets = ( "streamline" => { inherit_from => [ "android-'"$([ "$ABI" = x86_64 ] && echo x86_64 || echo arm64)"'" ], shlib_variant => "_3" } );' > Configurations/99-streamline.conf
+          chip="$([ "$ABI" = x86_64 ] && echo x86_64 || echo arm64)"      # (OpenSSL reads the chip from the end of the name)
+          echo "my %targets = ( 'streamline-$chip' => { inherit_from => [ 'android-$chip' ], shlib_variant => '_3' } );" > Configurations/99-streamline.conf
           # 28: the oldest Android the app runs on. 16384: phones with 16 KB memory pages.
-          ./Configure shared streamline -D__ANDROID_API__=28 no-tests -Wl,-z,max-page-size=16384 > configure.log || { tail -30 configure.log; exit 1; }
+          ./Configure shared "streamline-$chip" -D__ANDROID_API__=28 no-tests -Wl,-z,max-page-size=16384 > configure.log || { tail -30 configure.log; exit 1; }
           make -j"$(nproc)" build_libs > make.log 2>&1 || { tail -40 make.log; exit 1; }
           ls -l ./*.so
           cp libcrypto_3.so libssl_3.so "$out/"
