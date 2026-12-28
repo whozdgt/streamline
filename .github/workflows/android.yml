@@ -41,8 +41,13 @@ permissions:
   contents: write      # to attach the APK to a release
 
 env:
-  QT_SERIES: "6.10"          # the newest 6.10.x is used: Qt 6.10 supports Android 16 (API 36), which Play requires
-  NDK_VERSION: 27.2.12479018  # the NDK Qt 6.10 itself is built with (r27c)
+  # Everything that ends up inside the app is an exact version, so a build can't change by itself. When a newer Qt 6.12
+  # or OpenSSL 3.5 comes out the build says so (step "Newer versions?"): raise the number here to take it.
+  QT_VERSION: 6.12.1          # 6.12 is a long-term version
+  AQT_VERSION: 3.3.0          # aqtinstall, which downloads Qt
+  NDK_VERSION: 30.0.16248370  # the NDK Qt 6.12 itself is built with (r30)
+  OPENSSL_VERSION: 3.5.10     # 3.5 gets security fixes until April 2030
+  OPENSSL_SHA256: 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03      # of openssl-3.5.10.tar.gz
   SDK_PLATFORM: 36
   BUILD_TOOLS: 36.0.0
   TAGLIB_VERSION: v2.0.2
@@ -63,16 +68,18 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21      # what Qt 6.12's Gradle needs
 
       # Qt is installed twice: the build tools run on this machine (gcc_64), the libraries are for the phone.
-      - name: Pick the Qt version
+      - name: Newer versions?
+        continue-on-error: true      # only a reminder
         run: |
-          pip install --quiet aqtinstall
-          v="$(aqt list-qt all_os android --spec "$QT_SERIES" --latest-version)"
-          [ -n "$v" ] || { aqt list-qt all_os android; exit 1; }
-          echo "Using Qt $v"
-          echo "QT_VERSION=$v" >> "$GITHUB_ENV"
+          pip install --quiet "aqtinstall==$AQT_VERSION"
+          q="$(aqt list-qt all_os android --spec "${QT_VERSION%.*}" --latest-version)"
+          o="$(git ls-remote --tags https://github.com/openssl/openssl "refs/tags/openssl-${OPENSSL_VERSION%.*}.*" | sed -n 's#.*refs/tags/openssl-\([0-9.]*\)$#\1#p' | sort -V | tail -1)"
+          echo "Qt $QT_VERSION (newest: $q), OpenSSL $OPENSSL_VERSION (newest: $o)"
+          [ -z "$q" ] || [ "$q" = "$QT_VERSION" ] || echo "::warning title=Newer Qt::Qt $q is out; this build uses $QT_VERSION. Raise QT_VERSION in android.yml."
+          [ -z "$o" ] || [ "$o" = "$OPENSSL_VERSION" ] || echo "::warning title=Newer OpenSSL::OpenSSL $o is out; this build uses $OPENSSL_VERSION. Raise OPENSSL_VERSION and OPENSSL_SHA256 in android.yml."
 
       - name: Cached Qt
         id: qtcache
@@ -84,6 +91,7 @@ jobs:
       - name: Qt for this machine and for Android
         if: steps.qtcache.outputs.cache-hit != 'true'
         run: |
+          pip install --quiet "aqtinstall==$AQT_VERSION"
           aqt install-qt linux desktop "$QT_VERSION" linux_gcc_64 -m qtmultimedia -O "$GITHUB_WORKSPACE/qt/Qt"
           aqt install-qt all_os android "$QT_VERSION" android_arm64_v8a -m qtmultimedia -O "$GITHUB_WORKSPACE/qt/Qt"
           ls "$GITHUB_WORKSPACE/qt/Qt/$QT_VERSION"
@@ -117,11 +125,38 @@ jobs:
           cmake --install taglib-build
           ls -l taglib-android/lib
 
-      - name: OpenSSL and font for the app
+      # Qt on Android loads OpenSSL from inside the app, otherwise https (sign-in, servers) fails. It's built here from
+      # OpenSSL's own source, checked against its published fingerprint: ready-made copies for Android fall behind.
+      - name: Cached OpenSSL
+        id: sslcache
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/openssl
+          key: openssl-${{ env.OPENSSL_VERSION }}-${{ env.OPENSSL_SHA256 }}-ndk${{ env.NDK_VERSION }}-v1
+
+      - name: OpenSSL, built from its source
+        if: steps.sslcache.outputs.cache-hit != 'true'
         run: |
-          # Qt on Android loads OpenSSL from inside the app, otherwise https (sign-in, servers) fails
-          git clone --depth 1 https://github.com/KDAB/android_openssl.git openssl
-          ls openssl/ssl_3/arm64-v8a
+          curl -fsSL --retry 3 -o openssl.tar.gz "https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz"
+          echo "$OPENSSL_SHA256  openssl.tar.gz" | sha256sum -c -
+          mkdir openssl-src && tar xzf openssl.tar.gz -C openssl-src --strip-components=1
+          sudo apt-get update -qq && sudo apt-get install -y -qq patchelf
+          out="$GITHUB_WORKSPACE/openssl/ssl_3/arm64-v8a"; mkdir -p "$out"
+          cd openssl-src
+          export PATH="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+          # 28: the oldest Android the app runs on. 16384: phones with 16 KB memory pages.
+          ./Configure shared android-arm64 -D__ANDROID_API__=28 no-tests -Wl,-z,max-page-size=16384 > configure.log || { tail -30 configure.log; exit 1; }
+          make -j"$(nproc)" SHLIB_VERSION_NUMBER= build_libs > make.log 2>&1 || { tail -40 make.log; exit 1; }
+          # the names Qt looks for; Android has its own libcrypto.so and libssl.so, which must not be picked up instead
+          cp libcrypto.so "$out/libcrypto_3.so" && cp libssl.so "$out/libssl_3.so"
+          cd "$out"
+          patchelf --set-soname libcrypto_3.so libcrypto_3.so
+          patchelf --set-soname libssl_3.so --replace-needed libcrypto.so libcrypto_3.so libssl_3.so
+          llvm-strip --strip-unneeded libcrypto_3.so libssl_3.so
+          ls -l; llvm-readelf -d libssl_3.so | grep -E "NEEDED|SONAME"
+
+      - name: Font for the app
+        run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-jetbrains-mono
           font="$(dpkg -L fonts-jetbrains-mono | grep -m1 'JetBrainsMono-Regular.ttf$')"
           echo "FONT_DIR=$(dirname "$font")" >> "$GITHUB_ENV"
@@ -244,6 +279,12 @@ jobs:
           if unzip -l "$apk" | grep -i 'plugins_.*qsvg'; then echo "::error title=SVG::Qt's SVG plugins are in the app"; exit 1; fi
           rm -rf so && mkdir so && unzip -q -o "$apk" 'lib/*' -d so
           bash .github/scripts/check-16k.sh so || echo "::warning title=16 KB pages::Some native libraries aren't 16 KB aligned (see log)"
+          # what went in is what this file says, and only once
+          (cd so/lib/arm64-v8a && ls -l | awk '{print $5, $9}')
+          find so -name 'libcrypto*' -o -name 'libssl*'
+          strings so/lib/arm64-v8a/libcrypto_3.so | grep -q "^OpenSSL $OPENSSL_VERSION " || { echo "::error title=OpenSSL::The app doesn't have OpenSSL $OPENSSL_VERSION in it"; exit 1; }
+          [ "$(find so \( -name 'libcrypto*' -o -name 'libssl*' \) | wc -l)" = 2 ] || { echo "::error title=OpenSSL::More than one copy of OpenSSL is in the app"; exit 1; }
+          strings so/lib/arm64-v8a/libQt6Core_arm64-v8a.so | grep -q "Qt $QT_VERSION " || { echo "::error title=Qt::The app doesn't have Qt $QT_VERSION in it"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         if: matrix.variant == 'sideload'
@@ -365,3 +406,43 @@ jobs:
           git -c user.name=ci -c user.email=ci@users.noreply.github.com add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Android build ${{ github.run_number }} logs"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-log
+
+  # A pretend phone: the published version is updated to this build, then used a little. Pictures go in the log.
+  phone:
+    name: on a phone
+    needs: apk
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Streamline-android
+          path: new
+      - name: The published version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download android-latest -R "$GITHUB_REPOSITORY" -p Streamline-android.apk -D old
+      - name: Start the phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          bin="$ANDROID_HOME/cmdline-tools/latest/bin"
+          img="system-images;android-${{ matrix.api }};google_apis;x86_64"      # these run arm64 apps too
+          yes | "$bin/sdkmanager" --licenses > /dev/null || true
+          "$bin/sdkmanager" emulator platform-tools "$img" > /dev/null
+          echo no | "$bin/avdmanager" create avd -n phone -k "$img" -d pixel_7 --force
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
+          timeout 400 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
+          "$ANDROID_HOME/platform-tools/adb" shell getprop ro.product.cpu.abilist
+      - name: Update and use the app
+        run: python3 .github/scripts/phone_test.py old/Streamline-android.apk new/Streamline-*.apk
