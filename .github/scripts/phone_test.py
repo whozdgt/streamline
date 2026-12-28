@@ -65,19 +65,20 @@ def nodes():
     except OSError:
         return []
     g = im.split()[1]                            # Streamline's green text on black: the green part alone is clearest
-    if sum(g.resize((32, 32)).getdata()) / 1024 < 128:
-        g = ImageOps.invert(g)
-    g = ImageOps.autocontrast(g, cutoff=1)
-    g.save("ocr.png")
-    r = subprocess.run(["tesseract", "ocr.png", "-", "--psm", "11", "tsv"], capture_output=True, timeout=120)
-    lines = {}
-    for row in r.stdout.decode(errors="replace").splitlines()[1:]:
-        c = row.split("\t")
-        if len(c) == 12 and c[11].strip() and float(c[10]) > 20:
-            lines.setdefault(tuple(c[1:5]), []).append((c[11], int(c[6]), int(c[7]), int(c[6]) + int(c[8]), int(c[7]) + int(c[9])))
     out = []
-    for ws in lines.values():
-        out.append((" ".join(w[0] for w in ws), (min(w[1] for w in ws) + max(w[3] for w in ws)) // 2, (min(w[2] for w in ws) + max(w[4] for w in ws)) // 2))
+    # as it is, for dark words on a bright button, and turned round, for bright words on black
+    for way in (ImageOps.invert(g), g):
+        ImageOps.autocontrast(way, cutoff=1).save("ocr.png")
+        r = subprocess.run(["tesseract", "ocr.png", "-", "--psm", "11", "tsv"], capture_output=True, timeout=120)
+        lines = {}
+        for row in r.stdout.decode(errors="replace").splitlines()[1:]:
+            c = row.split("\t")
+            if len(c) == 12 and c[11].strip() and float(c[10]) > 20:
+                lines.setdefault(tuple(c[1:5]), []).append((c[11], int(c[6]), int(c[7]), int(c[6]) + int(c[8]), int(c[7]) + int(c[9])))
+        for ws in lines.values():
+            line = (" ".join(w[0] for w in ws), (min(w[1] for w in ws) + max(w[3] for w in ws)) // 2, (min(w[2] for w in ws) + max(w[4] for w in ws)) // 2)
+            if not any(o[0] == line[0] for o in out):
+                out.append(line)
     return out
 
 
@@ -177,9 +178,9 @@ def setup():
     w.setframerate(22050)
     w.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(i * 440 * 2 * math.pi / 22050))) for i in range(22050 * 180)))
     w.close()
-    adb("push", "Test tone.wav", "/sdcard/Music/Test tone.wav")
-    sh("content call --uri content://media --method scan_volume --arg external_primary")
+    adb("root")
     time.sleep(3)
+    adb("wait-for-device")
 
 
 def update():
@@ -204,6 +205,9 @@ def update():
 def opens():
     print("\n1. The app, made for the pretend phone's own chip")
     adb("install", "-g", sys.argv[3], check=True, timeout=300)
+    # where a new install looks for music until you choose a folder
+    sh(f"mkdir -p /sdcard/Android/data/{PKG}/files/Music")
+    print("  ", adb("push", "Test tone.wav", f"/sdcard/Android/data/{PKG}/files/Music/Test tone.wav").strip()[-120:])
     adb("logcat", "-c")
     start()
     if not check(bool(pid()) and front(), f"{version()} opens"):
@@ -216,9 +220,9 @@ def opens():
     print("  on screen:", names()[:40])
     tap("Download and start", wait=6)            # the welcome screen; it also fetches the small AI model
     shot("home")
-    add_todo("Buy milk")
+    add_todo("Milk")
     shot("todos")
-    check(find("Buy milk", exact=False) is not None, "a to-do is added")
+    check(find("1 to-do open") is not None, "a to-do is added")
 
 
 def back_works():
@@ -227,7 +231,7 @@ def back_works():
     tap("To-dos")
     tap("Add a to-do", wait=2)                   # with the cursor in a text box, and the keyboard put away
     back()
-    check(front() and find("Add a to-do") is not None, "the first Back puts the keyboard away")
+    check(front() and find("Search to-dos") is not None, "the first Back puts the keyboard away")
     back()
     check(front() and find("Playlists") is not None, "the next goes from To-dos to Home")
     shot("back-home")
@@ -274,9 +278,7 @@ def music():
     print("\n3. Music")
     open_again()
     tap("Search")
-    print("  Android knows about:", sh("content query --uri content://media/external/audio/media --projection _data:title").strip()[:300])
-    print("  ", sh("ls -la /sdcard/Music").strip().replace("\n", " | "), sh(f"dumpsys package {PKG} | grep -E 'READ_MEDIA_AUDIO|MANAGE_EXTERNAL'").strip()[:300])
-    type_in("Test tone")
+    type_in("tone")
     print("  on screen:", names()[:40])
     shot("search")
     tap("Test tone", exact=False, wait=4)
