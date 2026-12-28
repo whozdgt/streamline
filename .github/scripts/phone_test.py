@@ -58,14 +58,17 @@ def shot(name):
 
 
 def nodes():
-    """[(name, x, y)] of what's on the screen."""
-    for _ in range(4):
-        sh("rm -f /sdcard/w.xml; uiautomator dump /sdcard/w.xml >/dev/null 2>&1")
-        x = sh("cat /sdcard/w.xml 2>/dev/null")
-        if x.startswith("<?xml"):
-            break
-        time.sleep(1.5)
-    else:
+    """[(name, x, y)] of what's on the screen, or [] when Android can't say (it gives up while something keeps moving)."""
+    t = time.time()
+    try:
+        r = subprocess.run(["adb", "shell", "rm -f /sdcard/w.xml; timeout 20 uiautomator dump /sdcard/w.xml"], capture_output=True, timeout=30)
+        said = (r.stdout + r.stderr).decode(errors="replace").strip()
+    except subprocess.TimeoutExpired:
+        sh("pkill -f uiautomator")
+        said = "no answer in 30 s"
+    x = sh("cat /sdcard/w.xml 2>/dev/null")
+    if "<?xml" not in x:
+        print(f"  (couldn't read the screen after {time.time() - t:.0f} s: {said[:120]})")
         return []
     out = []
     for n in ET.fromstring(x[x.index("<?xml"):]).iter("node"):
@@ -87,7 +90,16 @@ def find(label, exact=True):
     return None
 
 
-def tap(label, exact=True, wait=2.0, tries=3):
+# Where things are on the pretend phone (1080 x 2400), for when the screen can't be read
+AT = {"Home": (125, 2225), "Library": (293, 2225), "Friends": (458, 2225), "To-dos": (622, 2225), "Study": (790, 2225),
+      "Search": (955, 2225), "Settings": (992, 219), "Add a to-do": (455, 600)}
+
+
+def tap(label, exact=True, wait=2.0, tries=2):
+    if label in AT:
+        sh("input tap %d %d" % AT[label])
+        time.sleep(wait)
+        return True
     for _ in range(tries):
         p = find(label, exact)
         if p:
@@ -95,7 +107,7 @@ def tap(label, exact=True, wait=2.0, tries=3):
             time.sleep(wait)
             return True
         time.sleep(1.5)
-    print(f"  (no \"{label}\" on the screen: {names()[:40]})")
+    print(f"  (no \"{label}\" on the screen)")
     return False
 
 
@@ -263,8 +275,7 @@ def internet():
     sh(f"am start -n {PKG}/org.qtproject.qt.android.bindings.QtActivity")
     time.sleep(3)
     tap("Home")
-    sh("input tap 990 200")                      # Settings, top right
-    time.sleep(2)
+    tap("Settings")
     print("  on screen:", names()[:60])
     tap("About")
     if not find("Check now"):

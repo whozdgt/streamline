@@ -1,0 +1,41 @@
+name: phone-quick
+# temporary, while the phone test is being written: runs it on the newest APK this branch built
+on:
+  push:
+    branches: [android-qt-6.12]
+    paths: ['.github/scripts/phone_test.py', '.github/workflows/phone-quick.yml']
+permissions: {contents: read, actions: read}
+concurrency: {group: phone-quick, cancel-in-progress: true}
+jobs:
+  phone:
+    name: quick phone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: The APKs
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          id="$(gh run list -R "$GITHUB_REPOSITORY" -w android.yml -b android-qt-6.12 -L 12 --json databaseId -q '.[].databaseId' | while read r; do
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r/artifacts" -q '.artifacts|length')" != 0 ] && { echo "$r"; break; }; done)"
+          echo "from run $id"; gh run download "$id" -R "$GITHUB_REPOSITORY" -n Streamline-android -D new
+          gh release download android-latest -R "$GITHUB_REPOSITORY" -p Streamline-android.apk -D old; ls -l old new
+      - name: Start the phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          bin="$ANDROID_HOME/cmdline-tools/latest/bin"
+          img="system-images;android-36;google_apis;x86_64"      # these run arm64 apps too
+          yes | "$bin/sdkmanager" --licenses > /dev/null || true
+          "$bin/sdkmanager" emulator platform-tools "$img" > /dev/null
+          echo no | "$bin/avdmanager" create avd -n phone -k "$img" -d pixel_7 --force
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
+          timeout 400 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
+          "$ANDROID_HOME/platform-tools/adb" shell getprop ro.product.cpu.abilist
+      - name: Update and use the app
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install --quiet pillow==12.0.0
+          "$RUNNER_TEMP/py/bin/python" .github/scripts/phone_test.py old/Streamline-android.apk new/Streamline-*.apk

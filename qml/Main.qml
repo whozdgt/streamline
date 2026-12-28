@@ -9,6 +9,7 @@ Window {
     minimumWidth: android ? 0 : 860
     minimumHeight: android ? 0 : 520
     visible: true
+    flags: settings.edgeToEdge === true ? Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint : Qt.Window
     title: "Streamline"
     color: opaque || settings.round ? settings.ground : "transparent"     // phones and Windows can't blur what is behind the window
 

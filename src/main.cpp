@@ -137,6 +137,11 @@ int main(int argc, char *argv[])
         QStringLiteral("Earth, Wind & Fire\nTyler, The Creator\nSimon & Garfunkel\nHall & Oates\nBrooks & Dunn")).toString());
 #if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
     settings->insert("mobile", true);                 // a phone: touch-sized controls, one column, no window frame
+#ifdef Q_OS_ANDROID
+    // Android 15 and newer draw apps right up to the screen's edges; since 6.9.2 Qt keeps out of the strips under the
+    // status and gesture bars unless the window asks for them (Main.qml), and they'd be left white.
+    settings->insert("edgeToEdge", QNativeInterface::QAndroidApplication::sdkVersion() >= 35);
+#endif
 #else
     settings->insert("mobile", false);
 #endif
