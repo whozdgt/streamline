@@ -31,6 +31,7 @@ def check(ok, what):
 
 
 def shot(name):
+    print("  (picture: " + name + ")")
     open("s.png", "wb").write(adb("exec-out", "screencap", "-p", binary=True))
     subprocess.run(["convert", "s.png", "-resize", "380x", "-quality", "72", "s.jpg"], check=False)
     try:
@@ -107,37 +108,142 @@ def crashes():
     return log if PKG in log else ""
 
 
+def player():
+    """(state, position in ms) of the app's media session: 3 = playing, 2 = paused."""
+    d = sh("dumpsys media_session")
+    i = d.find(PKG)
+    m = re.search(r"PlaybackState \{state=(?:[A-Z_]*\()?(\d+)\)?, position=(-?\d+)", d[i:] if i >= 0 else "")
+    return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+
+
+def back():
+    sh("input keyevent 4")
+    time.sleep(1.5)
+
+
+def add_todo(title):
+    tap("To-dos")
+    if not tap("Add a to-do", exact=False, wait=1.0):
+        return
+    sh("input text '" + title.replace(" ", "%s") + "'")
+    time.sleep(0.5)
+    sh("input keyevent 66")
+    time.sleep(1)
+    if "mInputShown=true" in sh("dumpsys input_method | grep mInputShown"):
+        back()
+
+
 def main():
     old, new = sys.argv[1], sys.argv[2]
-    print("phone:", sh("getprop ro.build.version.release").strip(), sh("getprop ro.product.cpu.abilist").strip())
-    sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0")
+    print("phone: Android", sh("getprop ro.build.version.release").strip(), sh("getprop ro.product.cpu.abilist").strip())
+    for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        sh(f"settings put global {k} 0")
     # a song: three minutes of a quiet tone
     w = wave.open("Test tone.wav", "wb")
-    w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
+    w.setnchannels(1)
+    w.setsampwidth(2)
+    w.setframerate(22050)
     w.writeframes(b"".join(struct.pack("<h", int(6000 * math.sin(i * 440 * 2 * math.pi / 22050))) for i in range(22050 * 180)))
     w.close()
     adb("push", "Test tone.wav", "/sdcard/Music/Test tone.wav")
-    sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file:///sdcard/Music/Test tone.wav'")
 
     print("\n1. The published version")
     adb("install", "-g", old, check=True, timeout=300)
     was = version()
     start()
     check(bool(pid()), f"{was} opens")
-    shot("published")
     print("  on screen:", names()[:40])
+    tap("Start")
+    add_todo("Keep me")
+    shot("published")
+    check(find("Keep me", exact=False) is not None, "a to-do is added")
+    sh(f"am force-stop {PKG}")
 
     print("\n2. Updated to this build")
     out = adb("install", "-r", "-g", new, timeout=300)
-    if not check("Success" in out, f"the update installs over it: {out.strip()[-200:]}"):
+    if not check("Success" in out, f"the update installs over it {'' if 'Success' in out else out.strip()[-300:]}"):
         return
     adb("logcat", "-c")
     start()
-    check(bool(pid()) and front(), f"{version()} opens")
-    shot("updated")
+    first = pid()
+    check(bool(first) and front(), f"{version()} opens")
+    shot("home")
     print("  on screen:", names()[:60])
+    tap("To-dos")
+    check(find("Keep me", exact=False) is not None, "the to-do from before the update is still there")
+
+    print("\n3. Back")
+    back()
+    check(front() and find("To-dos") is not None, "Back on To-dos stays in the app")
+    shot("back-home")
+    tap("Study")
+    print("  on screen:", names()[:40])
+    if tap("Notes", exact=False):
+        tap("New note")
+        shot("note")
+        if tap("Camera", wait=5):
+            top = sh("dumpsys activity activities | grep -m1 topResumedActivity")
+            check("camera" in top.lower(), "Camera opens the phone's camera: " + top.strip()[-90:])
+            shot("camera")
+            back()
+            time.sleep(2)
+            if not front():
+                back()
+        for _ in range(4):                       # keyboard, note, list, Home
+            if not front() or find("Home") is None:
+                break
+            back()
+    sh(f"am start -n {PKG}/org.qtproject.qt.android.bindings.QtActivity")
+    time.sleep(3)
+    tap("Home")
+    back()
+    check(not front(), "Back on Home leaves the app")
+    check(pid() == first, "which carries on in the background")
+    shot("left")
+    sh(f"am start -n {PKG}/org.qtproject.qt.android.bindings.QtActivity")
+    time.sleep(3)
+    check(front() and pid() == first, "and comes back where it was")
+    sh("cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural")
+    time.sleep(3)
+    tap("To-dos")
+    sh("input swipe 2 1200 600 1200 120")
+    time.sleep(2)
+    check(front(), "the Back gesture on To-dos stays in the app")
+    shot("gesture")
+
+    print("\n4. Music")
+    tap("Library")
+    print("  on screen:", names()[:40])
+    if not find("Test tone", exact=False):
+        tap("Songs", exact=False)
+        time.sleep(3)
+    shot("library")
+    tap("Test tone", exact=False, wait=4)
+    a = player()
+    time.sleep(6)
+    b = player()
+    shot("playing")
+    check(a[0] == 3 and b[0] == 3 and b[1] >= a[1], f"the song plays: {a} then {b}")
+    sh("input keyevent 3")                       # the Home button
+    time.sleep(8)
+    c = player()
+    check(c[0] == 3, f"and goes on with the app in the background: {c}")
+    sh("input keyevent 127")                     # pause, as headphones send it
+    time.sleep(2)
+    check(player()[0] == 2, f"headphones pause it: {player()}")
+    sh("cmd statusbar expand-notifications")
+    time.sleep(2)
+    shot("notification")
+    sh("cmd statusbar collapse")
+
+    print("\n5. The internet, over https")
+    sh(f"am start -n {PKG}/org.qtproject.qt.android.bindings.QtActivity")
+    time.sleep(3)
+    tap("Home")
+    print("  on screen:", nodes()[:60])
+
     log = adb("logcat", "-d", f"--pid={pid()}") if pid() else ""
-    for line in [l for l in log.splitlines() if re.search(r" [EWF] |[Ss]sl|tls", l)][-60:]:
+    for line in [l for l in log.splitlines() if re.search(r" [EWF] |[Ss]sl|tls", l)][-80:]:
         print("  log:", line[:220])
     check(not crashes(), "nothing crashed " + crashes()[-1500:])
 

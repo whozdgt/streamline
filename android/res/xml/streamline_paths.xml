@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Folders the app may hand to other apps through its FileProvider (the updater shares the downloaded APK
-     with Android's installer from the cache folder). Replaces Qt's own copy with a superset of it. -->
+     with Android's installer from the cache folder). Qt has a list of its own, qtprovider_paths.xml, with fewer folders in it; a file here by
+     that name is ignored since Qt 6.12, so this one has its own name and the manifest points to it. -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <root-path name="root" path="/" />
     <files-path name="files" path="/" />
