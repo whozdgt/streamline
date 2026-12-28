@@ -5,8 +5,19 @@ Updates the published version to this build, then checks that it opens, goes bac
 and can reach https. Finds buttons by the names screen readers get, so it doesn't depend on where they are.
 Pictures are printed as base64 between "=== JPG name ===" and "=== END ===".
 """
-import base64, math, re, struct, subprocess, sys, time, wave
+import base64
+import io
+import math
+import re
+import struct
+import subprocess
+import sys
+import time
+import traceback
+import wave
 import xml.etree.ElementTree as ET
+
+from PIL import Image
 
 PKG = "io.github.whozdgt.streamline"
 failures = []
@@ -32,11 +43,13 @@ def check(ok, what):
 
 def shot(name):
     print("  (picture: " + name + ")")
-    open("s.png", "wb").write(adb("exec-out", "screencap", "-p", binary=True))
-    subprocess.run(["convert", "s.png", "-resize", "380x", "-quality", "72", "s.jpg"], check=False)
     try:
-        data = base64.b64encode(open("s.jpg", "rb").read()).decode()
-    except OSError:
+        im = Image.open(io.BytesIO(adb("exec-out", "screencap", "-p", binary=True))).convert("RGB")
+        out = io.BytesIO()
+        im.resize((380, im.height * 380 // im.width)).save(out, "JPEG", quality=72)
+        data = base64.b64encode(out.getvalue()).decode()
+    except OSError as e:
+        print("  (no picture:", e, ")")
         return
     print(f"=== JPG {name} ===")
     for i in range(0, len(data), 2000):
@@ -133,8 +146,7 @@ def add_todo(title):
         back()
 
 
-def main():
-    old, new = sys.argv[1], sys.argv[2]
+def setup():
     print("phone: Android", sh("getprop ro.build.version.release").strip(), sh("getprop ro.product.cpu.abilist").strip())
     for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
         sh(f"settings put global {k} 0")
@@ -147,32 +159,39 @@ def main():
     w.close()
     adb("push", "Test tone.wav", "/sdcard/Music/Test tone.wav")
 
+
+
+def published():
     print("\n1. The published version")
-    adb("install", "-g", old, check=True, timeout=300)
+    adb("install", "-g", sys.argv[1], check=True, timeout=300)
     was = version()
     start()
     check(bool(pid()), f"{was} opens")
     print("  on screen:", names()[:40])
-    tap("Start")
+    tap("Download and start", wait=5)            # the welcome screen; it also fetches the small AI model
     add_todo("Keep me")
     shot("published")
     check(find("Keep me", exact=False) is not None, "a to-do is added")
     sh(f"am force-stop {PKG}")
 
+
+def updated():
     print("\n2. Updated to this build")
-    out = adb("install", "-r", "-g", new, timeout=300)
+    out = adb("install", "-r", "-g", sys.argv[2], timeout=300)
     if not check("Success" in out, f"the update installs over it {'' if 'Success' in out else out.strip()[-300:]}"):
-        return
+        raise SystemExit("can't go on without it")
     adb("logcat", "-c")
     start()
-    first = pid()
-    check(bool(first) and front(), f"{version()} opens")
+    check(bool(pid()) and front(), f"{version()} opens")
     shot("home")
     print("  on screen:", names()[:60])
     tap("To-dos")
     check(find("Keep me", exact=False) is not None, "the to-do from before the update is still there")
 
+
+def back_works():
     print("\n3. Back")
+    first = pid()
     back()
     check(front() and find("To-dos") is not None, "Back on To-dos stays in the app")
     shot("back-home")
@@ -211,6 +230,8 @@ def main():
     check(front(), "the Back gesture on To-dos stays in the app")
     shot("gesture")
 
+
+def music():
     print("\n4. Music")
     tap("Library")
     print("  on screen:", names()[:40])
@@ -236,11 +257,23 @@ def main():
     shot("notification")
     sh("cmd statusbar collapse")
 
+
+def internet():
     print("\n5. The internet, over https")
     sh(f"am start -n {PKG}/org.qtproject.qt.android.bindings.QtActivity")
     time.sleep(3)
     tap("Home")
-    print("  on screen:", nodes()[:60])
+    sh("input tap 990 200")                      # Settings, top right
+    time.sleep(2)
+    print("  on screen:", names()[:60])
+    tap("About")
+    if not find("Check now"):
+        tap("Check now", exact=False)
+    tap("Check now", wait=8)
+    seen = names()
+    shot("about")
+    print("  on screen:", seen[:60])
+    check(any("newest" in t.lower() or "up to date" in t.lower() or "latest" in t.lower() for t in seen), "the update check gets an answer")
 
     log = adb("logcat", "-d", f"--pid={pid()}") if pid() else ""
     for line in [l for l in log.splitlines() if re.search(r" [EWF] |[Ss]sl|tls", l)][-80:]:
@@ -248,6 +281,10 @@ def main():
     check(not crashes(), "nothing crashed " + crashes()[-1500:])
 
 
-main()
+for part in (setup, published, updated, back_works, music, internet):
+    try:
+        part()
+    except Exception:
+        check(False, f"{part.__name__}: the test itself stumbled\n{traceback.format_exc()}")
 print("\n" + (f"{len(failures)} FAILED: " + "; ".join(failures) if failures else "all passed"))
 sys.exit(1 if failures else 0)

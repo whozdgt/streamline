@@ -446,4 +446,6 @@ jobs:
           timeout 400 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
           "$ANDROID_HOME/platform-tools/adb" shell getprop ro.product.cpu.abilist
       - name: Update and use the app
-        run: python3 .github/scripts/phone_test.py old/Streamline-android.apk new/Streamline-*.apk
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install --quiet pillow==12.0.0
+          "$RUNNER_TEMP/py/bin/python" .github/scripts/phone_test.py old/Streamline-android.apk new/Streamline-*.apk
