@@ -3,7 +3,7 @@ name: phone-quick
 on:
   push:
     branches: [android-qt-6.12]
-    paths: ['.github/scripts/phone_test.py', '.github/workflows/phone-quick.yml']
+    paths: ['.github/scripts/phone_test.py']
 permissions: {contents: read, actions: read}
 concurrency: {group: phone-quick, cancel-in-progress: true}
 jobs:
@@ -17,8 +17,8 @@ jobs:
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           id="$(gh run list -R "$GITHUB_REPOSITORY" -w android.yml -b android-qt-6.12 -L 12 --json databaseId -q '.[].databaseId' | while read r; do
-            [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r/artifacts" -q '.artifacts|length')" != 0 ] && { echo "$r"; break; }; done)"
-          echo "from run $id"; gh run download "$id" -R "$GITHUB_REPOSITORY" -n Streamline-android -D new
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r/artifacts" -q '.artifacts|length')" -ge 2 ] && { echo "$r"; break; }; done)"
+          echo "from run $id"; gh run download "$id" -R "$GITHUB_REPOSITORY" -n Streamline-android -D new; gh run download "$id" -R "$GITHUB_REPOSITORY" -n Streamline-test -D test
           gh release download android-latest -R "$GITHUB_REPOSITORY" -p Streamline-android.apk -D old; ls -l old new
       - name: Start the phone
         run: |
@@ -38,4 +38,4 @@ jobs:
       - name: Update and use the app
         run: |
           python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install --quiet pillow==12.0.0
-          "$RUNNER_TEMP/py/bin/python" .github/scripts/phone_test.py old/Streamline-android.apk new/Streamline-*.apk
+          "$RUNNER_TEMP/py/bin/python" .github/scripts/phone_test.py old/Streamline-android.apk new/Streamline-*.apk test/Streamline-test.apk
