@@ -22,7 +22,7 @@ the update settings, because both stores only allow updates through the store.
 
 | Rule | Status |
 |---|---|
-| Target Android 16 (API 36) for new apps and updates (since 31 Aug 2026) | ✅ target and compile SDK 36, Qt 6.10 |
+| Target Android 16 (API 36) for new apps and updates (since 31 Aug 2026) | ✅ target and compile SDK 36, Qt 6.12 |
 | Upload an Android App Bundle (.aab) | ✅ `play` job builds and signs it; `bundletool validate` runs in CI |
 | 64-bit native code | ✅ arm64-v8a |
 | 16 KB memory pages for native code (apps targeting 15+) | ✅ linked with 16 KB pages; CI checks every `.so` and fails the Play build if one isn't aligned |

@@ -40,10 +40,10 @@
         android:smallScreens="true" />
     <!-- usesCleartextTraffic: a media server at home is often plain http on the local network
          backups: everything but the sign-in tokens (res/xml/backup_rules.xml, data_extraction_rules.xml)
-         enableOnBackInvokedCallback=false: Android 16 would otherwise close the app on Back instead of letting it go
-         back a step (Qt only hears the Back key the old way) -->
+         enableOnBackInvokedCallback=true: Back arrives the way Android 13 and newer send it, which Qt listens for since
+         6.12; the app then goes back a step, or steps into the background on Home -->
     <application
-        android:enableOnBackInvokedCallback="false"
+        android:enableOnBackInvokedCallback="true"
         android:name="org.qtproject.qt.android.bindings.QtApplication"
         android:hardwareAccelerated="true"
         android:label="Streamline"
@@ -132,7 +132,7 @@
             android:grantUriPermissions="true">
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/qtprovider_paths" />
+                android:resource="@xml/streamline_paths" />
         </provider>
     </application>
 </manifest>
