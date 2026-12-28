@@ -137,7 +137,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/openssl
-          key: openssl-${{ env.OPENSSL_VERSION }}-${{ env.OPENSSL_SHA256 }}-ndk${{ env.NDK_VERSION }}-${{ env.ABI }}-v1
+          key: openssl-${{ env.OPENSSL_VERSION }}-${{ env.OPENSSL_SHA256 }}-ndk${{ env.NDK_VERSION }}-${{ env.ABI }}-v2
 
       - name: OpenSSL, built from its source
         if: steps.sslcache.outputs.cache-hit != 'true'
@@ -145,20 +145,24 @@ jobs:
           curl -fsSL --retry 3 -o openssl.tar.gz "https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz"
           echo "$OPENSSL_SHA256  openssl.tar.gz" | sha256sum -c -
           mkdir openssl-src && tar xzf openssl.tar.gz -C openssl-src --strip-components=1
-          sudo apt-get update -qq && sudo apt-get install -y -qq patchelf
           out="$GITHUB_WORKSPACE/openssl/ssl_3/$ABI"; mkdir -p "$out"
           cd openssl-src
           export PATH="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+          # Built under the names Qt looks for, libcrypto_3.so and libssl_3.so: Android has a libcrypto.so and libssl.so of
+          # its own, which must not be picked up instead. (Renaming them afterwards with patchelf, as Qt's guide says,
+          # and then stripping them left files Android's loader crashed on.)
+          echo 'my %targets = ( "streamline" => { inherit_from => [ "android-'"$([ "$ABI" = x86_64 ] && echo x86_64 || echo arm64)"'" ], shlib_variant => "_3" } );' > Configurations/99-streamline.conf
           # 28: the oldest Android the app runs on. 16384: phones with 16 KB memory pages.
-          ./Configure shared "android-$([ "$ABI" = x86_64 ] && echo x86_64 || echo arm64)" -D__ANDROID_API__=28 no-tests -Wl,-z,max-page-size=16384 > configure.log || { tail -30 configure.log; exit 1; }
-          make -j"$(nproc)" SHLIB_VERSION_NUMBER= build_libs > make.log 2>&1 || { tail -40 make.log; exit 1; }
-          # the names Qt looks for; Android has its own libcrypto.so and libssl.so, which must not be picked up instead
-          cp libcrypto.so "$out/libcrypto_3.so" && cp libssl.so "$out/libssl_3.so"
+          ./Configure shared streamline -D__ANDROID_API__=28 no-tests -Wl,-z,max-page-size=16384 > configure.log || { tail -30 configure.log; exit 1; }
+          make -j"$(nproc)" build_libs > make.log 2>&1 || { tail -40 make.log; exit 1; }
+          ls -l ./*.so
+          cp libcrypto_3.so libssl_3.so "$out/"
           cd "$out"
-          patchelf --set-soname libcrypto_3.so libcrypto_3.so
-          patchelf --set-soname libssl_3.so --replace-needed libcrypto.so libcrypto_3.so libssl_3.so
           llvm-strip --strip-unneeded libcrypto_3.so libssl_3.so
-          ls -l; llvm-readelf -d libssl_3.so | grep -E "NEEDED|SONAME"
+          ls -l; llvm-readelf -d libcrypto_3.so libssl_3.so | grep -E "NEEDED|SONAME"
+          llvm-readelf -d libcrypto_3.so | grep -q "soname: \[libcrypto_3.so\]"
+          llvm-readelf -d libssl_3.so | grep -q "soname: \[libssl_3.so\]"
+          llvm-readelf -d libssl_3.so | grep -q "Shared library: \[libcrypto_3.so\]"
 
       - name: Font for the app
         run: |
