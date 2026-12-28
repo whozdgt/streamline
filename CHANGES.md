@@ -1,3 +1,8 @@
+# Streamline 0.9.14: room for the player
+- **+ New playlist is back within reach.** With a song playing, the mini player used to sit on top of the playlist's name and the New playlist button in your Library. The CD rack now makes room, and grows back when nothing's playing. On a small phone, or with large text, that part of the page scrolls too.
+- **Bigger pause and next buttons** in the mini player on phones.
+- **Tidier edges.** The CD rack has all four of its rounded corners, and there's no line under the bottom bar any more.
+
 # Streamline 0.9.13: signing out properly
 - **Signing out really signs you out.** Your sign-in is now ended on the server as well, not only forgotten by the device, so a copy of it can't be used afterwards.
 - **Sharing a phone or computer.** Everyone's to-dos, points, pets, playlists and play history are kept apart. Before this, the next person to sign in could get yours added to their account. Signing out hides yours; signing back in brings them straight back.

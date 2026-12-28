@@ -10,6 +10,7 @@ Item {
     property string current: ""             // the section shown; the wheel jumps to it when it changes from outside
     property bool open: false
     property alias rack: cdRack
+    property real rackRoom: 300              // how tall the rack may be: the page shrinks it when there's more to fit under it
     property alias discs: cdRack.discs       // the playlists, as CDs
     signal rackSwiped(int i)                 // a swipe up or down the rack: the disc it lands on
     signal chosen(string section, int dir)  // turned to another section. dir: 1 = on to the next one, -1 = back
@@ -28,8 +29,11 @@ Item {
     readonly property string key: sections[target].k
     readonly property bool isRack: open && key === "playlists"
     // how big the glyphs are drawn: full size closed, smaller with a list open, smaller still beside the rack
-    readonly property real glyphScale: !open ? 1 : isRack ? 0.55 : 0.62
-    readonly property real areaH: isRack ? 300 : 300 * glyphScale
+    readonly property real rackH: Math.max(150, Math.min(300, rackRoom))
+    readonly property real glyphScale: !open ? 1 : isRack ? 0.55 * (0.4 + 0.6 * rackH / 300) : 0.62
+    readonly property real areaH: isRack ? rackH : 300 * glyphScale
+    // everything the open wheel takes up besides the glyphs: the name, the arrows and the dots
+    readonly property real below: 8 + 44 + 12 + 6 + 6
     readonly property real topPad: open ? 0 : 36
     implicitHeight: topPad + areaH + 8 + 44 + 12 + 6 + (open ? 6 : 52)
     Behavior on implicitHeight { NumberAnimation { duration: 550; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.2, 0.8, 0.2, 1, 1, 1] } }
@@ -153,10 +157,11 @@ Item {
 
     CdRack {      // Playlists, open: the rack is the master glyph, in the middle glyph's place
         id: cdRack
-        x: root.width / 2 - 56
+        x: root.width / 2 - width * scale / 2
         y: 6
-        scale: 112 / 170
+        scale: (root.rackH - 10) / height
         transformOrigin: Item.TopLeft
+        Behavior on scale { enabled: root.isRack; NumberAnimation { duration: 550; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.2, 0.8, 0.2, 1, 1, 1] } }
         opacity: root.isRack ? 1 : 0
         visible: opacity > 0.01
         Behavior on opacity { NumberAnimation { duration: 300 } }
@@ -172,7 +177,7 @@ Item {
         property real x0: 0
         onPressed: (m) => {
             // on the rack itself, a swipe up or down is the rack's own
-            if (root.isRack && Math.abs(m.x - root.width / 2) < 56) { m.accepted = false; return }
+            if (root.isRack && Math.abs(m.x - root.width / 2) < cdRack.width * cdRack.scale / 2) { m.accepted = false; return }
             x0 = m.x
         }
         onReleased: (m) => {
@@ -183,7 +188,7 @@ Item {
                 return
             }
             const rel = (m.x - root.width / 2) / root.glyphScale        // in the glyphs' own size
-            const half = root.isRack ? 56 / root.glyphScale : 131
+            const half = root.isRack ? cdRack.width * cdRack.scale / 2 / root.glyphScale : 131
             root.pick(Math.abs(rel) < half ? root.target : (root.target + (rel < 0 ? 3 : 1)) % 4)
         }
     }

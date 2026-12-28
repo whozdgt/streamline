@@ -492,6 +492,7 @@ Window {
                     height: implicitHeight
                     current: win.libHeader ? win.view : ""
                     open: win.libOpen
+                    rackRoom: deckArea.room - deck.implicitHeight
                     onToggled: (o) => win.libOpen = o
                     onChosen: (v, dir) => win.switchSection(v, dir)
                     discs: win.rackDiscs
@@ -768,19 +769,37 @@ Window {
                     anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
                     onSignInRequested: win.authOpen = true
                 }
-                PlaylistDeck {      // phones, Playlists open: the player's display, the row of CDs and New playlist, under the rack
-                    id: deck
+                // phones, Playlists open: the player's display, the row of CDs and New playlist, under the rack. The rack makes
+                // room for them above the floating bars (rackRoom); on a very small screen they scroll as well.
+                Flickable {
+                    id: deckArea
                     z: 4
                     visible: win.libShowsRack
-                    x: win.gutter
-                    width: parent.width - 2 * win.gutter
+                    width: parent.width
                     y: win.contentTop
+                    height: Math.max(0, parent.height - y)
                     opacity: libContent.opacity
-                    discs: win.rackDiscs
-                    playing: wheel.rack.sel
-                    onInserted: (i) => { wheel.rack.go(i, true); win.playDisc(i) }
-                    onOpenRequested: (i) => { const d = win.rackDiscs[i]; if (d) win.openPlaylist(d.key, d.name) }
-                    onAddRequested: { win.promptPath = ""; prompt.visible = true }
+                    contentWidth: width
+                    contentHeight: deck.implicitHeight
+                    bottomMargin: win.dockSpace
+                    interactive: contentHeight + bottomMargin > height + 1
+                    clip: interactive                       // otherwise a CD may fly up out of it, into the rack
+                    boundsBehavior: Flickable.StopAtBounds
+                    onContentYChanged: win.noteScroll(contentY, moving)
+                    onInteractiveChanged: if (!interactive) contentY = 0
+                    // what's left for the rack once everything under it has its place
+                    readonly property real room: parent.height - 56 - 6 - wheel.below - win.dockSpace
+                    PlaylistDeck {
+                        id: deck
+                        x: win.gutter
+                        width: deckArea.width - 2 * win.gutter
+                        compact: deckArea.room - fullHeight < 200
+                        discs: win.rackDiscs
+                        playing: wheel.rack.sel
+                        onInserted: (i) => { wheel.rack.go(i, true); win.playDisc(i) }
+                        onOpenRequested: (i) => { const d = win.rackDiscs[i]; if (d) win.openPlaylist(d.key, d.name) }
+                        onAddRequested: { win.promptPath = ""; prompt.visible = true }
+                    }
                 }
                 Item {      // the songs, albums, artists and playlists lists: on a phone they slide and fade as the Library's wheel turns
                     id: libContent
@@ -975,11 +994,17 @@ Window {
                 z: 24
                 visible: win.phone
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                height: dock.height + 48
+                // (only just above the bars when the CD row already ends clear of them: nothing to fade, and New playlist stays crisp)
+                height: dock.height + (win.libShowsRack && !deckArea.interactive ? 14 : 48)
                 gradient: Gradient {
                     GradientStop { position: 0; color: Qt.rgba(settings.ground.r, settings.ground.g, settings.ground.b, 0) }
                     GradientStop { position: 0.55; color: Qt.rgba(settings.ground.r, settings.ground.g, settings.ground.b, 0.75) }
                     GradientStop { position: 1; color: Qt.rgba(settings.ground.r, settings.ground.g, settings.ground.b, 0.94) }
+                }
+                Rectangle {      // and on under the phone's gesture bar, so there's no line where it stops
+                    anchors { left: parent.left; right: parent.right; top: parent.bottom }
+                    height: safeArea.bottom / win.uiS
+                    color: Qt.rgba(settings.ground.r, settings.ground.g, settings.ground.b, 0.94)
                 }
             }
             Dock {
