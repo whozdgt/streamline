@@ -226,6 +226,10 @@ jobs:
           shot lib-artists-classic 393x852 "$M2 --set startView=artists --set startLibOpen=true --set theme=classic" "$PL"
           shot lib-playlists 393x852 "$M2 --set startView=playlists --set startLibOpen=true --set rackKey=rainy" "$PL"
           shot lib-playlists-classic 393x852 "$M2 --set startView=playlists --set startLibOpen=true --set rackKey=rainy --set theme=classic" "$PL"
+          # with a song playing the mini player takes room too: New playlist must stay clear of it
+          shot lib-playlists-playing 393x852 "$M2 --set startView=playlists --set startLibOpen=true --set rackKey=rainy --set startPlay=true" "$PL STREAMLINE_FAKE_INSETS=45,21"
+          shot lib-playlists-playing-classic 393x852 "$M2 --set startView=playlists --set startLibOpen=true --set startPlay=true --set theme=classic" "$PL STREAMLINE_FAKE_INSETS=45,21"
+          shot lib-playlists-small 360x740 "$M2 --set startView=playlists --set startLibOpen=true --set startPlay=true --set theme=classic" "$PL STREAMLINE_FAKE_INSETS=30,48"
           shot lib-sources 393x852 "$M2 --set startView=albums --set startSources=true"
           shot lib-sources-classic 393x852 "$M2 --set startView=songs --set theme=classic --set startSources=true"
           shot lib-album-open 393x852 "$M2 --set startView=albums --set startAlbum=Greenhouse --set shotDelay=4500"

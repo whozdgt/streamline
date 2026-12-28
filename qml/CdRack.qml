@@ -133,7 +133,7 @@ Item {
                     y: 0
                     spacing: 7
                     Repeater {
-                        model: Math.ceil(bar.height / 10)
+                        model: Math.max(0, Math.ceil(bar.height / 10))
                         Rectangle { width: bar.width; height: 3; color: "#4dffffff" }
                     }
                 }
@@ -340,11 +340,12 @@ Item {
             }
         }
 
-        Rectangle {      // the rack fades out at the bottom, as if it carries on
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            height: 70
+        Rectangle {      // the rack fades out at the bottom, as if it carries on (as big as the rack, for its rounded corners)
+            anchors.fill: parent
+            radius: 26
             gradient: Gradient {
                 GradientStop { position: 0; color: "#00dedce3" }
+                GradientStop { position: 1 - 70 / root.height; color: "#00dedce3" }
                 GradientStop { position: 1; color: "#dedce3" }
             }
         }

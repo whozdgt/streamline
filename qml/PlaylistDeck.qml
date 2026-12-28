@@ -12,8 +12,12 @@ Item {
     signal inserted(int i)
     signal openRequested(int i)
     signal addRequested()
+    property bool compact: false            // not much room: the display on one line
     readonly property int count: discs.length
     implicitHeight: col.implicitHeight
+    // how tall it is with the display on three lines, worked out without asking how it's showing now: that depends on this
+    readonly property real fullHeight: tall.implicitHeight + 20 + row.height + addButton.height + 2 * col.spacing
+                                       + (count > 0 ? names.implicitHeight + col.spacing : 0)
     readonly property bool midnight: settings.round
     readonly property var bezierSoft: [0.2, 0.85, 0.25, 1, 1, 1]
     function two(n) { return (n < 10 ? "0" : "") + n }
@@ -33,16 +37,26 @@ Item {
         Rectangle {      // the display: dark with green digits on Midnight; on Classic it blends into the page
             id: display
             anchors.horizontalCenter: parent.horizontalCenter
-            width: root.midnight ? lcd.implicitWidth + 24 : parent.width
-            height: lcd.implicitHeight + 20
+            width: root.midnight ? (root.compact ? line : tall).implicitWidth + 24 : parent.width
+            height: root.compact ? line.implicitHeight + 10 : tall.implicitHeight + 20
             radius: root.midnight ? 8 : 0
             color: root.midnight ? "#0f0e15" : "transparent"
             border.width: 1
             border.color: root.midnight ? "#22222b" : settings.boxLine
             readonly property color digits: root.midnight ? settings.accent : Qt.darker(settings.accent, 1.2)
-            Column {
-                id: lcd
+            Row {
+                id: line
                 anchors.centerIn: parent
+                visible: root.compact
+                spacing: 7
+                Text { anchors.verticalCenter: parent.verticalCenter; font.family: fonts.family; textFormat: Text.PlainText; text: "PLAYLIST"; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.5; color: display.digits }
+                Text { anchors.verticalCenter: parent.verticalCenter; font.family: fonts.family; textFormat: Text.PlainText; text: root.two(root.count ? root.playing + 1 : 0); font.pixelSize: 16; font.weight: Font.ExtraBold; font.letterSpacing: 1; color: display.digits }
+                Text { anchors.verticalCenter: parent.verticalCenter; font.family: fonts.family; textFormat: Text.PlainText; text: "OF " + root.two(root.count); font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1; color: settings.inkSoft }
+            }
+            Column {
+                id: tall
+                anchors.centerIn: parent
+                visible: !root.compact
                 spacing: 2
                 Text { anchors.horizontalCenter: parent.horizontalCenter; font.family: fonts.family; textFormat: Text.PlainText; text: "PLAYLIST"; font.pixelSize: 9; font.weight: Font.DemiBold; font.letterSpacing: 1.5; color: display.digits }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; font.family: fonts.family; textFormat: Text.PlainText; text: root.two(root.count ? root.playing + 1 : 0); font.pixelSize: 26; font.weight: Font.ExtraBold; font.letterSpacing: 1; color: display.digits }
@@ -169,7 +183,8 @@ Item {
             }
         }
 
-        Column {      // the CD in the middle: its name (tap to open it) and whether it is the one in the player
+        Column {
+            id: names                   // the CD in the middle: its name (tap to open it) and whether it is the one in the player
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width - 40
             visible: root.count > 0
@@ -196,11 +211,14 @@ Item {
                 readonly property bool inPlayer: root.browse === root.playing
                 text: inPlayer ? "In the player · tap the name to open it" : (root.count ? root.discs[Math.min(root.browse, root.count - 1)].sub + " · swipe up to play" : "")
                 font.pixelSize: Math.round(11 * fonts.scale)
+                fontSizeMode: Text.HorizontalFit      // large text on a narrow phone: smaller rather than off the edge
+                minimumPixelSize: 9
                 color: inPlayer ? (root.midnight ? settings.accent : Qt.darker(settings.accent, 1.2)) : settings.inkSoft
             }
         }
 
         Rectangle {      // + New playlist
+            id: addButton
             anchors.horizontalCenter: parent.horizontalCenter
             width: 220
             height: 44

@@ -67,8 +67,9 @@ Rectangle {
         Row {
             spacing: 4
             IconButton { visible: !root.compact || root.tucked; name: "prev"; box: 36; onClicked: player.prev() }
-            IconButton { name: player.playing ? "pause" : "play"; box: 40; iconSize: 18; bg: root.pri; fg: settings.onInk; onClicked: player.toggle() }
-            IconButton { name: "next"; box: 36; onClicked: player.next() }
+            // on a phone, big enough for a thumb
+            IconButton { name: player.playing ? "pause" : "play"; box: root.compact && !root.tucked ? 44 : 40; iconSize: 18; bg: root.pri; fg: settings.onInk; onClicked: player.toggle() }
+            IconButton { name: "next"; box: root.compact && !root.tucked ? 44 : 36; onClicked: player.next() }
         }
         Item { Layout.fillWidth: true; visible: root.tucked }
         Progress { visible: !root.compact; Layout.preferredWidth: 200 }
