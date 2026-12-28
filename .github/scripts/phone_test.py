@@ -17,7 +17,7 @@ import traceback
 import wave
 import xml.etree.ElementTree as ET
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 PKG = "io.github.whozdgt.streamline"
 failures = []
@@ -58,24 +58,26 @@ def shot(name):
 
 
 def nodes():
-    """[(name, x, y)] of what's on the screen, or [] when Android can't say (it gives up while something keeps moving)."""
-    t = time.time()
+    """[(text, x, y)] of the lines on the screen, read from a picture of it. (Android can list what's on a screen, but only
+    once it stops moving, and something in Streamline always is.)"""
     try:
-        r = subprocess.run(["adb", "shell", "rm -f /sdcard/w.xml; timeout 20 uiautomator dump /sdcard/w.xml"], capture_output=True, timeout=30)
-        said = (r.stdout + r.stderr).decode(errors="replace").strip()
-    except subprocess.TimeoutExpired:
-        sh("pkill -f uiautomator")
-        said = "no answer in 30 s"
-    x = sh("cat /sdcard/w.xml 2>/dev/null")
-    if "<?xml" not in x:
-        print(f"  (couldn't read the screen after {time.time() - t:.0f} s: {said[:120]})")
+        im = Image.open(io.BytesIO(adb("exec-out", "screencap", "-p", binary=True))).convert("RGB")
+    except OSError:
         return []
+    g = im.split()[1]                            # Streamline's green text on black: the green part alone is clearest
+    if sum(g.resize((32, 32)).getdata()) / 1024 < 128:
+        g = ImageOps.invert(g)
+    g = ImageOps.autocontrast(g, cutoff=1)
+    g.save("ocr.png")
+    r = subprocess.run(["tesseract", "ocr.png", "-", "--psm", "11", "tsv"], capture_output=True, timeout=120)
+    lines = {}
+    for row in r.stdout.decode(errors="replace").splitlines()[1:]:
+        c = row.split("\t")
+        if len(c) == 12 and c[11].strip() and float(c[10]) > 20:
+            lines.setdefault(tuple(c[1:5]), []).append((c[11], int(c[6]), int(c[7]), int(c[6]) + int(c[8]), int(c[7]) + int(c[9])))
     out = []
-    for n in ET.fromstring(x[x.index("<?xml"):]).iter("node"):
-        b = [int(v) for v in re.findall(r"-?\d+", n.get("bounds", ""))]
-        t = (n.get("text") or n.get("content-desc") or "").strip()
-        if t and len(b) == 4:
-            out.append((t, (b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
+    for ws in lines.values():
+        out.append((" ".join(w[0] for w in ws), (min(w[1] for w in ws) + max(w[3] for w in ws)) // 2, (min(w[2] for w in ws) + max(w[4] for w in ws)) // 2))
     return out
 
 
@@ -83,16 +85,17 @@ def names():
     return [n[0] for n in nodes()]
 
 
-def find(label, exact=True):
+def find(label, exact=False):
+    want = re.sub(r"[^a-z0-9]", "", label.lower())
     for t, x, y in nodes():
-        if t == label or (not exact and label.lower() in t.lower()):
+        if want in re.sub(r"[^a-z0-9]", "", t.lower()):
             return x, y
     return None
 
 
 # Where things are on the pretend phone (1080 x 2400), for when the screen can't be read
 AT = {"Home": (125, 2225), "Library": (293, 2225), "Friends": (458, 2225), "To-dos": (622, 2225), "Study": (790, 2225),
-      "Search": (955, 2225), "Settings": (992, 219), "Add a to-do": (455, 600)}
+      "Search": (955, 2225), "Settings": (992, 219), "Add a to-do": (455, 600), "Download and start": (540, 2142)}
 
 
 def tap(label, exact=True, wait=2.0, tries=2):

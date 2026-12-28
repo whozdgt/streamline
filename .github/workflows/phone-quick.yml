@@ -3,12 +3,13 @@ name: phone-quick
 on:
   push:
     branches: [android-qt-6.12]
-    paths: ['.github/scripts/phone_test.py']
+    paths: ['.github/scripts/phone_test.py', '.github/workflows/phone-quick.yml']
 permissions: {contents: read, actions: read}
 concurrency: {group: phone-quick, cancel-in-progress: true}
 jobs:
   phone:
-    name: quick phone
+    name: quick phone ${{ matrix.gpu }}
+    strategy: {fail-fast: false, matrix: {gpu: [swangle_indirect, lavapipe, swiftshader]}}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -32,10 +33,10 @@ jobs:
           "$bin/sdkmanager" emulator platform-tools "$img" > /dev/null
           echo no | "$bin/avdmanager" create avd -n phone -k "$img" -d pixel_7 --force
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-boot-anim -no-snapshot -no-metrics -gpu ${{ matrix.gpu }} -memory 4096 -cores 4 > emulator.log 2>&1 &
           timeout 400 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
           "$ANDROID_HOME/platform-tools/adb" shell getprop ro.product.cpu.abilist
       - name: Update and use the app
         run: |
-          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install --quiet pillow==12.0.0
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install --quiet pillow==12.0.0; sudo apt-get update -qq; sudo apt-get install -y -qq tesseract-ocr > /dev/null
           "$RUNNER_TEMP/py/bin/python" .github/scripts/phone_test.py old/Streamline-android.apk new/Streamline-*.apk test/Streamline-test.apk
