@@ -32,6 +32,7 @@
   --glass-tall: url("assets/glass-midnight-tall.webp");
   --pane: rgba(5, 15, 10, 0.60);
   --pane-text: rgba(3, 12, 7, 0.86);
+  --pane-still: rgba(4, 14, 9, 0.74);
   --edge: linear-gradient(155deg, rgba(214, 255, 232, 0.34), rgba(170, 255, 210, 0.07) 30%, rgba(170, 255, 210, 0.04) 68%, rgba(190, 255, 220, 0.16));
   --pane-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 60px -12px rgba(0, 0, 0, 0.65);
   --pill: linear-gradient(180deg, #3ddb7c, #16b04f);
@@ -72,6 +73,7 @@
     --glass-tall: url("assets/glass-classic-tall.webp");
     --pane: rgba(255, 255, 255, 0.58);
     --pane-text: rgba(255, 255, 255, 0.84);
+    --pane-still: rgba(255, 255, 255, 0.68);
     --edge: linear-gradient(155deg, #ffffff, rgba(255, 255, 255, 0.55) 35%, rgba(255, 255, 255, 0.35) 70%, rgba(255, 255, 255, 0.95));
     --pane-shadow: 0 1px 2px rgba(50, 35, 80, 0.05), 0 24px 54px -14px rgba(50, 35, 80, 0.20);
     --pill: linear-gradient(180deg, #34343a, #0b0b0d);
@@ -102,6 +104,7 @@
   --glass-tall: url("assets/glass-classic-tall.webp");
   --pane: rgba(255, 255, 255, 0.58);
   --pane-text: rgba(255, 255, 255, 0.84);
+  --pane-still: rgba(255, 255, 255, 0.68);
   --edge: linear-gradient(155deg, #ffffff, rgba(255, 255, 255, 0.55) 35%, rgba(255, 255, 255, 0.35) 70%, rgba(255, 255, 255, 0.95));
   --pane-shadow: 0 1px 2px rgba(50, 35, 80, 0.05), 0 24px 54px -14px rgba(50, 35, 80, 0.20);
   --pill: linear-gradient(180deg, #34343a, #0b0b0d);
@@ -179,6 +182,8 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 }
 /* Long reading: a denser pane with no blur, so words stay clear and old phones scroll smoothly. */
 .glass--text { background: var(--pane-text); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* The phone inside this one is always moving, and a blur behind it would be worked out again every frame: a denser pane instead. */
+.glass.inside { background: var(--pane-still); -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (prefers-reduced-transparency: reduce) {
   .bg { background: var(--ground); }
   .glass { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -251,6 +256,8 @@ footer nav a { padding: 7px 0; }
   -webkit-backdrop-filter: blur(40px) saturate(1.5);
   backdrop-filter: blur(40px) saturate(1.5);
 }
+.bar { transition: transform 420ms var(--travel); }
+.bar-away .bar { transform: translate(-50%, 160%); }
 .bar__item {
   position: relative;
   display: flex;
@@ -320,6 +327,7 @@ html:not(.js) .bar__item[aria-current] { background: var(--pill); color: var(--o
 .tile__icon img { display: block; width: 48px; height: 48px; }
 .tile__name { text-align: center; font-size: 13px; line-height: 1.3; font-weight: 500; }
 html:not(.js) .tiles { display: none; }
+html:not(.js) .with-js, .js .no-js { display: none; }
 
 .parts { margin-top: 22px; }
 .part + .part { margin-top: 16px; }
@@ -330,11 +338,11 @@ html:not(.js) .tiles { display: none; }
 .js .part { grid-area: 1 / 1; margin: 0; visibility: hidden; opacity: 0; }
 .js .part.is-on { visibility: visible; opacity: 1; transition: opacity 320ms; }
 
-.device { position: relative; width: 286px; aspect-ratio: 600 / 1301; box-sizing: content-box; padding: 8px; border-radius: 46px; background: #050706; box-shadow: inset 0 0 0 1.5px #5d6964, inset 0 0 0 3px #1b211e, 0 24px 50px -18px rgba(0, 0, 0, 0.55); }
-.device::after { content: ""; position: absolute; left: 50%; top: 20px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #050706; }
-.device picture, .device > span { position: absolute; inset: 8px; border-radius: 38px; overflow: hidden; visibility: hidden; opacity: 0; }
-.device > .is-on { visibility: visible; opacity: 1; transition: opacity 320ms; }
-.device img { width: 100%; height: 100%; }
+.inside__phone { display: flex; flex-direction: column; align-items: center; }
+.device { position: relative; width: 326px; max-width: 100%; aspect-ratio: 326 / 694; padding: 8px; border-radius: 48px; background: #050706; box-shadow: inset 0 0 0 1.5px #5d6964, inset 0 0 0 3px #1b211e, 0 24px 50px -18px rgba(0, 0, 0, 0.55); }
+/* the camera, on top of whatever is on the screen */
+.device::after { content: ""; position: absolute; z-index: 1; left: 50%; top: 18px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #0b0d0c; box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.16); pointer-events: none; }
+.screen > img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
 /* ---- Rows, as in the app's settings ---- */
 .rows { list-style: none; margin: 8px 0 0; padding: 0; }
@@ -421,7 +429,7 @@ form .btn { margin-top: 20px; }
   .hero__art { width: min(248px, 62vw); margin-inline: 0; }
   .inside { grid-template-columns: minmax(0, 1fr); padding: 22px 20px 28px; justify-items: center; }
   .inside__pick { width: 100%; }
-  .device { width: min(272px, 100%); margin-top: 18px; }
+  .inside__phone { width: 100%; margin-top: 18px; }
 }
 @media (max-width: 480px) {
   main { padding-inline: 16px; }
