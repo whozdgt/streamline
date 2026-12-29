@@ -13,6 +13,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
 <script src="site.js"></script>
 </head>
 <body data-spot="home">
@@ -45,7 +47,7 @@
   <section class="pane glass inside" id="inside" aria-labelledby="inside-title">
     <div class="inside__pick">
       <h2 class="pane__title" id="inside-title">Look inside</h2>
-      <p class="hint">Pick a part of Streamline to open it on the phone.</p>
+      <p class="hint"><span class="with-js">Try Streamline right here. The phone works: tap, swipe and type on it, or pick a part to jump to.</span><span class="no-js">What each part of Streamline does.</span></p>
       <fieldset class="tiles">
         <legend class="sr">Part of Streamline</legend>
         <label class="tile"><input type="radio" name="part" value="home" checked><span class="tile__icon" style="--a:#3ddb7c;--b:#0c7a37"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19Z"/></svg></span><span class="tile__name">Home</span></label>
@@ -68,15 +70,15 @@
         <div class="part" data-show="pets"><h3>Study pets</h3><p>Studying earns points, and points open crates. There are 17 pets to collect, and some are very, very rare.</p></div>
       </div>
     </div>
-    <div class="device">
-      <span class="is-on" data-show="home"><img class="midnight" src="assets/screens/home-midnight.webp" width="600" height="1301" loading="lazy" alt="Streamline's Home: a small purple dragon says the maths homework is due today, with albums below"><img class="classic" src="assets/screens/home-classic.webp" width="600" height="1301" loading="lazy" alt="Streamline's Home: a small purple dragon says the maths homework is due today, with albums below"></span>
-      <span data-show="music"><img class="midnight" src="assets/screens/music-midnight.webp" width="600" height="1301" loading="lazy" alt="The Library, open at Albums, with a row of album covers to swipe through"><img class="classic" src="assets/screens/music-classic.webp" width="600" height="1301" loading="lazy" alt="The Library, open at Albums, with a row of album covers to swipe through"></span>
-      <span data-show="cards"><img class="midnight" src="assets/screens/cards-midnight.webp" width="600" height="1301" loading="lazy" alt="A geography flashcard showing its answer, with Again, Hard, Good and Easy under it"><img class="classic" src="assets/screens/cards-classic.webp" width="600" height="1301" loading="lazy" alt="A geography flashcard showing its answer, with Again, Hard, Good and Easy under it"></span>
-      <span data-show="todos"><img class="midnight" src="assets/screens/todos-midnight.webp" width="600" height="1301" loading="lazy" alt="The to-do list: maths homework, Spanish vocab and a history essay, each with a progress bar"><img class="classic" src="assets/screens/todos-classic.webp" width="600" height="1301" loading="lazy" alt="The to-do list: maths homework, Spanish vocab and a history essay, each with a progress bar"></span>
-      <span data-show="notes"><img class="midnight" src="assets/screens/notes-midnight.webp" width="600" height="1301" loading="lazy" alt="A chemistry note about a titration practical, with a photo of a handwritten method"><img class="classic" src="assets/screens/notes-classic.webp" width="600" height="1301" loading="lazy" alt="A chemistry note about a titration practical, with a photo of a handwritten method"></span>
-      <span data-show="pods"><img class="midnight" src="assets/screens/pods-midnight.webp" width="600" height="1301" loading="lazy" alt="A pod of biology notes, sorted into cell biology, organisation and bioenergetics"><img class="classic" src="assets/screens/pods-classic.webp" width="600" height="1301" loading="lazy" alt="A pod of biology notes, sorted into cell biology, organisation and bioenergetics"></span>
-      <span data-show="focus"><img class="midnight" src="assets/screens/focus-midnight.webp" width="600" height="1301" loading="lazy" alt="Focus mode: twelve minutes left on a ring around the pet, with notes, camera, cards and to-dos under it"><img class="classic" src="assets/screens/focus-classic.webp" width="600" height="1301" loading="lazy" alt="Focus mode: twelve minutes left on a ring around the pet, with notes, camera, cards and to-dos under it"></span>
-      <span data-show="pets"><img class="midnight" src="assets/screens/pets-midnight.webp" width="600" height="1301" loading="lazy" alt="The pet collection: ten found, and seven still shown as dark shapes"><img class="classic" src="assets/screens/pets-classic.webp" width="600" height="1301" loading="lazy" alt="The pet collection: ten found, and seven still shown as dark shapes"></span>
+    <div class="inside__phone">
+      <div class="device">
+      <div class="screen">
+        <!-- demo.js puts a working Streamline in here. Until then, and without scripts, it's a picture of Home. -->
+        <img class="midnight" src="assets/screens/home-midnight.webp" width="600" height="1301" loading="lazy" alt="Streamline's Home: a small purple dragon says the maths homework is due today, with albums below">
+        <img class="classic" src="assets/screens/home-classic.webp" width="600" height="1301" loading="lazy" alt="Streamline's Home: a small purple dragon says the maths homework is due today, with albums below">
+      </div>
+      </div>
+      <button class="btn full-ask" id="full-ask" type="button" hidden>Try it full screen</button>
     </div>
   </section>
 

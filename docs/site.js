@@ -10,6 +10,7 @@
   function wear(name) {
     if (name === "midnight" || name === "classic") root.dataset.theme = name;
     else delete root.dataset.theme;
+    document.dispatchEvent(new Event("streamline:worn"));
   }
   wear(look);
 
@@ -110,13 +111,17 @@
     }
     for (const input of inputs) {
       input.checked = input.value === look;
-      input.addEventListener("change", () => {
-        look = input.value;
-        wear(look);
-        try { localStorage.setItem("look", look); } catch (e) { /* it lasts until the page is closed */ }
-        show();
-      });
+      input.addEventListener("change", () => choose(input.value));
     }
+    function choose(name) {
+      look = name;
+      wear(look);
+      try { localStorage.setItem("look", look); } catch (e) { /* it lasts until the page is closed */ }
+      for (const n of inputs) n.checked = n.value === look;
+      show();
+    }
+    document.addEventListener("streamline:look", (e) => choose(e.detail));      // picked in the phone's own settings (demo.js)
+    matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => document.dispatchEvent(new Event("streamline:worn")));
     if (!inputs.some((n) => n.checked)) inputs[0].checked = true;
     show();
     addEventListener("resize", show);
@@ -131,6 +136,7 @@
       for (const n of document.querySelectorAll("[data-show]")) n.classList.toggle("is-on", n.dataset.show === name);
     }
     tiles.addEventListener("change", show);
+    document.addEventListener("streamline:part", show);      // moved about on the phone itself (demo.js)
     show();
   }
 
