@@ -2,23 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Streamline support</title>
+<meta name="description" content="Send a suggestion, report a problem or ask a question about Streamline.">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
 </head>
-<body>
-<main>
-  <header>
-    <img src="icon.png" alt="">
-    <a href="index.html">Streamline</a>
-    <nav><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete account</a></nav>
-  </header>
+<body data-spot="support">
+<div class="bg" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to the page</a>
 
-  <h1>Support and suggestions</h1>
-  <p class="muted">Got an idea, found a bug, or stuck on something? Tell me here and it comes straight to my inbox.</p>
+<header class="top">
+  <a class="brand" href="index.html"><img src="icon.png" width="30" height="30" alt="">Streamline</a>
+  <a href="https://github.com/whozdgt/streamline">Source code</a>
+</header>
 
-  <form id="support" class="card" action="https://formspree.io/f/mdezergv" method="POST">
+<main id="main">
+  <h1 class="page__title">Support and suggestions</h1>
+  <p>Got an idea, found a bug, or stuck on something? Tell me here and it comes straight to my inbox.</p>
+
+  <form id="support" class="pane glass" action="https://formspree.io/f/mdezergv" method="POST">
     <label for="kind">What's it about?</label>
     <select id="kind" name="kind">
       <option>A suggestion</option>
@@ -38,21 +42,33 @@
     <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="position:absolute; left:-9999px" aria-hidden="true">
     <input type="hidden" name="_subject" value="Streamline: a new message from the website">
 
-    <button type="submit" id="send">Send</button>
+    <button class="btn btn--main" type="submit" id="send">Send</button>
     <p id="status" role="status" aria-live="polite"></p>
   </form>
 
+  <div class="pane glass glass--text words">
   <h2>Before you write</h2>
   <ul>
     <li>What's new in each version: <a href="https://github.com/whozdgt/streamline/blob/main/CHANGES.md">every update's notes</a>.</li>
     <li>Delete your account and everything in it: <a href="delete-account.html">delete your account</a>.</li>
     <li>On GitHub? You can also <a href="https://github.com/whozdgt/streamline/issues">open an issue</a>.</li>
   </ul>
-  <p class="muted">What you send is used only to read and answer it. Messages go through <a href="https://formspree.io">Formspree</a>,
+  <p class="hint">What you send is used only to read and answer it. Messages go through <a href="https://formspree.io">Formspree</a>,
   which passes them on by email. See the <a href="privacy.html">privacy policy</a>.</p>
-
-  <footer>Streamline is open source: <a href="https://github.com/whozdgt/streamline">github.com/whozdgt/streamline</a></footer>
+  </div>
 </main>
+
+<footer>
+  <p>Streamline is free and open source (MIT).</p>
+  <nav aria-label="More pages"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete your account</a><a href="code-signing.html">Code signing</a><a href="https://github.com/whozdgt/streamline">Source code</a></nav>
+</footer>
+
+<nav class="bar glass" aria-label="Pages">
+  <a class="bar__item" href="index.html#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19Z"/></svg><span class="bar__label"><span>Home</span></span></a>
+  <a class="bar__item" href="index.html#inside"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg><span class="bar__label"><span>Look inside</span></span></a>
+  <a class="bar__item" href="index.html#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.8 12 15.3l4.5-4.5M4.5 16.5v1.8a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.8"/></svg><span class="bar__label"><span>Download</span></span></a>
+  <a class="bar__item" href="support.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h11A2.5 2.5 0 0 1 20 7.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 3.5V17h-1A2.5 2.5 0 0 1 4 14.5v-7A2.5 2.5 0 0 1 6.5 5Z"/></svg><span class="bar__label"><span>Support</span></span></a>
+</nav>
 <script>
 (function () {
   var form = document.getElementById('support');

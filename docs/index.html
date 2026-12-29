@@ -2,103 +2,129 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Streamline</title>
 <meta name="description" content="Your music and your revision in one app: play your own music, study with flashcards, notes and to-dos, and focus with a study pet beside you. Free, no ads.">
+<meta property="og:title" content="Streamline">
+<meta property="og:description" content="Your music and your revision, in one app. Free, with no ads.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://whozdgt.github.io/streamline/">
+<meta property="og:image" content="https://whozdgt.github.io/streamline/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
 </head>
-<body>
-<main class="home">
-  <header>
-    <img src="icon.png" alt="">
-    <a href="index.html">Streamline</a>
-    <nav><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="code-signing.html">Code signing policy</a><a href="https://github.com/whozdgt/streamline">Source code</a></nav>
-  </header>
+<body data-spot="home">
+<div class="bg" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to the page</a>
 
-  <section class="hero">
-    <h1>Your music and your revision, in one app.</h1>
-    <p class="lead">Streamline plays the music you already have, and gives you everything you need to study alongside it:
-    flashcards, notes, to-dos with reminders, and a focus timer with a little study pet that keeps you company.</p>
+<header class="top">
+  <a class="brand" href="#home"><img src="icon.png" width="30" height="30" alt="">Streamline</a>
+  <a href="https://github.com/whozdgt/streamline">Source code</a>
+</header>
 
-    <div class="get">
-      <!-- The button picks your device. Without scripts it simply lists them all below. -->
-      <a id="get" class="button" href="https://github.com/whozdgt/streamline/releases">Download Streamline</a>
-      <p id="get-note" class="muted">Free, with no ads and no tracking.</p>
+<main class="home" id="main">
+  <section class="hero" id="home">
+    <div class="hero__art">
+      <img class="midnight" src="assets/phone-midnight.webp" width="563" height="1187" alt="A phone showing Streamline's Library: a rack of CDs, one for each playlist, with a song playing below">
+      <img class="classic" src="assets/phone-classic.webp" width="563" height="1187" alt="A phone showing Streamline's Library: a rack of CDs, one for each playlist, with a song playing below">
+    </div>
+    <div class="hero__text">
+      <h1>Your music and your revision, in one app.</h1>
+      <p class="lead">Play the music you already have, and study alongside it with flashcards, notes, to-dos and a focus timer. A little study pet keeps you company.</p>
+      <div class="hero__actions">
+        <!-- site.js points this at the download for your device. Without scripts it goes to the full list. -->
+        <a id="get" class="btn btn--main" href="#download">See all downloads</a>
+        <a class="btn" href="#inside">Look inside</a>
+      </div>
+      <p id="get-note" class="hint">Free, with no ads and no tracking.</p>
     </div>
   </section>
 
-  <section class="shots" aria-label="Screenshots">
-    <img src="shot-home.jpg" width="393" height="852" alt="Streamline's Home: a study pet with a reminder about a to-do, your points, and your music">
-    <img src="shot-focus.jpg" width="393" height="852" alt="Focus mode: a timer ring around your study pet, with notes, camera, flashcards and to-dos a tap away">
+  <section class="pane glass inside" id="inside" aria-labelledby="inside-title">
+    <div class="inside__pick">
+      <h2 class="pane__title" id="inside-title">Look inside</h2>
+      <p class="hint">Pick a part of Streamline to open it on the phone.</p>
+      <fieldset class="tiles">
+        <legend class="sr">Part of Streamline</legend>
+        <label class="tile"><input type="radio" name="part" value="home" checked><span class="tile__icon" style="--a:#3ddb7c;--b:#0c7a37"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19Z"/></svg></span><span class="tile__name">Home</span></label>
+        <label class="tile"><input type="radio" name="part" value="music"><span class="tile__icon" style="--a:#ff8a5c;--b:#df2a62"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6.2L19 4v11.6"/><circle cx="6.4" cy="18" r="2.6"/><circle cx="16.4" cy="15.6" r="2.6"/></svg></span><span class="tile__name">Music</span></label>
+        <label class="tile"><input type="radio" name="part" value="cards"><span class="tile__icon" style="--a:#5cb6ff;--b:#2458e4"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8" width="13" height="11.5" rx="2.4"/><path d="M8 4.5h10.1a2.4 2.4 0 0 1 2.4 2.4V15"/></svg></span><span class="tile__name">Flashcards</span></label>
+        <label class="tile"><input type="radio" name="part" value="todos"><span class="tile__icon" style="--a:#4fd6c4;--b:#127f8e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6.5 1.6 1.6L8.6 5M4 12.5l1.6 1.6 3-3.1M4 18.5l1.6 1.6 3-3.1M12.5 7H20M12.5 13H20M12.5 19H20"/></svg></span><span class="tile__name">To-dos</span></label>
+        <label class="tile"><input type="radio" name="part" value="notes"><span class="tile__icon" style="--a:#ffd25a;--b:#ee9a12"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h7.2L18.5 9v9.6A1.9 1.9 0 0 1 16.6 20.5H7.4a1.9 1.9 0 0 1-1.9-1.9V5"/><path d="M13.5 4.2V9h4.8M9 13h6M9 16.5h4"/></svg></span><span class="tile__name">Notes</span></label>
+        <label class="tile"><input type="radio" name="part" value="pods"><span class="tile__icon" style="--a:#c791ff;--b:#7638dc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5a2 2 0 0 1 2-2h3.6l2 2.4H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M8.5 13.5h7"/></svg></span><span class="tile__name">Pods</span></label>
+        <label class="tile"><input type="radio" name="part" value="focus"><span class="tile__icon" style="--a:#59616f;--b:#1b1f28"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.6 1.8M9.5 2.8h5"/></svg></span><span class="tile__name">Focus</span></label>
+        <label class="tile"><input type="radio" name="part" value="pets"><span class="tile__icon" style="--a:#b7a4ff;--b:#5a36c8"><img src="assets/ember.webp" width="48" height="48" alt=""></span><span class="tile__name">Study pets</span></label>
+      </fieldset>
+      <div class="parts" aria-live="polite">
+        <div class="part is-on" data-show="home"><h3>Home</h3><p>Your pet tells you what's due next, and your music is right underneath.</p></div>
+        <div class="part" data-show="music"><h3>Music</h3><p>Plays the songs on your phone or computer exactly as they are, with lyrics and playlists. It can also stream from your own Navidrome, Subsonic or Jellyfin server.</p></div>
+        <div class="part" data-show="cards"><h3>Flashcards</h3><p>Say how well you knew each card. Easy ones wait a few days, and hard ones come back sooner.</p></div>
+        <div class="part" data-show="todos"><h3>To-dos</h3><p>Give each one a subject, a date and steps to tick off. Streamline reminds you before it's due.</p></div>
+        <div class="part" data-show="notes"><h3>Notes</h3><p>Type as you go, or take a photo of the board and keep it with the note. Everything saves by itself.</p></div>
+        <div class="part" data-show="pods"><h3>Pods</h3><p>Give it a folder of revision notes and it sorts them into topics, or matches them to your exam board's specification. It all happens on your device.</p></div>
+        <div class="part" data-show="focus"><h3>Focus</h3><p>Start a timer and your phone stays on Streamline until it's done. Your notes, cards and music are still a tap away.</p></div>
+        <div class="part" data-show="pets"><h3>Study pets</h3><p>Studying earns points, and points open crates. There are 17 pets to collect, and some are very, very rare.</p></div>
+      </div>
+    </div>
+    <div class="device">
+      <span class="is-on" data-show="home"><img class="midnight" src="assets/screens/home-midnight.webp" width="600" height="1301" loading="lazy" alt="Streamline's Home: a small purple dragon says the maths homework is due today, with albums below"><img class="classic" src="assets/screens/home-classic.webp" width="600" height="1301" loading="lazy" alt="Streamline's Home: a small purple dragon says the maths homework is due today, with albums below"></span>
+      <span data-show="music"><img class="midnight" src="assets/screens/music-midnight.webp" width="600" height="1301" loading="lazy" alt="The Library, open at Albums, with a row of album covers to swipe through"><img class="classic" src="assets/screens/music-classic.webp" width="600" height="1301" loading="lazy" alt="The Library, open at Albums, with a row of album covers to swipe through"></span>
+      <span data-show="cards"><img class="midnight" src="assets/screens/cards-midnight.webp" width="600" height="1301" loading="lazy" alt="A geography flashcard showing its answer, with Again, Hard, Good and Easy under it"><img class="classic" src="assets/screens/cards-classic.webp" width="600" height="1301" loading="lazy" alt="A geography flashcard showing its answer, with Again, Hard, Good and Easy under it"></span>
+      <span data-show="todos"><img class="midnight" src="assets/screens/todos-midnight.webp" width="600" height="1301" loading="lazy" alt="The to-do list: maths homework, Spanish vocab and a history essay, each with a progress bar"><img class="classic" src="assets/screens/todos-classic.webp" width="600" height="1301" loading="lazy" alt="The to-do list: maths homework, Spanish vocab and a history essay, each with a progress bar"></span>
+      <span data-show="notes"><img class="midnight" src="assets/screens/notes-midnight.webp" width="600" height="1301" loading="lazy" alt="A chemistry note about a titration practical, with a photo of a handwritten method"><img class="classic" src="assets/screens/notes-classic.webp" width="600" height="1301" loading="lazy" alt="A chemistry note about a titration practical, with a photo of a handwritten method"></span>
+      <span data-show="pods"><img class="midnight" src="assets/screens/pods-midnight.webp" width="600" height="1301" loading="lazy" alt="A pod of biology notes, sorted into cell biology, organisation and bioenergetics"><img class="classic" src="assets/screens/pods-classic.webp" width="600" height="1301" loading="lazy" alt="A pod of biology notes, sorted into cell biology, organisation and bioenergetics"></span>
+      <span data-show="focus"><img class="midnight" src="assets/screens/focus-midnight.webp" width="600" height="1301" loading="lazy" alt="Focus mode: twelve minutes left on a ring around the pet, with notes, camera, cards and to-dos under it"><img class="classic" src="assets/screens/focus-classic.webp" width="600" height="1301" loading="lazy" alt="Focus mode: twelve minutes left on a ring around the pet, with notes, camera, cards and to-dos under it"></span>
+      <span data-show="pets"><img class="midnight" src="assets/screens/pets-midnight.webp" width="600" height="1301" loading="lazy" alt="The pet collection: ten found, and seven still shown as dark shapes"><img class="classic" src="assets/screens/pets-classic.webp" width="600" height="1301" loading="lazy" alt="The pet collection: ten found, and seven still shown as dark shapes"></span>
+    </div>
   </section>
 
-  <section class="what">
+  <section class="pane glass look" aria-labelledby="look-title">
     <div>
-      <h2>Music</h2>
-      <p>Plays the songs on your phone or computer, or streams from your own music server, exactly as they are. Lyrics,
-      playlists, and friends if you'd like them.</p>
+      <h2 class="pane__title" id="look-title">Two looks</h2>
+      <p class="hint">Streamline comes in Midnight and Classic. Pick one and this page wears it too.</p>
     </div>
-    <div>
-      <h2>Study</h2>
-      <p>Flashcards that bring back what you're about to forget, notes with photos of the board, and to-dos that remind
-      you before they're due.</p>
-    </div>
-    <div>
-      <h2>Focus</h2>
-      <p>Start a timer and your phone stays on Streamline until it's done. You earn points as you go, and spend them on
-      crates of study pets to collect.</p>
+    <div class="seg" role="radiogroup" aria-labelledby="look-title">
+      <label><input type="radio" name="look" value="system" checked><span>Match device</span></label>
+      <label><input type="radio" name="look" value="midnight"><span>Midnight</span></label>
+      <label><input type="radio" name="look" value="classic"><span>Classic</span></label>
     </div>
   </section>
 
-  <section id="all">
-    <h2>All downloads</h2>
-    <ul class="downloads">
-      <li><a data-os="android" href="https://github.com/whozdgt/streamline/releases/download/android-latest/Streamline-android.apk">Android</a> <span class="muted">· the app (.apk); Android asks you to allow installing it</span></li>
-      <li><a data-os="windows" href="https://github.com/whozdgt/streamline/releases/download/windows-latest/Streamline-Setup.exe">Windows</a> <span class="muted">· installer for Windows 10 and 11</span></li>
-      <li><a data-os="mac" href="https://github.com/whozdgt/streamline/releases/download/apple-latest/Streamline-mac.dmg">Mac</a> <span class="muted">· disk image (.dmg)</span></li>
-      <li><a data-os="linux" href="https://github.com/whozdgt/streamline/releases/download/linux-latest/streamline-x86_64.pkg.tar.zst">Linux</a> <span class="muted">· package for Arch Linux</span></li>
-      <li>iPhone and iPad <span class="muted">· not in the App Store yet</span></li>
+  <section class="pane glass" aria-labelledby="yours-title">
+    <h2 class="pane__title" id="yours-title">Free, and it stays yours</h2>
+    <ul class="rows">
+      <li class="row"><div class="row__text"><span class="row__name">No ads and no tracking</span><span class="row__hint">Nothing about you is sold or used for adverts, and the code is open for anyone to check.</span></div></li>
+      <li class="row"><div class="row__text"><span class="row__name">Works without an account</span><span class="row__hint">Make one if you'd like your playlists, notes and to-dos on all your devices, or to follow friends. It takes a username and a password, no email.</span></div></li>
+      <li class="row"><div class="row__text"><span class="row__name">Your music and documents are never uploaded</span><span class="row__hint">Even the AI that sorts your Pods runs on your own device. The <a href="privacy.html">privacy policy</a> lists everything that goes online, and how to switch it off.</span></div></li>
     </ul>
-    <p class="muted">Streamline updates itself: Settings › About › Update now. Windows downloads follow the <a href="code-signing.html">code signing policy</a>.</p>
   </section>
 
-  <footer>Streamline is free and open source (MIT). <a href="support.html">Support</a> ·
-  <a href="delete-account.html">Delete your account</a></footer>
+  <section class="pane glass download" id="download" aria-labelledby="download-title">
+    <img class="download__pet" src="assets/ember.webp" width="104" height="104" alt="">
+    <h2 class="pane__title" id="download-title">Download</h2>
+    <p class="hint">After that it updates itself: Settings › About › Update now.</p>
+    <ul class="rows">
+      <li class="row"><div class="row__text"><span class="row__name">Android <span class="tag">This device</span></span><span class="row__hint">For Android 9 and newer. Your phone will ask you to allow installing apps from your browser: that's expected.</span></div><a class="btn btn--small" data-os="android" href="https://github.com/whozdgt/streamline/releases/download/android-latest/Streamline-android.apk">Download<span class="sr"> for Android</span></a></li>
+      <li class="row"><div class="row__text"><span class="row__name">Windows <span class="tag">This device</span></span><span class="row__hint">For Windows 10 and 11. Windows may warn that it doesn't know the publisher yet, and PCs with Smart App Control turned on won't run it until Streamline is signed.</span></div><a class="btn btn--small" data-os="windows" href="https://github.com/whozdgt/streamline/releases/download/windows-latest/Streamline-Setup.exe">Download<span class="sr"> for Windows</span></a></li>
+      <li class="row"><div class="row__text"><span class="row__name">Mac <span class="tag">This device</span></span><span class="row__hint">The first time, right-click Streamline and choose Open.</span></div><a class="btn btn--small" data-os="mac" href="https://github.com/whozdgt/streamline/releases/download/apple-latest/Streamline-mac.dmg">Download<span class="sr"> for Mac</span></a></li>
+      <li class="row"><div class="row__text"><span class="row__name">Linux <span class="tag">This device</span></span><span class="row__hint">A package for Arch Linux.</span></div><a class="btn btn--small" data-os="linux" href="https://github.com/whozdgt/streamline/releases/download/linux-latest/streamline-x86_64.pkg.tar.zst">Download<span class="sr"> for Linux</span></a></li>
+      <li class="row"><div class="row__text"><span class="row__name">iPhone and iPad</span><span class="row__hint">Not in the App Store yet.</span></div></li>
+    </ul>
+  </section>
 </main>
 
-<script>
-// Pick the download for this device. Everything is in the list below anyway, so nothing is lost if this guesses wrong.
-(function () {
-  var ua = navigator.userAgent || "";
-  var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
-  var touchMac = /Mac/.test(platform) && navigator.maxTouchPoints > 1;      // iPads say they're Macs
-  var os = /Android/i.test(ua) ? "android"
-         : (/iPhone|iPad|iPod/.test(ua) || touchMac) ? "ios"
-         : /Win/i.test(platform) || /Windows/i.test(ua) ? "windows"
-         : /Mac/i.test(platform) || /Mac OS X/.test(ua) ? "mac"
-         : /Linux|X11|CrOS/i.test(platform + ua) ? "linux" : "";
-  var names = { android: "Android", windows: "Windows", mac: "Mac", linux: "Linux" };
-  var notes = {
-    android: "For Android 9 and newer. Your phone will ask you to allow installing apps from your browser: that's expected.",
-    windows: "For Windows 10 and 11. Windows may warn that it doesn't know the publisher yet, and PCs with Smart App Control turned on won't run it until Streamline is signed.",
-    mac: "For macOS. The first time, right-click Streamline and choose Open.",
-    linux: "A package for Arch Linux. On other Linux systems, see all downloads below."
-  };
-  var button = document.getElementById("get"), note = document.getElementById("get-note");
-  if (os === "ios") {
-    button.textContent = "See all downloads";
-    button.href = "#all";
-    note.textContent = "Streamline isn't on iPhone and iPad yet. It's on Android, Windows, Mac and Linux.";
-    return;
-  }
-  var link = os && document.querySelector('a[data-os="' + os + '"]');
-  if (!link) { button.textContent = "See all downloads"; button.href = "#all"; return; }
-  button.textContent = "Download for " + names[os];
-  button.href = link.href;
-  note.textContent = notes[os] + " Free, with no ads.";
-  link.parentNode.classList.add("this-device");
-})();
-</script>
+<footer>
+  <p>Streamline is free and open source (MIT).</p>
+  <nav aria-label="More pages"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete your account</a><a href="code-signing.html">Code signing</a><a href="https://github.com/whozdgt/streamline">Source code</a></nav>
+</footer>
+
+<nav class="bar glass" aria-label="Pages">
+  <a class="bar__item" href="#home" data-part="home" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19Z"/></svg><span class="bar__label"><span>Home</span></span></a>
+  <a class="bar__item" href="#inside" data-part="inside"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg><span class="bar__label"><span>Look inside</span></span></a>
+  <a class="bar__item" href="#download" data-part="download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.8 12 15.3l4.5-4.5M4.5 16.5v1.8a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.8"/></svg><span class="bar__label"><span>Download</span></span></a>
+  <a class="bar__item" href="support.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h11A2.5 2.5 0 0 1 20 7.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 3.5V17h-1A2.5 2.5 0 0 1 4 14.5v-7A2.5 2.5 0 0 1 6.5 5Z"/></svg><span class="bar__label"><span>Support</span></span></a>
+</nav>
 </body>
 </html>

@@ -2,21 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Code signing policy · Streamline</title>
+<meta name="description" content="How Streamline's Windows downloads are built and signed.">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
 </head>
-<body>
-<main>
-  <header>
-    <img src="icon.png" alt="">
-    <a href="index.html">Streamline</a>
-    <nav><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="code-signing.html">Code signing policy</a></nav>
-  </header>
-  <h1>Code signing policy</h1>
+<body data-spot="words">
+<div class="bg" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="top">
+  <a class="brand" href="index.html"><img src="icon.png" width="30" height="30" alt="">Streamline</a>
+  <a href="https://github.com/whozdgt/streamline">Source code</a>
+</header>
+
+<main id="main">
+  <h1 class="page__title">Code signing policy</h1>
   <p>Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by
   <a href="https://signpath.org">SignPath Foundation</a>.</p>
+
+  <div class="pane glass glass--text words">
   <p>Streamline's Windows program and installer are built from its
   <a href="https://github.com/whozdgt/streamline">public source code</a> by GitHub Actions, on GitHub-hosted machines
   only, and signed through SignPath. Builds of proposed changes (pull requests) are never signed. Until SignPath
@@ -44,8 +51,19 @@
   <p>Streamline only connects to other systems when you use a feature that needs them: the music servers you add, the
   optional Streamline account, lyrics and artist pictures, and checking for updates. The
   <a href="privacy.html">privacy policy</a> describes each one: what is sent, where to, and the setting that switches it off.</p>
-
-  <footer>Streamline is free and open source (MIT).</footer>
+  </div>
 </main>
+
+<footer>
+  <p>Streamline is free and open source (MIT).</p>
+  <nav aria-label="More pages"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete your account</a><a href="code-signing.html">Code signing</a><a href="https://github.com/whozdgt/streamline">Source code</a></nav>
+</footer>
+
+<nav class="bar glass" aria-label="Pages">
+  <a class="bar__item" href="index.html#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19Z"/></svg><span class="bar__label"><span>Home</span></span></a>
+  <a class="bar__item" href="index.html#inside"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg><span class="bar__label"><span>Look inside</span></span></a>
+  <a class="bar__item" href="index.html#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.8 12 15.3l4.5-4.5M4.5 16.5v1.8a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.8"/></svg><span class="bar__label"><span>Download</span></span></a>
+  <a class="bar__item" href="support.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h11A2.5 2.5 0 0 1 20 7.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 3.5V17h-1A2.5 2.5 0 0 1 4 14.5v-7A2.5 2.5 0 0 1 6.5 5Z"/></svg><span class="bar__label"><span>Support</span></span></a>
+</nav>
 </body>
 </html>
