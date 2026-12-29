@@ -2,44 +2,61 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Delete your Streamline account</title>
+<meta name="description" content="Delete your Streamline account and everything stored with it, without the app.">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
 </head>
-<body>
-<main>
-  <header>
-    <img src="icon.png" alt="">
-    <a href="index.html">Streamline</a>
-    <nav><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete account</a></nav>
-  </header>
+<body data-spot="words">
+<div class="bg" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to the page</a>
 
-  <h1>Delete your Streamline account</h1>
+<header class="top">
+  <a class="brand" href="index.html"><img src="icon.png" width="30" height="30" alt="">Streamline</a>
+  <a href="https://github.com/whozdgt/streamline">Source code</a>
+</header>
+
+<main id="main">
+  <h1 class="page__title">Delete your Streamline account</h1>
   <p>This deletes your account and everything stored with it, straight away: your profile, profile picture and
   banner, notes and their photos, points and pets, playlists saved to your account, follows, blocks, reports and listening status. Nothing is kept afterwards.
   Music files on your devices are not touched.</p>
-  <p class="muted">You can also do this in the app: open your profile and choose Delete account.</p>
 
-  <form class="card" id="form" autocomplete="off">
+  <p>You can also do this in the app: open your profile and choose Delete account.</p>
+
+  <form class="pane glass" id="form" autocomplete="off">
     <label for="user">Username</label>
     <input type="text" id="user" autocapitalize="none" spellcheck="false" required>
     <label for="pass">Password</label>
     <input type="password" id="pass" required>
     <label class="check"><input type="checkbox" id="sure" required> I understand this can't be undone.</label>
-    <button type="submit" id="go">Delete my account</button>
+    <button class="btn btn--bad" type="submit" id="go">Delete my account</button>
     <div id="status" role="status" aria-live="polite"></div>
   </form>
 
+  <div class="pane glass glass--text words">
   <h2>Can't sign in?</h2>
   <p>If you forgot your password, reset it in the app first: on the sign-in screen choose <strong>Forgot your
   password?</strong> and use the recovery code you saved. Without the code, <a href="https://github.com/whozdgt/streamline/issues/new?title=Delete%20my%20account">Open
   an issue on GitHub</a> titled "Delete my account" with your username only (never your password), or use the
   contact address on the app's store page. You may be asked to show that the account is yours, for example from a
   device where you are still signed in. The account is then deleted within 7 days.</p>
-
-  <footer>Your username and password go straight to Streamline's account service (Supabase) and are not stored by this page.</footer>
+  </div>
 </main>
+
+<footer>
+  <p>Your username and password go straight to Streamline's account service (Supabase) and are not stored by this page.</p>
+  <nav aria-label="More pages"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete your account</a><a href="https://github.com/whozdgt/streamline">Source code</a></nav>
+</footer>
+
+<nav class="bar glass" aria-label="Pages">
+  <a class="bar__item" href="index.html#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19Z"/></svg><span class="bar__label"><span>Home</span></span></a>
+  <a class="bar__item" href="index.html#inside"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg><span class="bar__label"><span>Look inside</span></span></a>
+  <a class="bar__item" href="index.html#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.8 12 15.3l4.5-4.5M4.5 16.5v1.8a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.8"/></svg><span class="bar__label"><span>Download</span></span></a>
+  <a class="bar__item" href="support.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h11A2.5 2.5 0 0 1 20 7.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 3.5V17h-1A2.5 2.5 0 0 1 4 14.5v-7A2.5 2.5 0 0 1 6.5 5Z"/></svg><span class="bar__label"><span>Support</span></span></a>
+</nav>
 <script>
 // The same steps the app takes (src/account.cpp): sign in, remove the pictures, then delete the account.
 const API = "https://mljdegznscdoctiizyij.supabase.co";

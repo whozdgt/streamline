@@ -2,22 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Streamline privacy policy</title>
+<meta name="description" content="What Streamline stores, what goes online, who it goes to and how to switch it off.">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
 </head>
-<body>
-<main>
-  <header>
-    <img src="icon.png" alt="">
-    <a href="index.html">Streamline</a>
-    <nav><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete account</a></nav>
-  </header>
+<body data-spot="words">
+<div class="bg" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to the page</a>
 
-  <h1>Privacy policy</h1>
-  <p class="muted">Last updated 28 December 2026. Applies to Streamline on Android, iPhone, iPad, Mac, Linux and Windows.</p>
+<header class="top">
+  <a class="brand" href="index.html"><img src="icon.png" width="30" height="30" alt="">Streamline</a>
+  <a href="https://github.com/whozdgt/streamline">Source code</a>
+</header>
 
+<main id="main">
+  <h1 class="page__title">Privacy policy</h1>
+  <p>Last updated 28 December 2026. Applies to Streamline on Android, iPhone, iPad, Mac, Linux and Windows.</p>
+
+  <div class="pane glass glass--text words">
   <p>Streamline is a music player for music you already have (files on your device, or a server you run yourself), with
   study tools: Pods, which sort your notes and match them to your exam board's specification, flashcards and to-dos.
   It has no ads, no analytics and no tracking, and nothing about you is sold or shared for advertising.</p>
@@ -26,7 +31,7 @@
   <p>You can use Streamline without an account. Your music, playlists, listening history, documents, pods, flashcards,
   to-dos, notes and their photos, points, pets and settings then stay on your device. <strong>Your documents are never uploaded:</strong> Pods read and sort them
   on your device, and the AI that does it runs on your device too. The only things that leave it are these, and each can be switched off in Settings:</p>
-  <div class="table-wrap"><table>
+  <div class="table"><table>
     <tr><th>Feature</th><th>What is sent</th><th>To</th><th>Setting</th></tr>
     <tr><td>Lyrics</td><td>The playing song's title, artist, album and length</td><td><a href="https://lrclib.net">lrclib.net</a></td><td>Look › Lyrics and pictures</td></tr>
     <tr><td>Artist pictures</td><td>Artist names</td><td><a href="https://www.deezer.com">Deezer</a>'s public API</td><td>Look › Lyrics and pictures</td></tr>
@@ -107,8 +112,19 @@
   <a href="https://formspree.io">Formspree</a>, which passes them on by email. A message holds what you write, the topic you pick and,
   only if you give it, your email address so you can get a reply. It is used only to read and answer your message, and is deleted
   once it has been dealt with.</p>
-
-  <footer>Streamline is open source: <a href="https://github.com/whozdgt/streamline">github.com/whozdgt/streamline</a></footer>
+  </div>
 </main>
+
+<footer>
+  <p>Streamline is free and open source (MIT).</p>
+  <nav aria-label="More pages"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete your account</a><a href="https://github.com/whozdgt/streamline">Source code</a></nav>
+</footer>
+
+<nav class="bar glass" aria-label="Pages">
+  <a class="bar__item" href="index.html#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19Z"/></svg><span class="bar__label"><span>Home</span></span></a>
+  <a class="bar__item" href="index.html#inside"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg><span class="bar__label"><span>Look inside</span></span></a>
+  <a class="bar__item" href="index.html#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.8 12 15.3l4.5-4.5M4.5 16.5v1.8a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.8"/></svg><span class="bar__label"><span>Download</span></span></a>
+  <a class="bar__item" href="support.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h11A2.5 2.5 0 0 1 20 7.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 3.5V17h-1A2.5 2.5 0 0 1 4 14.5v-7A2.5 2.5 0 0 1 6.5 5Z"/></svg><span class="bar__label"><span>Support</span></span></a>
+</nav>
 </body>
 </html>
