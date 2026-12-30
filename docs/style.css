@@ -20,7 +20,6 @@
   --chip: rgba(22, 163, 74, 0.16);
   --button: rgba(22, 163, 74, 0.24);
   --button-line: transparent;
-  --picked: rgba(255, 255, 255, 0.12);
   --hover: rgba(27, 204, 92, 0.09);
   --over: rgba(255, 255, 255, 0.10);
   --line: rgba(150, 255, 200, 0.12);
@@ -62,7 +61,6 @@
     --chip: rgba(0, 0, 0, 0.08);
     --button: transparent;
     --button-line: #000000;
-    --picked: rgba(0, 0, 0, 0.12);
     --hover: rgba(0, 0, 0, 0.06);
     --over: rgba(0, 0, 0, 0.08);
     --line: rgba(0, 0, 0, 0.11);
@@ -93,7 +91,6 @@
   --chip: rgba(0, 0, 0, 0.08);
   --button: transparent;
   --button-line: #000000;
-  --picked: rgba(0, 0, 0, 0.12);
   --hover: rgba(0, 0, 0, 0.06);
   --over: rgba(0, 0, 0, 0.08);
   --line: rgba(0, 0, 0, 0.11);
@@ -313,30 +310,18 @@ html:not(.js) .bar__item[aria-current] { background: var(--pill); color: var(--o
 .hero .hint { margin-top: 14px; max-width: 34em; }
 
 /* ---- Home: look inside ---- */
-.inside { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 40px; padding: 30px 34px; }
-.inside__pick { align-self: center; }
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 18px -8px 0; padding: 0; border: 0; min-width: 0; }
-.tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 12px 4px 10px; border-radius: 18px; cursor: pointer; }
-.tile input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.tile:hover { background: var(--hover); }
-.tile:has(input:checked) { background: var(--picked); }
-.tile:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-.tile__icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 15px; background: linear-gradient(155deg, var(--a), var(--b)); transition: transform 260ms var(--spring); }
-.tile:hover .tile__icon { transform: scale(1.06); }
-.tile__icon svg { width: 30px; height: 30px; fill: none; stroke: #ffffff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.tile__icon img { display: block; width: 48px; height: 48px; }
-.tile__name { text-align: center; font-size: 13px; line-height: 1.3; font-weight: 500; }
-html:not(.js) .tiles { display: none; }
+.inside { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 48px; padding: 30px 34px 30px 48px; }
 html:not(.js) .with-js, .js .no-js { display: none; }
 
-.parts { margin-top: 22px; }
-.part + .part { margin-top: 16px; }
-.part h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
-.part p { margin-top: 4px; color: var(--ink-soft); max-width: 32em; }
-/* The words sit in one spot, so picking a longer one never moves the page. */
+.part + .part { margin-top: 18px; }
+.part :is(h2, h3) { font: 700 clamp(34px, 4.6vw, 52px)/1.06 var(--name); letter-spacing: -0.03em; }
+.part p { margin-top: 14px; font-size: 17px; line-height: 1.55; color: var(--ink-soft); max-width: 25em; }
+html:not(.js) .part h3 { font-size: 22px; }
+html:not(.js) .part p { margin-top: 4px; }
+/* The words sit in one spot, so a longer one never moves the phone. */
 .js .parts { display: grid; }
-.js .part { grid-area: 1 / 1; margin: 0; visibility: hidden; opacity: 0; }
-.js .part.is-on { visibility: visible; opacity: 1; transition: opacity 320ms; }
+.js .part { grid-area: 1 / 1; margin: 0; visibility: hidden; opacity: 0; transform: translateY(8px); }
+.js .part.is-on { visibility: visible; opacity: 1; transform: none; transition: opacity 320ms, transform 420ms var(--ease); }
 
 .inside__phone { display: flex; flex-direction: column; align-items: center; }
 .device { position: relative; width: 326px; max-width: 100%; aspect-ratio: 326 / 694; padding: 8px; border-radius: 48px; background: #050706; box-shadow: inset 0 0 0 1.5px #5d6964, inset 0 0 0 3px #1b211e, 0 24px 50px -18px rgba(0, 0, 0, 0.55); }
@@ -427,16 +412,19 @@ form .btn { margin-top: 20px; }
   .hero { flex-direction: column-reverse; gap: 44px; padding: 22px 0 56px; }
   .hero__text { max-width: 520px; width: 100%; }
   .hero__art { width: min(248px, 62vw); margin-inline: 0; }
-  .inside { grid-template-columns: minmax(0, 1fr); padding: 22px 20px 28px; justify-items: center; }
-  .inside__pick { width: 100%; }
-  .inside__phone { width: 100%; margin-top: 18px; }
+  .inside { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 22px 20px 28px; justify-items: center; scroll-margin-top: 6px; }
+  .inside__words { width: 100%; }
+  .inside__phone { width: 100%; }
+  .part :is(h2, h3) { font-size: 28px; }
+  .part p { margin-top: 5px; font-size: 15px; line-height: 1.45; max-width: 34em; }
+  /* Small enough that the words and the whole phone are on the screen together. */
+  .device { width: clamp(280px, (100vh - 180px) * 0.47, 326px); }
+  @supports (height: 1svh) { .device { width: clamp(280px, (100svh - 180px) * 0.47, 326px); } }
 }
 @media (max-width: 480px) {
   main { padding-inline: 16px; }
   .top { padding-inline: 18px; }
   .pane { padding: 20px; }
-  .tile__icon { width: 50px; height: 50px; }
-  .tile__name { font-size: 12px; }
   .hero__actions .btn { flex: 1 1 auto; }
   .seg { width: 100%; }
   .seg label { flex: 1 1 auto; text-align: center; }

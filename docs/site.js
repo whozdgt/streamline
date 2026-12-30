@@ -128,16 +128,11 @@
     if (document.fonts) document.fonts.ready.then(show);
   }
 
+  // The words beside the working phone: "Look inside!" until someone touches it, then the part they're on (demo.js says which).
   function setUpParts() {
-    const tiles = document.querySelector(".tiles");
-    if (!tiles) return;
-    function show() {
-      const name = tiles.querySelector("input:checked").value;
-      for (const n of document.querySelectorAll("[data-show]")) n.classList.toggle("is-on", n.dataset.show === name);
-    }
-    tiles.addEventListener("change", show);
-    document.addEventListener("streamline:part", show);      // moved about on the phone itself (demo.js)
-    show();
+    document.addEventListener("streamline:part", (e) => {
+      for (const n of document.querySelectorAll("[data-show]")) n.classList.toggle("is-on", n.dataset.show === e.detail);
+    });
   }
 
   // Point the big button at the download for this device. Every download is in the list below anyway,

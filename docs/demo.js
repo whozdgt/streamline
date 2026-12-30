@@ -236,17 +236,14 @@
     field.focus({ preventScroll: true });
   }
 
-  // which part of the app is showing, for the tiles beside the phone
-  function tell(part) {
-    const radio = document.querySelector('.tiles input[value="' + part + '"]');
-    if (radio && !radio.checked) { radio.checked = true; document.dispatchEvent(new Event("streamline:part")); }
-  }
+  // which part of the app someone is on, for the words beside the phone (site.js)
+  const tell = (part) => document.dispatchEvent(new CustomEvent("streamline:part", { detail: part || here() }));
+  const here = () => (sheet ? (sheet === "player" ? "music" : sheet) : detail ? "music" : tab === "library" ? "music" : tab === "study" ? studyTab : tab);
   let studyTab = "cards";
-  const partOf = { home: () => "home", library: () => "music", todos: () => "todos", study: () => studyTab, friends: () => "home", search: () => "home" };
 
   function go(k, quiet) {
     closeDetail();
-    if (k === tab) { pages[k].scrollTo({ top: 0, behavior: "smooth" }); if (k === "library" && wheel.open && !quiet) setOpen(false); return; }
+    if (k === tab) { if (!quiet) tell(); pages[k].scrollTo({ top: 0, behavior: "smooth" }); if (k === "library" && wheel.open && !quiet) setOpen(false); return; }
     const order = TABS.findIndex((t) => t[0] === k), was = TABS.findIndex((t) => t[0] === tab);
     for (const [n, p] of Object.entries(pages)) { p.classList.toggle("on", n === k); p.classList.remove("come"); p.inert = n !== k; }
     const p = pages[k];
@@ -257,7 +254,7 @@
     if (k === "home") drawHome();
     if (k === "search") drawSearch();
     if (k === "library") sizeLibrary();
-    if (!quiet) tell(partOf[k]());
+    if (!quiet) tell();
   }
 
   const sheets = {};
@@ -267,14 +264,14 @@
     const s = sheets[k];
     if (s.draw) s.draw();
     s.inert = false; s.scrollTop = 0; s.classList.add("on");
-    if (!quiet && (k === "focus" || k === "pets")) tell(k);
+    if (!quiet) tell();
   }
   function closeSheet(quiet) {
     if (!sheet) return;
     const s = sheets[sheet];
     s.classList.remove("on"); s.inert = true; sheet = "";
     if (tab === "home") drawHome();
-    if (!quiet) tell(partOf[tab]());
+    if (!quiet) tell();
   }
   app.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
@@ -325,7 +322,7 @@
     const n = np.words.children.length, at = Math.min(n - 1, Math.floor((song.at % 40) / 40 * n));
     [...np.words.children].forEach((p, i) => p.classList.toggle("now", i === at));
   }
-  const songRow = (t, queue, i) => h("button.a-song" + (now() === t ? ".on" : ""), { "data-t": t.title, onclick: () => (now() === t ? openSheet("player") : play(queue, i)) },
+  const songRow = (t, queue, i) => h("button.a-song" + (now() === t ? ".on" : ""), { "data-t": t.title, onclick: () => { if (now() === t) openSheet("player"); else { play(queue, i); if (!sheet) tell("music"); } } },
     h("span.a-grow", h("b.a-one", t.title), h("span.a-one.a-soft.a-small", { style: "display:block" }, t.al.artist)), h("span.a-soft.a-time", { style: "font-size:13px" }, clock(t.len)), h("span.a-bars", { "aria-hidden": "true" }, h("i"), h("i"), h("i")));
 
   const np = {};      // what's on the player: its cover, words and slider
@@ -498,10 +495,11 @@
     detail.style.setProperty("--dir", 1);
     app.insertBefore(detail, fade);
     growFrom(detail.querySelector(".a-cover"), from);
+    tell();
   }
   function closeDetail() {
     if (!detail) return;
-    const d = detail; detail = null; d.inert = true;
+    const d = detail; detail = null; d.inert = true; tell();
     if (still.matches) d.remove(); else d.animate([{ opacity: 1 }, { opacity: 0, transform: "translateX(40px)" }], { duration: 200, easing: "ease-in", fill: "forwards" }).onfinish = () => d.remove();
   }
 
@@ -691,7 +689,7 @@
   function openStudy(k, quiet) {
     const was = STUDY.findIndex((s) => s[0] === studyTab), i = STUDY.findIndex((s) => s[0] === k); studyTab = k; studyTitle.textContent = STUDY[i][1];
     studyTabs.forEach((b, j) => b.classList.toggle("on", j === i));
-    ({ cards: drawDecks, pods: drawPods, notes: drawNotes })[k](i >= was ? 1 : -1); if (!quiet) tell(k);
+    ({ cards: drawDecks, pods: drawPods, notes: drawNotes })[k](i >= was ? 1 : -1); if (!quiet) tell();
   }
   const dueIn = (d) => d.cards.filter((c) => c.due);
   function drawDecks(dir) {
@@ -885,23 +883,6 @@
   go("home", true);
   document.querySelector(".device").classList.add("works");
   new IntersectionObserver((e) => app.classList.toggle("asleep", !e[0].isIntersecting && !app.closest(".full"))).observe(frame);
-
-  // a tile beside the phone opens that part on it
-  function openPart(k) {
-    if (sheet && sheet !== k) closeSheet(true);
-    if (k === "home") go("home", true);
-    else if (k === "music") { go("library", true); if (!(wheel.open && secKey() === "playlists")) openSection("playlists"); }
-    else if (k === "todos") go("todos", true);
-    else if (k === "focus" || k === "pets") openSheet(k, true);
-    else { openStudy(k, true); go("study", true); }
-  }
-  const tiles = document.querySelector(".tiles");
-  if (tiles) tiles.addEventListener("click", (e) => {      // click, not change: the tile you're on takes you back there too
-    if (!e.target.matches("input")) return;
-    openPart(e.target.value);
-    const r = frame.getBoundingClientRect();      // on a phone it's further down the page: bring it up if most of it is out of sight
-    if (r.bottom - innerHeight > r.height * 0.4) scrollTo({ top: scrollY + r.top - Math.max(16, (innerHeight - r.height) / 2), behavior: still.matches ? "auto" : "smooth" });
-  });
 
   // the site's own bar steps aside when it would sit on the phone's
   const bar = document.querySelector(".bar"); let due = false;
