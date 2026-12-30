@@ -237,12 +237,9 @@
   }
 
   // which part of the app is showing, for the tiles beside the phone
-  function tell(part) {
-    const radio = document.querySelector('.tiles input[value="' + part + '"]');
-    if (radio && !radio.checked) { radio.checked = true; document.dispatchEvent(new Event("streamline:part")); }
-  }
+  const tell = (part) => document.dispatchEvent(new CustomEvent("streamline:part", { detail: part }));
   let studyTab = "cards";
-  const partOf = { home: () => "home", library: () => "music", todos: () => "todos", study: () => studyTab, friends: () => "home", search: () => "home" };
+  const partOf = { home: () => "home", library: () => "music", todos: () => "todos", study: () => studyTab, friends: () => "", search: () => "" };
 
   function go(k, quiet) {
     closeDetail();
@@ -271,10 +268,10 @@
   }
   function closeSheet(quiet) {
     if (!sheet) return;
-    const s = sheets[sheet];
+    const s = sheets[sheet], had = sheet === "focus" || sheet === "pets";
     s.classList.remove("on"); s.inert = true; sheet = "";
     if (tab === "home") drawHome();
-    if (!quiet) tell(partOf[tab]());
+    if (had && !quiet) tell(tab === "home" ? "" : partOf[tab]());
   }
   app.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
@@ -895,13 +892,7 @@
     else if (k === "focus" || k === "pets") openSheet(k, true);
     else { openStudy(k, true); go("study", true); }
   }
-  const tiles = document.querySelector(".tiles");
-  if (tiles) tiles.addEventListener("click", (e) => {      // click, not change: the tile you're on takes you back there too
-    if (!e.target.matches("input")) return;
-    openPart(e.target.value);
-    const r = frame.getBoundingClientRect();      // on a phone it's further down the page: bring it up if most of it is out of sight
-    if (r.bottom - innerHeight > r.height * 0.4) scrollTo({ top: scrollY + r.top - Math.max(16, (innerHeight - r.height) / 2), behavior: still.matches ? "auto" : "smooth" });
-  });
+  document.addEventListener("streamline:open", (e) => openPart(e.detail || "home"));
 
   // the site's own bar steps aside when it would sit on the phone's
   const bar = document.querySelector(".bar"); let due = false;
