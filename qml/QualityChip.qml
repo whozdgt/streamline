@@ -5,8 +5,9 @@ Item {
     property string line1
     property string line2
     readonly property color pri: settings.ink
-    width: 104
-    height: col.implicitHeight + (settings.round ? 10 : 4)
+    // (implicit sizes: the player bar's row centres it by them)
+    implicitWidth: Math.max(104, col.x + col.implicitWidth + (settings.round ? 11 : 0))
+    implicitHeight: col.implicitHeight + (settings.round ? 10 : 4)
 
     Rectangle {      // Classic: a stripe of accent; Midnight: a soft pill
         width: settings.round ? parent.width : 3

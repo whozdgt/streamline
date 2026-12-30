@@ -50,11 +50,11 @@ ColumnLayout {
         Column {
             y: 10; width: 112
             Repeater {
-                model: ["Home", "Songs", "Albums"]
+                model: ["Home", "Music", "Notes"]
                 Rectangle {
                     id: navRow
                     required property string modelData
-                    readonly property bool on: modelData === "Songs"
+                    readonly property bool on: modelData === "Music"
                     width: 112; height: 28
                     color: on ? settings.hiSel : "transparent"
                     Rectangle { visible: navRow.on; width: 3; height: parent.height; color: settings.accent }
@@ -70,7 +70,7 @@ ColumnLayout {
         Rectangle { x: 112; width: 1; height: parent.height; color: Qt.rgba(root.pri.r, root.pri.g, root.pri.b, 0.15) }
         Column {
             x: 128; y: 12; width: parent.width - 140; spacing: 8
-            Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Songs"; font.pixelSize: Math.round(13 * fonts.scale); font.weight: Font.DemiBold; color: root.pri }
+            Text { font.family: fonts.family; textFormat: Text.PlainText; text: "Music"; font.pixelSize: Math.round(13 * fonts.scale); font.weight: Font.DemiBold; color: root.pri }
             Rectangle {
                 width: parent.width; height: 38
                 color: settings.hiSel

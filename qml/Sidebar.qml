@@ -69,10 +69,11 @@ Rectangle {
                     Text { font.family: fonts.family; textFormat: Text.PlainText; id: cnt; anchors.centerIn: parent; text: social.requestCount; font.pixelSize: Math.round(11 * fonts.scale); color: settings.onInk }
                 }
             }
-            NavItem { width: parent.width; sub: true; text: "Songs"; active: root.view === "songs"; onClicked: root.select("songs") }
-            NavItem { width: parent.width; sub: true; text: "Albums"; active: root.view === "albums"; onClicked: root.select("albums") }
-            NavItem { width: parent.width; sub: true; text: "Artists"; active: root.view === "artists"; onClicked: root.select("artists") }
-            NavItem { width: parent.width; sub: true; text: "Playlists"; active: root.view === "playlists"; onClicked: root.select("playlists") }
+            NavItem {      // songs, albums, artists and playlists, on the Library's wheel (LibraryWheel)
+                width: parent.width; text: "Music"
+                active: root.view === "songs" || root.view === "albums" || root.view === "artists" || root.view === "playlists"
+                onClicked: root.select("library")
+            }
             Text {
                 font.family: fonts.family
                 textFormat: Text.PlainText

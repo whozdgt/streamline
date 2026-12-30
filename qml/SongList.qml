@@ -12,12 +12,18 @@ ListView {
     readonly property color pri: settings.ink
     readonly property color muted: settings.round ? settings.inkSoft : Qt.rgba(pri.r, pri.g, pri.b, 0.72)
     readonly property bool showHeader: settings.round && library.filterKind !== ""
+    // the header arrives above the songs and grows as it's laid out: until it's scrolled, the page stays at the top of the cover
+    property bool fresh: true
+    onShowHeaderChanged: { fresh = true; Qt.callLater(list.toTop) }
+    onMovementStarted: fresh = false
+    function toTop() { if (fresh && showHeader) positionViewAtBeginning() }
 
     // Midnight: an album, artist or playlist page starts with its cover, name, Shuffle and Play
     header: Item {
         width: ListView.view ? ListView.view.width : 0
         height: list.showHeader ? albumHead.implicitHeight : 0
         visible: list.showHeader
+        onHeightChanged: Qt.callLater(list.toTop)
         AlbumHeader { id: albumHead; width: parent.width; visible: list.showHeader }
     }
 

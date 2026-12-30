@@ -65,7 +65,7 @@ Releases are made by pushing a tag such as `v0.6.1`; the version must match `pro
 Sidebar → SOURCES → **Add a server…**, or Settings → Library. Pick Navidrome / Subsonic or Jellyfin, enter the address, username and password.
 
 - Songs play as the **original files**, never re-encoded, with the same quality badges.
-- "All sources / This computer / your server" filters Songs, Albums and Artists. A small cloud marks streamed music.
+- "All sources / This computer / your server" filters Songs, Albums and Artists in Music. A small cloud marks streamed music.
 - The song list is saved on this computer so the library opens instantly; it refreshes on start and every few hours, or press Sync now.
 - Your password is not saved. Navidrome/Subsonic keeps a one-way sign-in token and Jellyfin an access token, in a private file only your user can read.
 - Servers on your own network with a self-signed certificate: turn on "Allow a self-signed certificate". The first certificate you accept is remembered and a different one later is refused.
@@ -73,7 +73,7 @@ Sidebar → SOURCES → **Add a server…**, or Settings → Library. Pick Navid
 
 ## What works
 
-- Songs, Albums and Artists views; click a song to play, click an album or artist to filter. Cover Flow carousels.
+- Music (Library on a phone): Songs, Albums, Artists and Playlists on one big wheel. Drag it, use its arrows, the mouse wheel or the arrow keys, and click a section to open it. Click a song to play it, an album or artist to see its songs; playlists are CDs in a rack.
 - Format column (e.g. `FLAC 24/96`), green marker on Hi-Res tracks, quality readout in the player bar and expanded player.
 - Local playlists. Search with suggestions.
 - Settings (gear, top right) has five sections: Library, Sound, Look, Home and About, plus a search box that finds any setting. Look has the interface size (80–150%), frosted glass, album-colour glow, theme colours, lyrics, and square cover or spinning record. With the record style, turn the record in the full-screen player with your finger or mouse: clockwise speeds the song up, anticlockwise slows it down, and letting go eases it back.

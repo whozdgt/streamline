@@ -237,7 +237,11 @@ jobs:
           shot lib-small 360x780 "$M2 --set startView=albums --set startPlay=true"
           shot lib-small-classic 360x780 "$M2 --set startView=songs --set theme=classic --set startSources=true"
           shot lib-tab 393x852 "$M2 --set startView=library --set libSection=playlists --set theme=classic"
-          shot lib-desktop 1280x800 "--music /tmp/music3 --set startView=albums"
+          shot pc-music 1040x640 "--music /tmp/music3 --set startView=songs"
+          shot pc-music-classic 1040x640 "--music /tmp/music3 --set startView=songs --set theme=classic"
+          shot pc-albums 1280x800 "--music /tmp/music3 --set startView=albums --set startLibOpen=true --set startPlay=true"
+          shot pc-playlists 1040x640 "--music /tmp/music3 --set startView=playlists --set startLibOpen=true --set rackKey=rainy" "$PL"
+          shot pc-playlists-small 860x520 "--music /tmp/music3 --set startView=playlists --set startLibOpen=true --set theme=classic --set startPlay=true" "$PL"
           shot home-midnight 393x852 "--mobile"
 
       - uses: actions/upload-artifact@v4
