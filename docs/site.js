@@ -128,23 +128,11 @@
     if (document.fonts) document.fonts.ready.then(show);
   }
 
-  // The tiles: nothing is picked at first. Pressing one says what it is, and pressing it again puts it away.
+  // The words beside the working phone: "Look inside!" until someone touches it, then the part they're on (demo.js says which).
   function setUpParts() {
-    const tiles = document.querySelector(".tiles");
-    if (!tiles) return;
-    let picked = "";
-    function show(name) {
-      picked = name;
-      for (const n of tiles.querySelectorAll("input")) n.checked = n.value === name;
-      for (const n of document.querySelectorAll("[data-show]")) n.classList.toggle("is-on", n.dataset.show === name);
-    }
-    tiles.addEventListener("click", (e) => {      // the arrow keys come through here too
-      if (!e.target.matches("input")) return;
-      show(e.target.value === picked ? "" : e.target.value);
-      document.dispatchEvent(new CustomEvent("streamline:open", { detail: picked }));      // the phone goes there (demo.js)
+    document.addEventListener("streamline:part", (e) => {
+      for (const n of document.querySelectorAll("[data-show]")) n.classList.toggle("is-on", n.dataset.show === e.detail);
     });
-    document.addEventListener("streamline:part", (e) => show(e.detail));      // moved about on the phone itself (demo.js)
-    show("");
   }
 
   // Point the big button at the download for this device. Every download is in the list below anyway,
