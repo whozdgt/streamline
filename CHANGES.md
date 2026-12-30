@@ -1,3 +1,11 @@
+# Streamline 0.9.16: the Library's wheel comes to computers
+- **One place for your music.** On a computer, Songs, Albums, Artists and Playlists are now one page called Music, with the same big wheel as the phone app, drawn to fit your window. Click a picture to open it, and click its name or press Esc to close it.
+- **The CD rack too.** Open Playlists to get the rack and your row of CDs. Click a CD in the rack, or the one in the middle of the row, to put it in the player. Click its name to see what's on it.
+- **Turn it your way.** Drag the wheel, use its arrows, scroll your mouse wheel, or press the left and right arrow keys.
+- **Back to where you were.** Leaving an album, artist or playlist takes you back to the section you opened it from, on phones as well.
+- **Album covers in full.** On a computer in Midnight, an album's page no longer opens with the top of its cover cut off.
+- **A tidier player bar on computers.** The sound quality label sits in the middle of the bar again, and a small window shows more of the song's progress line.
+
 # Streamline 0.9.15: newer, safer parts on Android
 - **Newer building blocks.** The Android app now uses Qt 6.12, a long-term version, and OpenSSL 3.5, which gets security fixes until 2030. The old ones had stopped getting them.
 - **Back goes back everywhere.** The Back button and swipe take you up one step wherever you are, even with the cursor in a text box. On Home, Back now puts Streamline in the background instead of closing it, so it opens again where you left it.

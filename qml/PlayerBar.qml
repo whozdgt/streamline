@@ -59,7 +59,7 @@ Rectangle {
             }
         }
         QualityChip {
-            visible: settings.badges && player.hasTrack && !root.compact
+            visible: settings.badges && player.hasTrack && !root.compact && root.width > 660      // a small window: room for the progress line instead
             line1: player.hires ? "HI-RES (fancy) " + player.codec : player.codec
             line2: player.quality
         }

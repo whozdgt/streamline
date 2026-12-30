@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import QtQuick.Effects
 
-// Phones, the Library's Playlists: a tall CD rack, one disc for each playlist, with a glass reader on a bar down its
+// The Library's Playlists: a tall CD rack, one disc for each playlist, with a glass reader on a bar down its
 // left side. go(i) moves the reader to disc i in steps: the glass over the disc it is on shrinks away, the ring over
 // the disc's centre pushes back into the arm's end, the arm pulls back into the bar, the reader travels (the rack
 // scrolls only if it has to), then the arm pushes out, the ring pushes out of it, the glass grows over the new disc,
@@ -21,7 +21,8 @@ Item {
     property real scroll: 0
     property int fresh: -1                  // a disc that has just been added drops in
     property int goal: 0
-    signal swiped(int i)                    // a swipe up or down the rack: the disc it lands on
+    property bool clicks: false             // a computer: clicking a disc picks it
+    signal swiped(int i)                    // a swipe up or down the rack, or a click: the disc it lands on
     signal arrived(int i)                   // the reader has settled on a disc and lit up
     readonly property int count: discs.length
     readonly property color readerC: count > 0 ? discs[Math.min(at, count - 1)].colour : "#4ade80"
@@ -355,10 +356,15 @@ Item {
         anchors.fill: parent
         property real y0: 0
         preventStealing: true
+        cursorShape: root.clicks ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: (m) => y0 = m.y
         onReleased: (m) => {
             const dy = m.y - y0
-            if (Math.abs(dy) < 24) return
+            if (Math.abs(dy) < 24) {
+                const i = Math.round((m.y - root.scroll - root.centreY(0)) / root.step)
+                if (root.clicks && i >= 0 && i < root.count && i !== root.sel) root.swiped(i)
+                return
+            }
             const steps = Math.min(4, Math.max(1, Math.round(Math.abs(dy) / 70)))
             root.swiped(Math.max(0, Math.min(root.count - 1, root.sel + (dy < 0 ? steps : -steps))))
         }

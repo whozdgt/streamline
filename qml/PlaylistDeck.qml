@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 
-// Phones, the Library's Playlists, under the CD rack: the player's display (which playlist is in it, out of how
+// The Library's Playlists, under the CD rack: the player's display (which playlist is in it, out of how
 // many), a row of the playlists' CDs and the + New playlist button. Swipe the row sideways to browse; swipe the CD in
 // the middle up, or tap it, and it flies up into the player (inserted). Tap the name under it to open the playlist.
 Item {
@@ -13,6 +13,14 @@ Item {
     signal openRequested(int i)
     signal addRequested()
     property bool compact: false            // not much room: the display on one line
+    property bool wide: false               // a computer or a tablet: more of the CDs show either side of the middle one
+    property bool tight: false              // the smallest window: everything a little closer together
+    property bool rolls: wide                // the mouse wheel goes along the CDs (not when the page itself scrolls)
+    property real disc: 72                  // how big the CD in the middle is
+    readonly property real k: disc / 72
+    readonly property int reach: wide ? Math.max(2, Math.min(5, Math.floor((width / 2 - disc / 2) / (70 * k)))) : 2
+    readonly property bool mouse: wide && !settings.mobile
+    function go(step) { browse = Math.max(0, Math.min(count - 1, browse + step)) }
     readonly property int count: discs.length
     implicitHeight: col.implicitHeight
     // how tall it is with the display on three lines, worked out without asking how it's showing now: that depends on this
@@ -32,12 +40,12 @@ Item {
     Column {
         id: col
         width: parent.width
-        spacing: 8
+        spacing: root.tight ? 4 : 8
 
         Rectangle {      // the display: dark with green digits on Midnight; on Classic it blends into the page
             id: display
             anchors.horizontalCenter: parent.horizontalCenter
-            width: root.midnight ? (root.compact ? line : tall).implicitWidth + 24 : parent.width
+            width: root.midnight ? (root.compact ? line : tall).implicitWidth + 24 : root.wide ? Math.min(parent.width, 360) : parent.width
             height: root.compact ? line.implicitHeight + 10 : tall.implicitHeight + 20
             radius: root.midnight ? 8 : 0
             color: root.midnight ? "#0f0e15" : "transparent"
@@ -69,7 +77,7 @@ Item {
         Item {      // the row of CDs
             id: row
             width: parent.width
-            height: 84
+            height: 84 * root.k
             Repeater {
                 id: cds
                 model: root.discs
@@ -80,22 +88,22 @@ Item {
                     readonly property int o: index - root.browse
                     readonly property int a: Math.abs(o)
                     readonly property bool mid: o === 0
-                    x: row.width / 2 - 36 + o * 70
+                    x: row.width / 2 - root.disc / 2 + o * 70 * root.k
                     y: 8 + (mid ? -2 : 6)
-                    width: 72; height: 72
+                    width: root.disc; height: root.disc
                     scale: mid ? 1 : 0.62
-                    opacity: a > 2 ? 0 : mid ? 1 : a === 2 ? 0.3 : 0.55
+                    opacity: a > root.reach ? 0 : mid ? 1 : a === root.reach ? 0.3 : 0.55
                     z: 10 - a
-                    visible: a <= 3
+                    visible: a <= root.reach + 1
                     Behavior on x { NumberAnimation { duration: 450; easing.type: Easing.BezierSpline; easing.bezierCurve: root.bezierSoft } }
                     Behavior on y { NumberAnimation { duration: 450; easing.type: Easing.BezierSpline; easing.bezierCurve: root.bezierSoft } }
                     Behavior on scale { NumberAnimation { duration: 450; easing.type: Easing.BezierSpline; easing.bezierCurve: root.bezierSoft } }
                     Behavior on opacity { NumberAnimation { duration: 350 } }
                     Item {      // flies up into the player, then a copy settles back into the row
                         id: fx
-                        width: 72; height: 72
+                        width: root.disc; height: root.disc
                         Rectangle {      // a soft shadow under the CD in the middle
-                            x: 2; y: 8; width: 68; height: 68; radius: 34
+                            x: 2; y: 8; width: root.disc - 4; height: width; radius: width / 2
                             opacity: cd.mid ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: 300 } }
                             gradient: Gradient {
@@ -106,7 +114,7 @@ Item {
                             color: "transparent"
                             layer.enabled: true
                             layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 24; autoPaddingEnabled: true }
-                            Rectangle { anchors.fill: parent; radius: 34; color: "#73000000" }
+                            Rectangle { anchors.fill: parent; radius: width / 2; color: "#73000000" }
                         }
                         CdDisc {
                             anchors.fill: parent
@@ -165,6 +173,7 @@ Item {
                 anchors.fill: parent
                 anchors.topMargin: -10
                 preventStealing: true
+                cursorShape: root.wide ? Qt.PointingHandCursor : Qt.ArrowCursor
                 property real x0: 0
                 property real y0: 0
                 onPressed: (m) => { x0 = m.x; y0 = m.y }
@@ -173,12 +182,13 @@ Item {
                     if (dy < -28 && Math.abs(dy) > Math.abs(dx)) { root.insert(); return }
                     if (Math.abs(dx) >= 24) {
                         const steps = Math.min(3, Math.max(1, Math.round(Math.abs(dx) / 60)))
-                        root.browse = Math.max(0, Math.min(root.count - 1, root.browse + (dx < 0 ? steps : -steps)))
+                        root.go(dx < 0 ? steps : -steps)
                         return
                     }
-                    const o = Math.round((m.x - row.width / 2) / 70)
+                    const o = Math.round((m.x - row.width / 2) / (70 * root.k))
+                    if (Math.abs(o) > root.reach) return
                     if (o === 0) root.insert()
-                    else root.browse = Math.max(0, Math.min(root.count - 1, root.browse + o))
+                    else root.go(o)
                 }
             }
         }
@@ -209,7 +219,8 @@ Item {
                 font.family: fonts.family
                 textFormat: Text.PlainText
                 readonly property bool inPlayer: root.browse === root.playing
-                text: inPlayer ? "In the player · tap the name to open it" : (root.count ? root.discs[Math.min(root.browse, root.count - 1)].sub + " · swipe up to play" : "")
+                text: inPlayer ? "In the player · " + (root.mouse ? "click" : "tap") + " the name to open it"
+                    : (root.count ? root.discs[Math.min(root.browse, root.count - 1)].sub + (root.mouse ? " · click it to play" : " · swipe up to play") : "")
                 font.pixelSize: Math.round(11 * fonts.scale)
                 fontSizeMode: Text.HorizontalFit      // large text on a narrow phone: smaller rather than off the edge
                 minimumPixelSize: 9
@@ -221,8 +232,8 @@ Item {
             id: addButton
             anchors.horizontalCenter: parent.horizontalCenter
             width: 220
-            height: 44
-            radius: root.midnight ? 22 : 0
+            height: root.tight ? 36 : 44
+            radius: root.midnight ? height / 2 : 0
             color: settings.accent
             Text {
                 anchors.centerIn: parent
@@ -239,4 +250,26 @@ Item {
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.addRequested() }
         }
     }
+
+    // a computer: the mouse wheel and the arrow keys go along the row, Enter puts the CD in the middle in the player
+    property real rolled: 0
+    Timer { id: rollRest; interval: 90 }
+    WheelHandler {
+        enabled: root.rolls
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: (e) => {
+            if (rollRest.running) return
+            root.rolled += e.angleDelta.y
+            if (Math.abs(root.rolled) < 90) return
+            root.go(root.rolled < 0 ? 1 : -1)
+            root.rolled = 0
+            rollRest.restart()
+        }
+    }
+    Keys.onLeftPressed: go(-1)
+    Keys.onRightPressed: go(1)
+    Keys.onUpPressed: insert()
+    Keys.onReturnPressed: insert()
+    Keys.onEnterPressed: insert()
+    Keys.onShortcutOverride: (e) => { if (e.key === Qt.Key_Left || e.key === Qt.Key_Right) e.accepted = true }
 }

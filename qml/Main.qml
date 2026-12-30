@@ -27,11 +27,12 @@ Window {
     readonly property int gutter: phone ? 16 : 36
     // where the page content starts: below the title (and the Library's wheel), and below the row of buttons (sort,
     // New playlist…) when there is one
-    readonly property real contentTop: phone ? 56 + (libHeader ? wheel.height + 2 : 0) + (chips.visible && chips.height > 0 ? chips.height + 12 : 4) : 90
-    // Phones: Playlists, Artists, Albums and Songs are one Library page, with a wheel under its title to turn between them
+    readonly property real contentTop: phone ? 56 + (libHeader ? wheel.height + 2 : 0) + (chips.visible && chips.height > 0 ? chips.height + 12 : 4)
+                                             : libHeader ? wheel.y + wheel.height + 10 : 90
+    // Playlists, Artists, Albums and Songs are one page (Library on a phone, Music on a computer), with a wheel to turn between them
     readonly property var libSections: ["playlists", "artists", "albums", "songs"]
-    readonly property bool libHeader: phone && libSections.indexOf(view) >= 0 && library.filterKind === ""
-    // Phones: whether a Library section is open under the wheel (closed, the wheel fills the page)
+    readonly property bool libHeader: libSections.indexOf(view) >= 0 && library.filterKind === ""
+    // Whether a section is open under the wheel (closed, the wheel fills the page)
     property bool libOpen: settings.startLibOpen === true
     readonly property bool libShowsList: !libHeader || (libOpen && view !== "playlists")
     readonly property bool libShowsRack: libHeader && libOpen && view === "playlists"
@@ -82,6 +83,7 @@ Window {
     property bool drawerOpen: false
 
     Item {      // has the keyboard when nothing else does
+        id: noKeys
         anchors.fill: parent
         focus: true
     }
@@ -125,8 +127,7 @@ Window {
     function groupView(v) {
         const grid = phone && settings.phoneGrid
         if (v === "albums") return grid ? albumGrid : albumFlow
-        if (v === "artists") return grid ? artistGrid : artistFlow
-        return grid ? playlistGrid : playlistFlow
+        return grid ? artistGrid : artistFlow
     }
     // The phone's Back button / swipe: close the top-most thing, or go up one level. False = nothing left to close, and
     // the app steps into the background. (Called from C++, BackKey in main.cpp, wherever the keyboard is.)
@@ -170,20 +171,53 @@ Window {
         view = "songs"
     }
     function navigate(v) {
-        if (sectionSwap.running) { sectionSwap.stop(); libContent.opacity = 1; libShift.x = 0 }      // a wheel turn cut short
+        if (v === "library" && !phone && libHeader && libOpen) { libOpen = false; return }      // Music in the sidebar, already there: back to the wheel
+        if (sectionSwap.running || openIn.running) { sectionSwap.stop(); openIn.stop(); libContent.opacity = 1; libShift.x = 0 }      // a wheel turn cut short
         goTo(v)
     }
     function goTo(v) {
         if (v === "library") v = libHome()          // the Library tab: straight to the section you were on
         library.clearFilter(); searchOpen = false; drawerOpen = false; backView = ""; view = v; barsTucked = false
     }
-    // Phones: the Library's wheel settled on another section. The list slides out the way the wheel turned and fades,
+    // Straight to one section's list, open: Home's "See all", and a source picked in the sidebar.
+    function showList(v) {
+        navigate(v)
+        if (!phone && libHeader) libOpen = true
+    }
+    // A computer: the arrow keys turn the wheel while it's closed, go along the covers or CDs once it's open, and
+    // skip through the song in Songs. (The covers take the keyboard themselves as they show.)
+    function libKeys() {
+        if (phone || !libHeader || expanded) return
+        if (!libOpen) wheel.forceActiveFocus()
+        else if (view === "playlists") deck.forceActiveFocus()
+        else if (view === "songs") noKeys.forceActiveFocus()
+    }
+    onLibOpenChanged: {
+        Qt.callLater(libKeys)
+        if (phone || !libOpen) return
+        if (sectionSwap.running) {      // a glyph at the side was clicked: it turned and opened at once, so there's no old list to slide away
+            sectionSwap.stop()
+            libShift.x = 0
+            if (libHeader) goTo(sectionSwap.target)
+        }
+        libContent.opacity = 0
+        openIn.restart()
+    }
+    SequentialAnimation {      // a computer: the list fades in once the wheel is out of its way
+        id: openIn
+        PauseAnimation { duration: 170 }
+        NumberAnimation { target: libContent; property: "opacity"; to: 1; duration: 260; easing.type: Easing.OutCubic }
+    }
+    onLibHeaderChanged: Qt.callLater(libKeys)
+    onExpandedChanged: Qt.callLater(libKeys)
+    // The Library's wheel settled on another section. The list slides out the way the wheel turned and fades,
     // and the new one follows it in (Back still goes Home: one section doesn't stack up behind another).
     function switchSection(v, dir) {
         sortOpen = false
         sourceOpen = false
         sectionSwap.target = v
         sectionSwap.dir = dir
+        openIn.stop()
         sectionSwap.restart()
     }
     SequentialAnimation {
@@ -210,7 +244,9 @@ Window {
     property string studyView: "flashcards"
     onViewChanged: {
         if (view === "flashcards" || view === "pods" || view === "notes") studyView = view
-        if (libSections.indexOf(view) >= 0 && settings.libSection !== view) settings.libSection = view     // for the Library tab
+        // for the Library tab (an album, artist or playlist shows as "songs" too: that's not the section it was opened from)
+        if (libSections.indexOf(view) >= 0 && library.filterKind === "" && settings.libSection !== view) settings.libSection = view
+        Qt.callLater(libKeys)
     }
     property real lastScrollY: 0
     // Only the person's own scrolling counts. A list that moves because the bars changed size, or bounces back at its end,
@@ -436,7 +472,7 @@ Window {
                 onSourceSelected: (id) => {
                     win.drawerOpen = false
                     library.source = id
-                    if (win.view === "profile" || win.view === "playlists" || win.view === "friends" || win.view === "user" || win.view === "friendpl" || win.view === "flashcards" || win.view === "pods" || win.view === "notes" || win.view === "todos") win.navigate("songs")
+                    if (win.view === "profile" || win.view === "playlists" || win.view === "friends" || win.view === "user" || win.view === "friendpl" || win.view === "flashcards" || win.view === "pods" || win.view === "notes" || win.view === "todos") win.showList("songs")
                 }
                 onAddServerRequested: { win.drawerOpen = false; win.addServerOpen = true }
                 onUpdateClicked: { win.drawerOpen = false; settingsPanel.show("about"); win.settingsOpen = true }
@@ -460,13 +496,13 @@ Window {
                             : win.view === "user" ? "‹ " + (social.profile.name || social.profile.username || "Profile")
                             : win.view === "friendpl" ? "‹ " + (social.playlist.name || "Playlist")
                             : library.filterKind !== "" ? "‹ " + library.filterName
-                            : win.libHeader ? "Library"
+                            : win.libHeader ? (win.phone ? "Library" : "Music")
                             : win.view === "flashcards" ? "Flashcards"
                             : win.view === "pods" ? "Pods"
                             : win.view === "notes" ? "Notes"
                             : win.view === "todos" ? "To-dos"
                             : win.view === "search" ? "Search"
-                            : (win.view === "albums" ? "Albums" : win.view === "artists" ? "Artists" : win.view === "playlists" ? "Playlists" : win.view === "profile" ? "Profile" : "Songs")
+                            : "Profile"
                         font.pixelSize: Math.round((win.phone ? (topLevel ? 32 : 24) : (settings.round ? 34 : 28)) * fonts.scale)
                         font.weight: settings.round ? Font.Black : Font.DemiBold
                         font.letterSpacing: settings.round ? -1 : 0
@@ -480,17 +516,20 @@ Window {
                             onClicked: {
                                 if (win.view === "user" || win.view === "friendpl") win.back()
                                 else if (win.view === "friends") win.navigate("home")
-                                else win.navigate(win.backView || "songs")
+                                else win.navigate(win.backView || win.libHome())
                             }
                         }
                     }
-                LibraryWheel {      // phones: Songs, Albums, Artists and Playlists as big glyphs on a wheel under the Library's title
+                LibraryWheel {      // Songs, Albums, Artists and Playlists as big glyphs on a wheel under the page's title
                     id: wheel
                     z: 5
                     visible: win.libHeader
                     width: parent.width
-                    y: title.y + title.height + 2
+                    y: win.phone ? title.y + title.height + 2 : 8          // a computer: beside the title once it's open
                     height: implicitHeight
+                    wide: !win.phone
+                    space: parent.height - y
+                    titleRoom: title.y + title.height - y
                     current: win.libHeader ? win.view : ""
                     open: win.libOpen
                     rackRoom: deckArea.room - deck.implicitHeight
@@ -498,20 +537,24 @@ Window {
                     onChosen: (v, dir) => win.switchSection(v, dir)
                     discs: win.rackDiscs
                     onRackSwiped: (i) => { deck.browse = i; wheel.rack.go(i); win.playDisc(i) }
+                    onRackRolled: (step) => deck.go(step)
                 }
-                Row {      // sort, source, share…: beside the title on a computer, under it (and the Library's wheel) on a phone
+                Grid {      // sort, source, share…: on a phone under the title (and the Library's wheel). On a computer beside the title, or one under the other below it, clear of the wheel
                     id: chips
                     z: 5
-                    spacing: 12
-                    x: win.phone ? win.gutter : title.x + title.width + 12
-                    y: win.phone ? (win.libHeader ? wheel.y + wheel.height : title.y + title.height) + 12 : title.y + (title.height - height) / 2
+                    readonly property bool stacked: !win.phone && win.libHeader
+                    columns: stacked ? 1 : 9
+                    verticalItemAlignment: Grid.AlignVCenter
+                    spacing: stacked ? 0 : 12
+                    x: win.phone ? win.gutter : stacked ? title.x - 12 : title.x + title.width + 12
+                    y: win.phone ? (win.libHeader ? wheel.y + wheel.height : title.y + title.height) + 12
+                     : stacked ? title.y + title.height + 4 : title.y + (title.height - height) / 2
                     opacity: win.libHeader ? libContent.opacity : 1         // changing with the list as the wheel turns
                     visible: win.libShowsList
                     Item {   // sort button, next to the "Songs" heading
                         visible: win.view === "songs" && library.filterKind === ""
                         height: 36
                         width: sortRow.implicitWidth + 24
-                        anchors.verticalCenter: parent.verticalCenter
                         Row {
                             id: sortRow
                             anchors.centerIn: parent
@@ -528,32 +571,10 @@ Window {
                         }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.sortOpen = !win.sortOpen }
                     }
-                    Item {   // "New playlist", next to the Playlists heading
-                        visible: win.view === "playlists" && library.filterKind === ""
-                        height: 36
-                        width: newRow.implicitWidth + 24
-                        anchors.verticalCenter: parent.verticalCenter
-                        Row {
-                            id: newRow
-                            anchors.centerIn: parent
-                            spacing: 8
-                            Icon { name: "plus"; size: 18; color: win.pri }
-                            Text {
-                                font.family: fonts.family
-                                textFormat: Text.PlainText
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "New playlist"
-                                font.pixelSize: Math.round(13 * fonts.scale)
-                                color: win.pri
-                            }
-                        }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { win.promptPath = ""; prompt.visible = true } }
-                    }
                     Item {   // phone: covers you flick through, or a grid of them
-                        visible: win.phone && library.filterKind === "" && (win.view === "albums" || win.view === "artists" || win.view === "playlists")
+                        visible: win.phone && library.filterKind === "" && (win.view === "albums" || win.view === "artists")
                         height: 36
                         width: gridText.implicitWidth + 24
-                        anchors.verticalCenter: parent.verticalCenter
                         Text {
                             font.family: fonts.family
                             textFormat: Text.PlainText
@@ -567,7 +588,6 @@ Window {
                     }
                     Row {   // phone: the Study tab holds Flashcards and Pods
                         visible: win.phone && (win.view === "flashcards" || win.view === "pods" || win.view === "notes")
-                        anchors.verticalCenter: parent.verticalCenter
                         spacing: 8
                         Repeater {
                             model: [{ k: "flashcards", t: "Flashcards" }, { k: "pods", t: "Pods" }, { k: "notes", t: "Notes" }]
@@ -586,7 +606,6 @@ Window {
                     }
                     Row {   // Edit | Preview, on your own profile page
                         visible: win.view === "profile" && account.signedIn
-                        anchors.verticalCenter: parent.verticalCenter
                         Repeater {
                             model: [{ k: "edit", t: "Edit" }, { k: "preview", t: "Preview" }]
                             Rectangle {
@@ -605,7 +624,6 @@ Window {
                         visible: win.view === "songs" && library.filterKind === "playlist" && account.signedIn && win.currentPlaylist !== ""
                         height: 36
                         width: shareRow.implicitWidth + 24
-                        anchors.verticalCenter: parent.verticalCenter
                         Row {
                             id: shareRow
                             anchors.centerIn: parent
@@ -631,7 +649,6 @@ Window {
                         visible: !win.phone && servers.count > 0 && library.filterKind === "" && (win.view === "songs" || win.view === "albums" || win.view === "artists")
                         height: 36
                         width: srcRow.implicitWidth + 24
-                        anchors.verticalCenter: parent.verticalCenter
                         Row {
                             id: srcRow
                             anchors.centerIn: parent
@@ -642,6 +659,8 @@ Window {
                                 textFormat: Text.PlainText
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: { servers.revision; return servers.sourceName(library.source) }
+                                width: Math.min(implicitWidth, chips.stacked ? wheel.width / 2 - wheel.arrowX - 44 - chips.x - 46 : 200)      // up to the wheel's arrow
+                                elide: Text.ElideRight
                                 font.pixelSize: Math.round(13 * fonts.scale)
                                 color: win.pri
                             }
@@ -672,7 +691,7 @@ Window {
                     onOpenArtist: (name) => win.pick("artist", name, name, "home")
                     onOpenAlbum: (key, name) => win.pick("album", key, name, "home")
                     onOpenPlaylist: (key, name) => win.openPlaylist(key, name, "home")
-                    onShowView: (v) => win.navigate(v)
+                    onShowView: (v) => win.showList(v)
                     onPetsRequested: win.petsOpen = true
                     onFocusRequested: win.focusOpen = true
                     onOpenTodo: (id) => { win.navigate("todos"); if (id !== "") todosPage.openEditor(id) }
@@ -770,7 +789,7 @@ Window {
                     anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
                     onSignInRequested: win.authOpen = true
                 }
-                // phones, Playlists open: the player's display, the row of CDs and New playlist, under the rack. The rack makes
+                // Playlists open: the player's display, the row of CDs and New playlist, under the rack. The rack makes
                 // room for them above the floating bars (rackRoom); on a very small screen they scroll as well.
                 Flickable {
                     id: deckArea
@@ -789,11 +808,15 @@ Window {
                     onContentYChanged: win.noteScroll(contentY, moving)
                     onInteractiveChanged: if (!interactive) contentY = 0
                     // what's left for the rack once everything under it has its place
-                    readonly property real room: parent.height - 56 - 6 - wheel.below - win.dockSpace
+                    readonly property real room: parent.height - (win.phone ? 56 + 6 : wheel.y + 10 + 12) - wheel.below - win.dockSpace
                     PlaylistDeck {
                         id: deck
-                        x: win.gutter
-                        width: deckArea.width - 2 * win.gutter
+                        x: (deckArea.width - width) / 2
+                        width: win.phone ? deckArea.width - 2 * win.gutter : Math.min(1000, deckArea.width - 2 * win.gutter)
+                        wide: !win.phone
+                        tight: !win.phone && deckArea.room < 370
+                        rolls: !win.phone && !deckArea.interactive
+                        disc: win.phone ? 72 : Math.max(72, Math.min(112, 72 + (deckArea.room - 480) * 0.16))
                         compact: deckArea.room - fullHeight < 200
                         discs: win.rackDiscs
                         playing: wheel.rack.sel
@@ -802,7 +825,7 @@ Window {
                         onAddRequested: { win.promptPath = ""; prompt.visible = true }
                     }
                 }
-                Item {      // the songs, albums, artists and playlists lists: on a phone they slide and fade as the Library's wheel turns
+                Item {      // the songs, albums and artists lists: they slide and fade as the Library's wheel turns
                     id: libContent
                     anchors.fill: parent
                     visible: win.libShowsList
@@ -835,16 +858,6 @@ Window {
                         anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
                         onPicked: (key, name) => win.pick("artist", key, name)
                     }
-                    Groups {
-                        id: playlistGrid
-                        kind: "playlist"
-                        active: win.phone && settings.phoneGrid && win.view === "playlists"
-                        visible: active
-                        bottomMargin: win.dockSpace
-                        onContentYChanged: win.noteScroll(contentY, moving)
-                        anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop }
-                        onPicked: (key, name) => win.openPlaylist(key, name)
-                    }
                     Carousel {
                         id: albumFlow
                         kind: "album"
@@ -852,7 +865,7 @@ Window {
                         phone: win.phone
                         searching: win.searchOpen && win.view === "albums"
                         visible: active && win.view === "albums"
-                        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.phone ? win.contentTop : 70; bottomMargin: win.dockSpace }
+                        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop; bottomMargin: win.dockSpace }
                         onPicked: (key, name) => win.pick("album", key, name)
                     }
                     Carousel {
@@ -862,18 +875,8 @@ Window {
                         phone: win.phone
                         searching: win.searchOpen && win.view === "artists"
                         visible: active && win.view === "artists"
-                        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.phone ? win.contentTop : 70; bottomMargin: win.dockSpace }
+                        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.contentTop; bottomMargin: win.dockSpace }
                         onPicked: (key, name) => win.pick("artist", key, name)
-                    }
-                    Carousel {
-                        id: playlistFlow
-                        kind: "playlist"
-                        active: !(win.phone && settings.phoneGrid)
-                        phone: win.phone
-                        searching: win.searchOpen && win.view === "playlists"
-                        visible: active && win.view === "playlists"
-                        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: win.phone ? win.contentTop : 70; bottomMargin: win.dockSpace }
-                        onPicked: (key, name) => win.openPlaylist(key, name)
                     }
                 }
             }
@@ -897,8 +900,8 @@ Window {
             Rectangle {
                 z: 30
                 visible: win.sortOpen && win.view === "songs"
-                x: win.phone ? win.gutter : side.width + 36
-                y: win.phone ? chips.y + chips.height + 4 : 72
+                x: win.phone ? win.gutter : side.x + side.width + (settings.round ? 8 : 0) + win.gutter - 12
+                y: chips.y + 40
                 width: 210
                 height: sortCol.implicitHeight
                 color: settings.surface; radius: settings.round ? 14 : 0
@@ -935,7 +938,7 @@ Window {
                 z: 30
                 x: Math.max(12, srcButton.x + srcButton.width - width)
                 y: srcButton.y + srcButton.height + 6
-                open: win.sourceOpen && win.libHeader
+                open: win.sourceOpen && win.libHeader && win.phone
                 sources: win.sourceList
                 current: library.source
                 onPicked: (id) => { library.source = id; win.sourceOpen = false }
@@ -1048,7 +1051,7 @@ Window {
             filled: true
             name: "back"; box: 44; iconSize: 22
             Accessible.name: "Back"
-            onClicked: win.navigate(win.backView || (win.phone ? win.libHome() : "songs"))
+            onClicked: win.navigate(win.backView || win.libHome())
         }
 
         IconButton {      // phone: closes the search box
@@ -1092,7 +1095,7 @@ Window {
         SourceButton {      // phones, the Library: where the music comes from, left of Settings (its menu: SourceMenu)
             id: srcButton
             z: 10
-            visible: win.libHeader && !win.expanded && !win.settingsOpen && !win.searchOpen
+            visible: win.phone && win.libHeader && !win.expanded && !win.settingsOpen && !win.searchOpen
             anchors { right: gearButton.left; rightMargin: 6; verticalCenter: gearButton.verticalCenter }
             maxWidth: gearButton.x - 6 - (title.x + title.implicitWidth + 8)      // never into the title
             icon: win.sourceEntry(library.source).icon
@@ -1356,5 +1359,5 @@ Window {
     Shortcut { sequence: "Right"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || win.view === "songs"); onActivated: player.seek(player.position + 5) }
     Shortcut { sequence: "N"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || (win.view !== "flashcards" && win.view !== "pods" && win.view !== "notes" && win.view !== "todos")); onActivated: player.next() }
     Shortcut { sequence: "P"; enabled: !win.settingsOpen && !win.searchOpen && !prompt.visible && !imagePopup.visible && !win.authOpen && !win.addServerOpen && (win.expanded || (win.view !== "flashcards" && win.view !== "pods" && win.view !== "notes" && win.view !== "todos")); onActivated: player.prev() }
-    Shortcut { sequence: "Escape"; onActivated: { if (folderPicker.visible) folderPicker.visible = false; else if (docPicker.visible) docPicker.visible = false; else if (win.addServerOpen) win.addServerOpen = false; else if (win.authOpen) win.authOpen = false; else if (signOutPanel.visible) signOutPanel.close(); else if (imagePopup.visible) imagePopup.visible = false; else if (prompt.visible) prompt.visible = false; else if (win.menuPath !== "") win.menuPath = ""; else if (win.sourceOpen) win.sourceOpen = false; else if (win.searchOpen) win.searchOpen = false; else if (win.settingsOpen) { if (!settingsPanel.goBack()) win.settingsOpen = false } else if (!win.expanded && (win.view === "user" || win.view === "friendpl")) win.back(); else if (!win.expanded && win.view === "flashcards") flashcardsPage.goBack(); else if (!win.expanded && win.view === "pods") podsPage.goBack(); else if (!win.expanded && win.view === "notes") notesPage.goBack(); else if (!win.expanded && win.view === "todos") todosPage.goBack(); else win.expanded = false } }
+    Shortcut { sequence: "Escape"; onActivated: { if (folderPicker.visible) folderPicker.visible = false; else if (docPicker.visible) docPicker.visible = false; else if (win.addServerOpen) win.addServerOpen = false; else if (win.authOpen) win.authOpen = false; else if (signOutPanel.visible) signOutPanel.close(); else if (imagePopup.visible) imagePopup.visible = false; else if (prompt.visible) prompt.visible = false; else if (win.menuPath !== "") win.menuPath = ""; else if (win.sourceOpen) win.sourceOpen = false; else if (win.searchOpen) win.searchOpen = false; else if (win.settingsOpen) { if (!settingsPanel.goBack()) win.settingsOpen = false } else if (!win.expanded && (win.view === "user" || win.view === "friendpl")) win.back(); else if (!win.expanded && win.view === "flashcards") flashcardsPage.goBack(); else if (!win.expanded && win.view === "pods") podsPage.goBack(); else if (!win.expanded && win.view === "notes") notesPage.goBack(); else if (!win.expanded && win.view === "todos") todosPage.goBack(); else if (!win.expanded && win.view === "songs" && library.filterKind !== "") win.navigate(win.backView || win.libHome()); else if (!win.expanded && win.libHeader && win.libOpen) win.libOpen = false; else win.expanded = false } }
 }
